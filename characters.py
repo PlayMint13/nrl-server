@@ -1,0 +1,169 @@
+"""Rotas characters/* (CharacterApi). Campos de resposta medidos em dump.cs.
+
+DADOS: data/characters_catalog.json comeca VAZIO (nao ha dados de cartas no APK; vem
+do servidor original). Formato de cada entrada = CharacterCatalogEntry:
+  {"id": "...", "name": "...", "stats": {hp, attack, defense, speed, armor, armorBreak,
+   criticalChance, criticalDamage, durabilityChance, evasionChance, precisionChance, cured},
+   "values": {"silver": 0, "exp": 0}}
+FORMULAS (nivel -> atributos, custo de exp, estrelas) sao DESCONHECIDAS: aqui os stats
+finais = stats base do catalogo (placeholder), custos = 0. Marcado como nao calibrado.
+Nao implementado (formulas desconhecidas): exp/add, star/upgrade, skill/train, decompose-batch.
+"""
+import json, uuid
+from pathlib import Path
+from fastapi import APIRouter, Request
+
+BASE = Path(__file__).parent
+router = APIRouter(prefix="/api/characters")
+CATALOG_FILE = BASE / "data" / "characters_catalog.json"
+
+
+def catalog():
+    return json.loads(CATALOG_FILE.read_text()) if CATALOG_FILE.exists() else []
+
+
+def find_entry(cid):
+    return next((c for c in catalog() if c["id"] == cid), None)
+
+
+def _db():
+    from main import load
+    return load()
+
+
+def _save(db):
+    from main import save
+    save(db)
+
+
+def user_of(db, request: Request):
+    uid = request.headers.get("x-user-id") or ""
+    return db["users"].get(uid) or next((u for u in db["users"].values() if u["accountUserId"] == uid), None)
+
+
+def grant(user, char_id):
+    """Cria uma instancia de personagem para o usuario. Usado por user/create (starter) e futuras recompensas."""
+    ch = {"uid": str(uuid.uuid4()), "id": char_id, "level": 1, "exp": 0, "locked": False, "slot": None}
+    user.setdefault("characters", []).append(ch)
+    return ch
+
+
+def _stats(entry):
+    s = (entry or {}).get("stats", {})
+    keys = ["hp", "attack", "defense", "speed", "armor", "armorBreak", "criticalChance", "criticalDamage",
+            "durabilityChance", "evasionChance", "precisionChance", "cured"]
+    out = {k: s.get(k, 0) for k in keys}
+    out["damageReduction"] = 0
+    return out
+
+
+def _user_character(ch):
+    e = find_entry(ch["id"]) or {"name": ch["id"], "values": {}}
+    st = _stats(e)
+    return {
+        "character": {"uid": ch["uid"], "id": ch["id"], "name": e.get("name", ch["id"]), "elementType": None,
+                      "baseStar": 0, "estrelas": None, "level": ch["level"], "exp": ch["exp"], "stats": st,
+                      "suitBonus": [], "affinityPoints": 0,
+                      "equipment": {"armorId": None, "weaponId": None, "bandanaId": None},
+                      "values": e.get("values", {"silver": 0, "exp": 0}), "bloqueado": ch["locked"],
+                      "equipedSlot": ch["slot"] if ch["slot"] is not None else -1, "petUid": None,
+                      "skillLevels": {"MAIN": {"level": 1, "points": 0}, "SPECIAL": {"level": 1, "points": 0},
+                                      "PASSIVE": {"level": 1, "points": 0}}},
+        "equipments": [], "finalStats": st, "guildLab": None, "progression": {"combatPower": 0, "sellValue": 0, "weightByStar": 0},
+        "leaderSkill": None}
+
+
+@router.get("")                       # List<CharacterCatalogEntry>
+def get_catalog():
+    return catalog()
+
+
+@router.get("/team/all")              # GetAllUserCharactersResponse
+def team_all(request: Request):
+    db = _db(); u = user_of(db, request); chars = (u or {}).get("characters", [])
+    return {"success": True, "total": len(chars), "leaderUID": (u or {}).get("leaderUID"),
+            "data": [_user_character(c) for c in chars]}
+
+
+@router.post("/team/save")            # SaveTeamFormationResponse
+async def team_save(request: Request):
+    body = await request.json(); db = _db(); u = user_of(db, request)
+    entries = body if isinstance(body, list) else body.get("formation", [])
+    if u is not None:
+        for c in u.get("characters", []): c["slot"] = None
+        for e in entries:
+            for c in u.get("characters", []):
+                if c["uid"] == e.get("characterUid"): c["slot"] = e.get("slot")
+        _save(db)
+    return {"success": True, "error": None, "formation": entries, "used": len(entries), "cap": 5, "level": 1}
+
+
+@router.get("/exp/cost")              # CharacterExpCostResponse (nao calibrado)
+def exp_cost():
+    return {"success": True, "silverPerLevelUp": 0, "error": None}
+
+
+@router.get("/paths")                 # CharacterPathsResponse (caminhos de asset por id; vazio = cliente usa os locais)
+def paths():
+    return {"success": True, "paths": {}, "error": None}
+
+
+@router.get("/stat-rules")            # CharacterStatRulesResponse (vazio: formulas desconhecidas)
+def stat_rules():
+    return {"stars": [], "growth": [], "characters": []}
+
+
+@router.get("/likes/counts")
+def likes_counts():
+    return {"success": True, "data": {}}
+
+
+@router.get("/likes/my")
+def likes_my():
+    return {"success": True, "data": []}
+
+
+@router.get("/base-info/{user_id}/{uid}")   # CharacterBaseInfoResponse
+def base_info(user_id: str, uid: str):
+    db = _db()
+    for u in db["users"].values():
+        for c in u.get("characters", []):
+            if c["uid"] == uid:
+                return {"success": True, "id": c["id"], "estrelas": None, "exp": c["exp"], "error": None}
+    return {"success": False, "id": None, "estrelas": None, "exp": 0, "error": "NOT_FOUND"}
+
+
+@router.post("/{uid}/lock")           # CharacterLockResponse
+async def lock(uid: str, request: Request):
+    body = await request.json(); db = _db(); u = user_of(db, request)
+    for c in (u or {}).get("characters", []):
+        if c["uid"] == uid:
+            c["locked"] = bool(body.get("locked")); _save(db)
+            return {"success": True, "isLocked": c["locked"], "error": None}
+    return {"success": False, "isLocked": False, "error": "NOT_FOUND"}
+
+
+@router.post("/sell/preview")         # CharacterSellPreviewResponse (silver = values.silver do catalogo)
+async def sell_preview(request: Request):
+    body = await request.json(); db = _db(); u = user_of(db, request); chars = []
+    for cid in body.get("characterIds", []):
+        c = next((x for x in (u or {}).get("characters", []) if x["uid"] == cid), None)
+        v = ((find_entry(c["id"]) or {}).get("values") or {}).get("silver", 0) if c else 0
+        chars.append({"characterId": cid, "silverValue": v})
+    return {"success": True, "data": {"silverPreview": sum(x["silverValue"] for x in chars), "characters": chars,
+            "maxBatchSize": 50}, "error": None, "code": None, "message": None}
+
+
+@router.post("/sell")                 # CharacterSellResponse
+async def sell(request: Request):
+    body = await request.json(); db = _db(); u = user_of(db, request); sold = []; silver = 0
+    if u is not None:
+        keep = []
+        for c in u.get("characters", []):
+            if c["uid"] in body.get("characterIds", []) and not c["locked"]:
+                sold.append(c["uid"]); silver += ((find_entry(c["id"]) or {}).get("values") or {}).get("silver", 0)
+            else:
+                keep.append(c)
+        u["characters"] = keep; u["silver"] = u.get("silver", 0) + silver; _save(db)
+    return {"success": True, "data": {"silverAdded": silver, "currentSilver": (u or {}).get("silver", 0),
+            "soldCharacters": sold, "removedEquipmentIds": [], "returnedRunes": []}, "error": None, "code": None, "message": None}

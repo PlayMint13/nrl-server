@@ -1,0 +1,162 @@
+"""Servidor privado Ninja Return Legends v3.2.5 - fase 2 (fluxo de conta/sessao).
+
+Campos de resposta: medidos em dump.cs (route_types.json). Rotas: medidas por
+desassembly (route_map.json). NAO verificado contra o cliente real: formato exato
+do corpo das requisicoes (lido de forma tolerante), validacao de token (nao ha),
+casing do JSON (assumido camelCase). Rotas sem handler respondem NOT_IMPLEMENTED
+e sao registradas em unimplemented.log para guiar a proxima iteracao.
+"""
+import json, time, uuid
+from pathlib import Path
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+BASE = Path(__file__).parent
+DB_FILE = BASE / "db.json"
+SERVER_ID = "local-1"
+KNOWN = {r["routes"][0] for r in json.loads((BASE / "route_map.json").read_text())} if (BASE / "route_map.json").exists() else set()
+
+app = FastAPI(title="NRL private server")
+import characters
+app.include_router(characters.router)
+
+
+def load():
+    return json.loads(DB_FILE.read_text()) if DB_FILE.exists() else {"users": {}, "sessions": {}}
+
+
+def save(db):
+    DB_FILE.write_text(json.dumps(db, indent=1))
+
+
+def now_ms():
+    return int(time.time() * 1000)
+
+
+def uid_from(request: Request):
+    return request.headers.get("x-user-id")
+
+
+@app.middleware("http")
+async def audit(request: Request, call_next):
+    resp = await call_next(request)
+    print(request.method, request.url.path, resp.status_code,
+          "auth" if request.headers.get("authorization") else "no-auth", request.headers.get("x-user-id"))
+    return resp
+
+
+# ---- servidor ----------------------------------------------------------------
+@app.get("/api/server/status")
+def server_status():
+    return {"success": True, "serverId": SERVER_ID, "maintenance": False, "message": "", "error": None}
+
+
+@app.get("/api/server/time")
+def server_time():
+    return {"success": True, "serverTimeMs": now_ms(), "error": None}
+
+
+@app.post("/api/server/init")
+def server_init():
+    return {"success": True, "serverId": SERVER_ID, "serverTimeMs": now_ms(), "nickColor": "#FFFFFF", "error": None}
+
+
+@app.get("/api/server/list")
+def server_list():
+    return {"success": True, "error": None, "servers": [{
+        "serverId": SERVER_ID, "nome": "Servidor Privado", "capacidade": 1000, "jogadoresAtivos": len(load()["users"]),
+        "ativo": True, "manutencao": False, "adminOnly": False, "criadoEmMs": 0}]}
+
+
+@app.get("/api/runtime-config/client")
+def runtime_config():
+    return {"success": True, "config": {"homeVideos": [], "uiTexts": {}, "chatBannedWords": [],
+            "chatLanguageRooms": [], "dailyCheckin": None, "featureFlags": {}}}
+
+
+# ---- conta / sessao ---------------------------------------------------------------
+@app.get("/api/account/servers")      # AccountServersResponse
+def account_servers(request: Request):
+    db = load(); uid = uid_from(request)
+    mine = [u for u in db["users"].values() if u["accountUserId"] == uid]
+    return {"success": True, "activeServerId": SERVER_ID if mine else None,
+            "servers": [{"serverId": SERVER_ID, "userId": u["userId"], "nickname": u["nickname"], "nivel": u["nivel"], "lastPlayed": u["createdMs"]} for u in mine],
+            "starterPendingUserId": None, "starterPendingServerId": None}
+
+
+@app.post("/api/account/session/activate")   # ActivateSessionResponse
+async def account_activate(request: Request):
+    return {"success": True, "error": None, "message": None}
+
+
+@app.post("/api/auth/session/acquire")        # AcquireSessionResponse
+async def session_acquire(request: Request):
+    body = await request.json()
+    db = load(); sid = str(uuid.uuid4())
+    user_id = body.get("accountUserId")
+    db["sessions"][sid] = {"userId": user_id, "serverId": body.get("serverId") or SERVER_ID,
+                           "deviceId": body.get("deviceId"), "t": now_ms()}
+    save(db)
+    return {"sessionId": sid, "userId": user_id, "serverId": db["sessions"][sid]["serverId"],
+            "deviceId": body.get("deviceId"), "expiresAt": now_ms() + 15 * 60 * 1000}
+
+
+@app.post("/api/auth/session/heartbeat")      # HeartbeatSessionResponse
+async def session_heartbeat():
+    return {"expiresAt": now_ms() + 15 * 60 * 1000}
+
+
+@app.post("/api/auth/session/logout")         # BaseSessionResponse
+async def session_logout():
+    return {"success": True, "code": None, "message": None}
+
+
+# ---- usuario ---------------------------------------------------------------------
+@app.post("/api/user/create")                 # CreateUserAccountResponse
+async def user_create(request: Request):
+    body = await request.json(); db = load()
+    acc = uid_from(request) or body.get("accountUserId") or "anon"
+    for u in db["users"].values():
+        if u["accountUserId"] == acc:
+            return {"success": True, "userId": u["userId"], "nickname": u["nickname"],
+                    "alreadyExists": True, "error": None, "message": None}
+    user_id = str(uuid.uuid4())
+    db["users"][user_id] = {"userId": user_id, "accountUserId": acc, "nickname": body.get("nickname") or "Ninja",
+                            "starterId": body.get("starterId"), "nivel": 1, "exp": 0, "gold": 0, "silver": 0,
+                            "energy": 100, "createdMs": now_ms(), "characters": []}
+    if body.get("starterId") and not body.get("deferStarter"):
+        characters.grant(db["users"][user_id], body["starterId"])
+    save(db)
+    return {"success": True, "userId": user_id, "nickname": db["users"][user_id]["nickname"],
+            "alreadyExists": False, "error": None, "message": None}
+
+
+@app.post("/api/user/starter")                # ChooseStarterResponse
+async def user_starter(request: Request):
+    body = await request.json(); db = load(); u = db["users"].get(uid_from(request) or "")
+    if u:
+        u["starterId"] = body.get("starterId")
+        if body.get("starterId") and not u.get("characters"): characters.grant(u, body["starterId"])
+        save(db)
+    return {"success": True, "leaderUID": body.get("starterId"), "error": None, "message": None}
+
+
+@app.get("/api/user/state")                   # UserStateResponse
+def user_state(request: Request):
+    db = load(); uid = uid_from(request)
+    u = db["users"].get(uid or "") or next((x for x in db["users"].values() if x["accountUserId"] == uid), None)
+    if not u:
+        return {"success": True, "exists": False, "error": None}
+    return {"success": True, "exists": True, "serverId": SERVER_ID, "nickname": u["nickname"], "nivel": u["nivel"],
+            "exp": u["exp"], "gold": u["gold"], "silver": u["silver"], "energy": u["energy"], "guildId": None,
+            "autoAcceptChallenges": False, "guildWarAvailable": False, "limitedChar": 0, "vipExpiresAt": None,
+            "vipActive": False, "vipLevel": 0, "vipGoldRecharged": 0, "vipBadgeHidden": False,
+            "firstLoginDate": None, "tutorial": {"firstTime": True, "dojoUnlock": False, "bijuuUnlock": False, "journeyRankRewards": False, "equipmentUnlock": False, "eliteUnlock": False, "conv": []}, "stickers": [], "error": None}
+
+
+# ---- tudo o mais: registra para guiar a proxima iteracao ---------------------------------
+@app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+async def fallback(path: str, request: Request):
+    with open(BASE / "unimplemented.log", "a") as f:
+        f.write(f"{request.method} /{path} {'(conhecida)' if any(path.startswith(k.rstrip('/')) for k in KNOWN) else '(DESCONHECIDA)'}\n")
+    return JSONResponse({"success": False, "error": "NOT_IMPLEMENTED", "message": f"{request.method} /{path}"}, status_code=200)

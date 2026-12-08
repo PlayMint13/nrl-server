@@ -1,0 +1,4826 @@
+[
+ {
+  "api": "AccountApi",
+  "method": "GetServersAsync",
+  "verbs": [],
+  "routes": [
+   "account/servers"
+  ],
+  "returns": "Task<AccountServersResponse>",
+  "args": ""
+ },
+ {
+  "api": "AccountApi",
+  "method": "ActivateSessionAsync",
+  "verbs": [],
+  "routes": [
+   "account/session/activate"
+  ],
+  "returns": "Task<ActivateSessionResponse>",
+  "args": "string userId, string serverId"
+ },
+ {
+  "api": "AtlasApi",
+  "method": "GetAtlasRewardsConfigAsync",
+  "verbs": [],
+  "routes": [
+   "atlas/rewards-config"
+  ],
+  "returns": "Task<AtlasRewardsConfigResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "AtlasApi",
+  "method": "GetAtlasProgressAsync",
+  "verbs": [],
+  "routes": [
+   "atlas/progress"
+  ],
+  "returns": "Task<AtlasProgressResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "AtlasApi",
+  "method": "SyncAtlasProgressAsync",
+  "verbs": [],
+  "routes": [
+   "atlas/sync"
+  ],
+  "returns": "Task<AtlasProgressResponse>",
+  "args": "List<string> discovered, List<string> discoveredBeasts, bool ignorarLoading = True"
+ },
+ {
+  "api": "AtlasApi",
+  "method": "ClaimAtlasRewardAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "atlas/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "BagApi",
+  "method": "IsCurrencyId",
+  "verbs": [],
+  "routes": [
+   "gold",
+   "silver",
+   "energy",
+   "exp"
+  ],
+  "returns": null,
+  "args": null
+ },
+ {
+  "api": "BagApi",
+  "method": "AddItemsAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "bag/add-items"
+  ],
+  "returns": "Task<AddBagItemsResponse>",
+  "args": "string itemId, int quantity, string reason = \"battle_reward\""
+ },
+ {
+  "api": "BagApi",
+  "method": "ExpandSlotsAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "bag/expand-slots"
+  ],
+  "returns": "Task<ExpandBagSlotsResponse>",
+  "args": "int quantity"
+ },
+ {
+  "api": "BagApi",
+  "method": "GetBagAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "bag"
+  ],
+  "returns": "Task<GetBagResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "BagApi",
+  "method": "RefreshCreditedItemsAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "bag/items?ids="
+  ],
+  "returns": "Task",
+  "args": "IEnumerable<string> itemIds"
+ },
+ {
+  "api": "BagApi",
+  "method": "SellAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "bag/sell"
+  ],
+  "returns": "Task<SellBagResponse>",
+  "args": "List<SellBagItemRequest> items"
+ },
+ {
+  "api": "BijuSearchApi",
+  "method": "SearchAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "bijuus/search"
+  ],
+  "returns": "Task<BijuSearchResponse>",
+  "args": "int amount"
+ },
+ {
+  "api": "BijuuApi",
+  "method": "AbsorbAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "bijuus/absorb"
+  ],
+  "returns": "Task<AbsorbBijuuResponse>",
+  "args": "string receiverUid, string donorUid"
+ },
+ {
+  "api": "BijuuApi",
+  "method": "ClaimScrollAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "bijuus/claim-scroll"
+  ],
+  "returns": "Task<ClaimScrollResponse>",
+  "args": "string[] scrollPartIds, int amount = 1"
+ },
+ {
+  "api": "BijuuApi",
+  "method": "ConfirmWarScreamAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "bijuus/war-scream/confirm"
+  ],
+  "returns": "Task<ConfirmWarScreamResponse>",
+  "args": "string bijuuUid"
+ },
+ {
+  "api": "BijuuApi",
+  "method": "EquipAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "bijuus/equip"
+  ],
+  "returns": "Task<EquipBijuuResponse>",
+  "args": "string bijuuUid"
+ },
+ {
+  "api": "BijuuApi",
+  "method": "GenerateWarScreamAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "bijuus/war-scream/generate"
+  ],
+  "returns": "Task<GenerateWarScreamResponse>",
+  "args": "string bijuuUid, Nullable<int> expectedCost"
+ },
+ {
+  "api": "BijuuApi",
+  "method": "GetAllAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "bijuus"
+  ],
+  "returns": "Task<List<BijuuCatalogEntry>>",
+  "args": ""
+ },
+ {
+  "api": "BijuuApi",
+  "method": "GetUserBijuusAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "bijuus/user"
+  ],
+  "returns": "Task<UserBijuusResponse>",
+  "args": ""
+ },
+ {
+  "api": "BijuuApi",
+  "method": "GrantAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "bijuus/grant"
+  ],
+  "returns": "Task<GrantBijuuResponse>",
+  "args": "string bijuuId"
+ },
+ {
+  "api": "BijuuApi",
+  "method": "LevelUpAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "bijuus/level-up"
+  ],
+  "returns": "Task<LevelUpBijuuResponse>",
+  "args": "string bijuuUid, int itemQuantity"
+ },
+ {
+  "api": "BijuuApi",
+  "method": "SetLockAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "bijuus/lock"
+  ],
+  "returns": "Task<BijuuLockResponse>",
+  "args": "string bijuuUid, bool locked"
+ },
+ {
+  "api": "CharacterSellApi",
+  "method": "BuildErrorMessage",
+  "verbs": [],
+  "routes": [
+   "ITEM_EQUIPPED",
+   "ITEM_NOT_FOUND",
+   "NOT_OWNER",
+   "IDEMPOTENCY_ERROR",
+   "VALIDATION_ERROR",
+   "CHARACTER_IN_DOJO",
+   "CHARACTER_ON_MISSION",
+   "UNAUTHORIZED",
+   "CHARACTER_IN_ARENA_DEFENSE",
+   "INTERNAL_ERROR",
+   "ITEM_LOCKED"
+  ],
+  "returns": "string",
+  "args": "CharacterSellPreviewResponse response"
+ },
+ {
+  "api": "CharacterSellApi",
+  "method": "IsUnauthorized",
+  "verbs": [],
+  "routes": [
+   "UNAUTHORIZED"
+  ],
+  "returns": "bool",
+  "args": "CharacterSellPreviewResponse response"
+ },
+ {
+  "api": "CharacterSellApi",
+  "method": "IsIdempotencyError",
+  "verbs": [],
+  "routes": [
+   "IDEMPOTENCY_ERROR"
+  ],
+  "returns": "bool",
+  "args": "CharacterSellResponse response"
+ },
+ {
+  "api": "CharacterSellApi",
+  "method": "IsUnauthorized",
+  "verbs": [],
+  "routes": [
+   "UNAUTHORIZED"
+  ],
+  "returns": "bool",
+  "args": "CharacterSellPreviewResponse response"
+ },
+ {
+  "api": "CharacterSellApi",
+  "method": "PreviewBatchAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "characters/sell/preview",
+   "VALIDATION_ERROR"
+  ],
+  "returns": "Task<CharacterSellPreviewResponse>",
+  "args": "CharacterSellPreviewRequest request, bool ignorarLoading = False"
+ },
+ {
+  "api": "CharacterSellApi",
+  "method": "SellBatchAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "characters/sell",
+   "VALIDATION_ERROR"
+  ],
+  "returns": "Task<CharacterSellResponse>",
+  "args": "CharacterSellBatchRequest request, bool ignorarLoading = False"
+ },
+ {
+  "api": "ChatApi",
+  "method": "SendChannelAsync",
+  "verbs": [],
+  "routes": [
+   "chat/send"
+  ],
+  "returns": "Task<ChatActionResponse>",
+  "args": "string channel, string text, bool ignorarLoading = True, IReadOnlyList<string> mentions, string clientMessageId, string textStyle, string roomLocale"
+ },
+ {
+  "api": "ChatApi",
+  "method": "SendPrivateAsync",
+  "verbs": [],
+  "routes": [
+   "chat/private/send"
+  ],
+  "returns": "Task<ChatActionResponse>",
+  "args": "string friendUserId, string text, bool ignorarLoading = True, string clientMessageId, string textStyle"
+ },
+ {
+  "api": "ChatApi",
+  "method": "MarkPrivateReadAsync",
+  "verbs": [],
+  "routes": [
+   "chat/private/read"
+  ],
+  "returns": "Task<ChatActionResponse>",
+  "args": "string friendUserId, bool ignorarLoading = True"
+ },
+ {
+  "api": "ChatApi",
+  "method": "ClearPrivateAsync",
+  "verbs": [],
+  "routes": [
+   "chat/private/clear"
+  ],
+  "returns": "Task<ChatActionResponse>",
+  "args": "string friendUserId, bool ignorarLoading = False"
+ },
+ {
+  "api": "ChatApi",
+  "method": "ShareReplayAsync",
+  "verbs": [],
+  "routes": [
+   "chat/share-replay"
+  ],
+  "returns": "Task<ShareReplayResponse>",
+  "args": "string battleId, string channel, string friendUserId, bool ignorarLoading = True, string highlightId"
+ },
+ {
+  "api": "ChatApi",
+  "method": "SendStickerAsync",
+  "verbs": [],
+  "routes": [
+   "chat/sticker"
+  ],
+  "returns": "Task<ChatActionResponse>",
+  "args": "string channel, string stickerId, string friendUserId, bool ignorarLoading = True, string clientMessageId, string roomLocale"
+ },
+ {
+  "api": "ChatApi",
+  "method": "TranslateAsync",
+  "verbs": [],
+  "routes": [
+   "chat/translate"
+  ],
+  "returns": "Task<TranslateMessageResponse>",
+  "args": "string channel, string messageId, string friendUserId, string targetLocale, bool ignorarLoading = True, string roomLocale"
+ },
+ {
+  "api": "ChatChallengeApi",
+  "method": "GetBattleProfileAsync",
+  "verbs": [],
+  "routes": [
+   "players/",
+   "/battle-profile"
+  ],
+  "returns": "Task<ChatChallengeProfileResponse>",
+  "args": "string targetPlayerId, bool ignorarLoading = False"
+ },
+ {
+  "api": "ChatChallengeApi",
+  "method": "RequestAsync",
+  "verbs": [],
+  "routes": [
+   "chat/challenge/request",
+   "TEAM"
+  ],
+  "returns": "Task<ChallengeRequestResponse>",
+  "args": "string targetPlayerId, string mode = \"TEAM\", bool ignorarLoading = True"
+ },
+ {
+  "api": "ChatChallengeApi",
+  "method": "RespondAsync",
+  "verbs": [],
+  "routes": [
+   "chat/challenge/respond"
+  ],
+  "returns": "Task<ChallengeRespondResponse>",
+  "args": "string requestId, bool accept, bool busy = False, bool ignorarLoading = True"
+ },
+ {
+  "api": "ChatChallengeApi",
+  "method": "CancelAsync",
+  "verbs": [],
+  "routes": [
+   "chat/challenge/cancel"
+  ],
+  "returns": "Task<ChallengeRespondResponse>",
+  "args": "string requestId, bool ignorarLoading = True"
+ },
+ {
+  "api": "ChestApi",
+  "method": "GetPreviewAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "chests/"
+  ],
+  "returns": "Task<ChestPreviewResponse>",
+  "args": "string chestId"
+ },
+ {
+  "api": "ChestApi",
+  "method": "OpenAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "chests/open"
+  ],
+  "returns": "Task<OpenChestResponse>",
+  "args": "string chestId, int amount, bool ignorarLoading = False"
+ },
+ {
+  "api": "DecompositionApi",
+  "method": "DecomposeCharactersAsync",
+  "verbs": [],
+  "routes": [
+   "characters/decompose-batch"
+  ],
+  "returns": "Task<DecomposeBatchResponse>",
+  "args": "IEnumerable<string> ids, bool ignorarLoading = False"
+ },
+ {
+  "api": "DecompositionApi",
+  "method": "DecomposePetsAsync",
+  "verbs": [],
+  "routes": [
+   "pets/decompose-batch"
+  ],
+  "returns": "Task<DecomposeBatchResponse>",
+  "args": "IEnumerable<string> ids, bool ignorarLoading = False"
+ },
+ {
+  "api": "DecompositionApi",
+  "method": "DecomposeBijuusAsync",
+  "verbs": [],
+  "routes": [
+   "bijuus/decompose-batch"
+  ],
+  "returns": "Task<DecomposeBatchResponse>",
+  "args": "IEnumerable<string> ids, bool ignorarLoading = False"
+ },
+ {
+  "api": "DecompositionApi",
+  "method": "ResolveRewardDefinition",
+  "verbs": [],
+  "routes": [
+   "energy"
+  ],
+  "returns": null,
+  "args": null
+ },
+ {
+  "api": "DecompositionApi",
+  "method": "BuildErrorMessage",
+  "verbs": [],
+  "routes": [
+   "ITEM_EQUIPPED",
+   "ITEM_NOT_FOUND",
+   "NOT_OWNER",
+   "CHARACTER_IN_DOJO",
+   "CHARACTER_IN_ARENA_DEFENSE",
+   "ITEM_LOCKED"
+  ],
+  "returns": "string",
+  "args": "DecomposeBatchResponse response"
+ },
+ {
+  "api": "DecompositionApi",
+  "method": "ApplyUpdatedResources",
+  "verbs": [],
+  "routes": [
+   "gold",
+   "silver",
+   "energy"
+  ],
+  "returns": null,
+  "args": null
+ },
+ {
+  "api": "DecompositionApi",
+  "method": "ApplyMissingRewardDeltas",
+  "verbs": [],
+  "routes": [
+   "gold",
+   "silver",
+   "energy"
+  ],
+  "returns": null,
+  "args": null
+ },
+ {
+  "api": "DecompositionApi",
+  "method": "NormalizeResourceToken",
+  "verbs": [],
+  "routes": [
+   "item_",
+   "pratas",
+   "ouro",
+   "mochilaitem",
+   "energia",
+   "gold",
+   "silver",
+   "prata",
+   "energy"
+  ],
+  "returns": null,
+  "args": null
+ },
+ {
+  "api": "DojoApi",
+  "method": "ClaimSeriesAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "dojo/series/",
+   "/claim"
+  ],
+  "returns": "Task<DojoSeriesResponse>",
+  "args": "string seriesId, bool ignorarLoading = True"
+ },
+ {
+  "api": "DojoApi",
+  "method": "ForfeitSeriesAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "dojo/series/",
+   "/forfeit"
+  ],
+  "returns": "Task<DojoSeriesResponse>",
+  "args": "string seriesId, bool ignorarLoading = True"
+ },
+ {
+  "api": "DojoApi",
+  "method": "GetFormationsAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "dojo/formations"
+  ],
+  "returns": "Task<DojoFormationsResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "DojoApi",
+  "method": "GetPublicFormationsAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "dojo/formations/"
+  ],
+  "returns": "Task<DojoPublicFormationsResponse>",
+  "args": "string userId, bool ignorarLoading = True"
+ },
+ {
+  "api": "DojoApi",
+  "method": "GetRankWindowAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "dojo/ranking/window"
+  ],
+  "returns": "Task<DojoWindowResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "DojoApi",
+  "method": "GetRewardsInfoAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "dojo/rewards/info"
+  ],
+  "returns": "Task<DojoRewardsInfoResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "DojoApi",
+  "method": "GetSeriesAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "dojo/series/"
+  ],
+  "returns": "Task<DojoSeriesResponse>",
+  "args": "string seriesId, bool ignorarLoading = True"
+ },
+ {
+  "api": "DojoApi",
+  "method": "GetTop20Async",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "dojo/ranking/top20"
+  ],
+  "returns": "Task<DojoWindowResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "DojoApi",
+  "method": "NextGameAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "dojo/series/",
+   "/next"
+  ],
+  "returns": "Task<DojoSeriesResponse>",
+  "args": "string seriesId, bool ignorarLoading = True"
+ },
+ {
+  "api": "DojoApi",
+  "method": "SaveFormationsAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "dojo/formations"
+  ],
+  "returns": "Task<DojoFormationsResponse>",
+  "args": "Dictionary<string, DojoTeamRequest> teams, bool ignorarLoading = True"
+ },
+ {
+  "api": "DojoApi",
+  "method": "StartSeriesAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "dojo/series/start"
+  ],
+  "returns": "Task<DojoSeriesResponse>",
+  "args": "string opponentUserId, string txnId, bool ignorarLoading = True"
+ },
+ {
+  "api": "Duel5Api",
+  "method": "ClaimPoolSlotAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "duel5/pool/claim"
+  ],
+  "returns": "Task<Duel5PoolResponse>",
+  "args": "string sessionId, int slotIndex, string txnId, bool ignorarLoading = True"
+ },
+ {
+  "api": "Duel5Api",
+  "method": "ForfeitSessionAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "/forfeit",
+   "duel5/session/"
+  ],
+  "returns": "Task<Duel5SessionResponse>",
+  "args": "string sessionId, bool ignorarLoading = True"
+ },
+ {
+  "api": "Duel5Api",
+  "method": "GetPoolAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "duel5/pool"
+  ],
+  "returns": "Task<Duel5PoolResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "Duel5Api",
+  "method": "PlayRoundAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "/round",
+   "duel5/session/"
+  ],
+  "returns": "Task<Duel5RoundResponse>",
+  "args": "string sessionId, int roundIndex, int playerCardIndex, bool ignorarLoading = True"
+ },
+ {
+  "api": "Duel5Api",
+  "method": "StartSessionAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "duel5/session/start"
+  ],
+  "returns": "Task<StartDuel5Response>",
+  "args": "string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "Duel5MatchApi",
+  "method": "Path",
+  "verbs": [],
+  "routes": [
+   "duel5/match/"
+  ],
+  "returns": null,
+  "args": null
+ },
+ {
+  "api": "Duel5MatchApi",
+  "method": "ReadyAsync",
+  "verbs": [],
+  "routes": [
+   "/ready"
+  ],
+  "returns": "Task<Duel5MatchResponse>",
+  "args": "string matchId, int roundIndex, bool ignorarLoading = True"
+ },
+ {
+  "api": "Duel5MatchApi",
+  "method": "PickAsync",
+  "verbs": [],
+  "routes": [
+   "/pick"
+  ],
+  "returns": "Task<Duel5MatchResponse>",
+  "args": "string matchId, int roundIndex, int cardIndex, bool ignorarLoading = True"
+ },
+ {
+  "api": "Duel5MatchApi",
+  "method": "SyncAsync",
+  "verbs": [],
+  "routes": [
+   "/sync"
+  ],
+  "returns": "Task<Duel5MatchResponse>",
+  "args": "string matchId, int roundIndex, bool ignorarLoading = True"
+ },
+ {
+  "api": "Duel5MatchApi",
+  "method": "ForfeitAsync",
+  "verbs": [],
+  "routes": [
+   "/forfeit"
+  ],
+  "returns": "Task<Duel5MatchResponse>",
+  "args": "string matchId, bool ignorarLoading = True"
+ },
+ {
+  "api": "ExperienceApi",
+  "method": "ProcessarAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "experience/process"
+  ],
+  "returns": "Task<ProcessarExperienciaResponse>",
+  "args": "int expGanha"
+ },
+ {
+  "api": "FormationApi",
+  "method": "GetArenaDefenseAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "formation/arena"
+  ],
+  "returns": "Task<ArenaDefenseResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "FormationApi",
+  "method": "GetAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "formation"
+  ],
+  "returns": "Task<FormationTeamsResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "FormationApi",
+  "method": "GetNinjaWarAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "formation/ninja-war"
+  ],
+  "returns": "Task<NinjaWarFormationResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "FormationApi",
+  "method": "SaveArenaDefenseAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "formation/arena"
+  ],
+  "returns": "Task<ArenaDefenseResponse>",
+  "args": "List<string> slots, string leaderUid, bool ignorarLoading = True"
+ },
+ {
+  "api": "FormationApi",
+  "method": "SaveAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "formation"
+  ],
+  "returns": "Task<FormationTeamsResponse>",
+  "args": "string key, List<string> slots, string leaderUid, bool ignorarLoading = True"
+ },
+ {
+  "api": "FormationApi",
+  "method": "SaveNinjaWarAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "formation/ninja-war"
+  ],
+  "returns": "Task<NinjaWarFormationResponse>",
+  "args": "List<string> slots, string leaderUid, bool ignorarLoading = True"
+ },
+ {
+  "api": "FriendApi",
+  "method": "SearchPlayersAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "friends/search?query={0}&page={1}"
+  ],
+  "returns": "Task<SearchPlayersResponse>",
+  "args": "string query, int page = 1, bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "SearchByCodeAsync",
+  "verbs": [],
+  "routes": [
+   "friends/search-code/"
+  ],
+  "returns": "Task<SearchPlayersResponse>",
+  "args": "string code, bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "GetFriendsAsync",
+  "verbs": [],
+  "routes": [
+   "friends/list"
+  ],
+  "returns": "Task<FriendListResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "GetRequestsAsync",
+  "verbs": [],
+  "routes": [
+   "friends/requests"
+  ],
+  "returns": "Task<FriendRequestsResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "GetPublicProfileAsync",
+  "verbs": [],
+  "routes": [
+   "friends/profile/"
+  ],
+  "returns": "Task<PublicProfileResponse>",
+  "args": "string userId, bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "SendRequestAsync",
+  "verbs": [],
+  "routes": [
+   "friends/request"
+  ],
+  "returns": "Task<FriendActionResponse>",
+  "args": "string targetUserId, bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "AcceptRequestAsync",
+  "verbs": [],
+  "routes": [
+   "friends/accept"
+  ],
+  "returns": "Task<FriendActionResponse>",
+  "args": "string requestId, bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "RejectRequestAsync",
+  "verbs": [],
+  "routes": [
+   "friends/reject"
+  ],
+  "returns": "Task<FriendActionResponse>",
+  "args": "string requestId, bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "ClearReceivedRequestsAsync",
+  "verbs": [],
+  "routes": [
+   "friends/requests/clear"
+  ],
+  "returns": "Task<ClearFriendRequestsResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "RemoveFriendAsync",
+  "verbs": [],
+  "routes": [
+   "friends/remove"
+  ],
+  "returns": "Task<FriendActionResponse>",
+  "args": "string friendUserId, bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "GetFriendLeaderAsync",
+  "verbs": [],
+  "routes": [
+   "friends/leader/"
+  ],
+  "returns": "Task<FriendLeaderResponse>",
+  "args": "string friendUserId, bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "UseFriendLeaderAsync",
+  "verbs": [],
+  "routes": [
+   "friends/leader/use"
+  ],
+  "returns": "Task<UseFriendLeaderResponse>",
+  "args": "string friendUserId, bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "GetAlliesAsync",
+  "verbs": [],
+  "routes": [
+   "friends/allies"
+  ],
+  "returns": "Task<FriendAlliesResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "GetLotteryAsync",
+  "verbs": [],
+  "routes": [
+   "friends/lottery"
+  ],
+  "returns": "Task<FriendLotteryInfoResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "DrawLotteryAsync",
+  "verbs": [],
+  "routes": [
+   "friends/lottery/draw"
+  ],
+  "returns": "Task<FriendLotteryDrawResponse>",
+  "args": "int count, bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "RefreshFriendsAsync",
+  "verbs": [],
+  "routes": [
+   "friends/list/refresh"
+  ],
+  "returns": "Task<FriendListResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "SendEnergyGiftAsync",
+  "verbs": [],
+  "routes": [
+   "friends/gift/send"
+  ],
+  "returns": "Task<FriendActionResponse>",
+  "args": "string friendUserId, bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "ClaimEnergyGiftAsync",
+  "verbs": [],
+  "routes": [
+   "friends/gift/claim"
+  ],
+  "returns": "Task<ClaimEnergyGiftResponse>",
+  "args": "string friendUserId, bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "SendAllEnergyGiftsAsync",
+  "verbs": [],
+  "routes": [
+   "friends/gift/send-all"
+  ],
+  "returns": "Task<SendAllGiftsResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "FriendApi",
+  "method": "ClaimAllEnergyGiftsAsync",
+  "verbs": [],
+  "routes": [
+   "friends/gift/claim-all"
+  ],
+  "returns": "Task<ClaimAllGiftsResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "GuildWarApi",
+  "method": "GetInscricaoAsync",
+  "verbs": [],
+  "routes": [
+   "guilds/",
+   "/war/registration",
+   "/leave"
+  ],
+  "returns": "Task<GuildWarRegistrationResponse>",
+  "args": "string guildId, bool ignorarLoading = False"
+ },
+ {
+  "api": "GuildWarApi",
+  "method": "GetMembrosElegiveisAsync",
+  "verbs": [],
+  "routes": [
+   "guilds/",
+   "/war/registration/members",
+   "/leave"
+  ],
+  "returns": "Task<GuildWarEligibleMembersResponse>",
+  "args": "string guildId, bool ignorarLoading = False"
+ },
+ {
+  "api": "GuildWarApi",
+  "method": "InscreverAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "guilds/",
+   "/war/registration",
+   "/leave"
+  ],
+  "returns": "Task<GuildWarRegisterResponse>",
+  "args": "string guildId, List<string> participantIds, string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "GuildWarApi",
+  "method": "AtualizarInscricaoAsync",
+  "verbs": [
+   "PUT"
+  ],
+  "routes": [
+   "guilds/",
+   "/war/registration",
+   "/leave"
+  ],
+  "returns": "Task<GuildWarRegisterResponse>",
+  "args": "string guildId, List<string> participantIds, string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "GuildWarApi",
+  "method": "CancelarInscricaoAsync",
+  "verbs": [],
+  "routes": [
+   "guilds/",
+   "/war/registration",
+   "/leave"
+  ],
+  "returns": "Task<GuildWarCancelResponse>",
+  "args": "string guildId, bool ignorarLoading = False"
+ },
+ {
+  "api": "GuildWarApi",
+  "method": "GetGuerraAsync",
+  "verbs": [],
+  "routes": [
+   "guilds/",
+   "/war",
+   "/leave"
+  ],
+  "returns": "Task<GuildWarResponse>",
+  "args": "string guildId, bool ignorarLoading = False"
+ },
+ {
+  "api": "GuildWarApi",
+  "method": "GetMapaAsync",
+  "verbs": [],
+  "routes": [
+   "guilds/",
+   "/war/map",
+   "/leave"
+  ],
+  "returns": "Task<GuildWarMapResponse>",
+  "args": "string guildId, bool ignorarLoading = False"
+ },
+ {
+  "api": "GuildWarApi",
+  "method": "GetRecompensasAsync",
+  "verbs": [],
+  "routes": [
+   "guild-war/rewards",
+   "/leave"
+  ],
+  "returns": "Task<GuildWarRewardsResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "GuildWarApi",
+  "method": "GetRankingAsync",
+  "verbs": [],
+  "routes": [
+   "guild-war/ranking",
+   "/leave"
+  ],
+  "returns": "Task<GuildWarRankingResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "GuildWarApi",
+  "method": "GetAtaquesAsync",
+  "verbs": [],
+  "routes": [
+   "guilds/",
+   "/war/attacks",
+   "/leave"
+  ],
+  "returns": "Task<GuildWarAttacksResponse>",
+  "args": "string guildId, bool ignorarLoading = False"
+ },
+ {
+  "api": "GuildWarApi",
+  "method": "ReservarAlvoAsync",
+  "verbs": [],
+  "routes": [
+   "/war/targets/",
+   "guilds/",
+   "/reserve",
+   "/leave"
+  ],
+  "returns": "Task<GuildWarReserveResponse>",
+  "args": "string guildId, string targetUserId, bool ignorarLoading = False"
+ },
+ {
+  "api": "MilestonesApi",
+  "method": "CollectAsync",
+  "verbs": [],
+  "routes": [
+   "/leave"
+  ],
+  "returns": "Task<CollectMilestoneResponse>",
+  "args": "string milestoneId, bool ignorarLoading = False"
+ },
+ {
+  "api": "MilestonesApi",
+  "method": "BuildVisualRewards",
+  "verbs": [],
+  "routes": [
+   "/leave"
+  ],
+  "returns": "List<Reward>",
+  "args": "IEnumerable<MilestoneRewardItem> rewards"
+ },
+ {
+  "api": "MilestonesApi",
+  "method": "GetMilestonesAsync",
+  "verbs": [],
+  "routes": [
+   "milestones",
+   "/leave"
+  ],
+  "returns": "Task<GetMilestonesResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "MilestonesApi",
+  "method": "RefreshMilestonesAsync",
+  "verbs": [],
+  "routes": [
+   "/leave"
+  ],
+  "returns": "Task<GetMilestonesResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "MilestonesApi",
+  "method": "GetCatalogAsync",
+  "verbs": [],
+  "routes": [
+   "milestones/catalog",
+   "/leave"
+  ],
+  "returns": "Task<GetMilestonesCatalogResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "MilestonesApi",
+  "method": "CollectAllAsync",
+  "verbs": [],
+  "routes": [
+   "/leave"
+  ],
+  "returns": "Task<CollectAllMilestonesResponse>",
+  "args": "IEnumerable<string> conditionTypes, bool ignorarLoading = False"
+ },
+ {
+  "api": "MilestonesApi",
+  "method": "NormalizeRewardId",
+  "verbs": [],
+  "routes": [
+   "pratas",
+   "ouro",
+   "energia",
+   "gold",
+   "silver",
+   "prata",
+   "energy"
+  ],
+  "returns": null,
+  "args": null
+ },
+ {
+  "api": "MilestonesApi",
+  "method": "ApplyRewardsToCacheLocal",
+  "verbs": [],
+  "routes": [
+   "/leave"
+  ],
+  "returns": null,
+  "args": null
+ },
+ {
+  "api": "MilestonesApi",
+  "method": "CollectAllAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "milestones/collect-all",
+   "/leave"
+  ],
+  "returns": "Task<CollectAllMilestonesResponse>",
+  "args": "IEnumerable<string> conditionTypes, bool ignorarLoading = False"
+ },
+ {
+  "api": "MilestonesApi",
+  "method": "CollectAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "milestones/",
+   "/collect",
+   "/leave"
+  ],
+  "returns": "Task<CollectMilestoneResponse>",
+  "args": "string milestoneId, bool ignorarLoading = False"
+ },
+ {
+  "api": "MilestonesApi",
+  "method": "RefreshMilestonesAsync",
+  "verbs": [],
+  "routes": [
+   "/leave"
+  ],
+  "returns": "Task<GetMilestonesResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "NicknameApi",
+  "method": "ChangeAsync",
+  "verbs": [],
+  "routes": [
+   "nickname/change",
+   "/leave"
+  ],
+  "returns": "Task<ChangeNicknameResponse>",
+  "args": "string nickname"
+ },
+ {
+  "api": "NicknameApi",
+  "method": "GetCostAsync",
+  "verbs": [],
+  "routes": [
+   "nickname/cost",
+   "/leave"
+  ],
+  "returns": "Task<NicknameCostResponse>",
+  "args": ""
+ },
+ {
+  "api": "WebLoginApi",
+  "method": "CreateTicketAsync",
+  "verbs": [],
+  "routes": [
+   "/leave"
+  ],
+  "returns": "Task<CreateTicketResponse>",
+  "args": ""
+ },
+ {
+  "api": "WebLoginApi",
+  "method": "CreateTicketAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "auth/web/create-ticket",
+   "/leave"
+  ],
+  "returns": "Task<CreateTicketResponse>",
+  "args": ""
+ },
+ {
+  "api": "PetApi",
+  "method": "GetCatalogAsync",
+  "verbs": [],
+  "routes": [
+   "/leave"
+  ],
+  "returns": "Task<List<PetCatalogEntry>>",
+  "args": ""
+ },
+ {
+  "api": "PetApi",
+  "method": "GetPromoteConfigAsync",
+  "verbs": [],
+  "routes": [
+   "/leave"
+  ],
+  "returns": "Task<MountPromoteConfigResponse>",
+  "args": ""
+ },
+ {
+  "api": "PetApi",
+  "method": "PromoteAsync",
+  "verbs": [],
+  "routes": [
+   "/leave"
+  ],
+  "returns": "Task<PromotePetResponse>",
+  "args": "string petUID"
+ },
+ {
+  "api": "PetApi",
+  "method": "UpgradeSpeedAsync",
+  "verbs": [],
+  "routes": [
+   "/leave"
+  ],
+  "returns": "Task<UpgradePetSpeedResponse>",
+  "args": "string petId, string itemId, int quantidade = 1, bool ignorarLoading = False"
+ },
+ {
+  "api": "PetApi",
+  "method": "SavePetAsync",
+  "verbs": [],
+  "routes": [
+   "pets/user",
+   "/leave"
+  ],
+  "returns": "Task<SavePetResponse>",
+  "args": "string petID"
+ },
+ {
+  "api": "PetApi",
+  "method": "GetUserPetsAsync",
+  "verbs": [],
+  "routes": [
+   "pets/user",
+   "/leave"
+  ],
+  "returns": "Task<GetUserPetsResponse>",
+  "args": ""
+ },
+ {
+  "api": "PetApi",
+  "method": "EquipPetAsync",
+  "verbs": [],
+  "routes": [
+   "pets/user/equip",
+   "/leave"
+  ],
+  "returns": "Task<EquipPetResponse>",
+  "args": "string petUID, string characterId"
+ },
+ {
+  "api": "PetApi",
+  "method": "UnequipPetAsync",
+  "verbs": [],
+  "routes": [
+   "pets/user/unequip",
+   "/leave"
+  ],
+  "returns": "Task<UnequipPetResponse>",
+  "args": "string petUID"
+ },
+ {
+  "api": "PetApi",
+  "method": "GetEquippedPetAsync",
+  "verbs": [],
+  "routes": [
+   "pets/user/characters/",
+   "/leave"
+  ],
+  "returns": "Task<GetEquippedPetResponse>",
+  "args": "string characterId"
+ },
+ {
+  "api": "PetApi",
+  "method": "EnchantPetAsync",
+  "verbs": [],
+  "routes": [
+   "pets/user/enchant",
+   "/leave"
+  ],
+  "returns": "Task<EnchantPetResponse>",
+  "args": "string petUID, int quantidade"
+ },
+ {
+  "api": "PetApi",
+  "method": "SetPetNicknameAsync",
+  "verbs": [],
+  "routes": [
+   "pets/user/nickname",
+   "/leave"
+  ],
+  "returns": "Task<SetPetNicknameResponse>",
+  "args": "string petUID, string nickname"
+ },
+ {
+  "api": "PetApi",
+  "method": "InheritPetAsync",
+  "verbs": [],
+  "routes": [
+   "pets/user/inherit",
+   "/leave"
+  ],
+  "returns": "Task<InheritPetResponse>",
+  "args": "string donorPetUID, string receiverPetUID"
+ },
+ {
+  "api": "PetApi",
+  "method": "SetPetLockAsync",
+  "verbs": [],
+  "routes": [
+   "pets/user/lock",
+   "/leave"
+  ],
+  "returns": "Task<PetLockResponse>",
+  "args": "string petUID, bool locked"
+ },
+ {
+  "api": "PetApi",
+  "method": "GetFronteiraConfigAsync",
+  "verbs": [],
+  "routes": [
+   "pets/fronteira/config",
+   "/leave"
+  ],
+  "returns": "Task<FronteiraApiConfig>",
+  "args": ""
+ },
+ {
+  "api": "PetApi",
+  "method": "GetFronteiraStateAsync",
+  "verbs": [],
+  "routes": [
+   "pets/fronteira/state",
+   "/leave"
+  ],
+  "returns": "Task<FronteiraStateResponse>",
+  "args": ""
+ },
+ {
+  "api": "PetApi",
+  "method": "StartFronteiraAsync",
+  "verbs": [],
+  "routes": [
+   "pets/fronteira/start",
+   "/leave"
+  ],
+  "returns": "Task<FronteiraStartResponse>",
+  "args": "string difficulty"
+ },
+ {
+  "api": "PetApi",
+  "method": "CompleteFronteiraAsync",
+  "verbs": [],
+  "routes": [
+   "pets/fronteira/complete",
+   "/leave"
+  ],
+  "returns": "Task<FronteiraCompleteResponse>",
+  "args": "string txnId"
+ },
+ {
+  "api": "PetApi",
+  "method": "ResetFronteiraAsync",
+  "verbs": [],
+  "routes": [
+   "pets/fronteira/reset",
+   "/leave"
+  ],
+  "returns": "Task<FronteiraStateResponse>",
+  "args": ""
+ },
+ {
+  "api": "PetApi",
+  "method": "AutoFightFronteiraAsync",
+  "verbs": [],
+  "routes": [
+   "pets/fronteira/auto/fight",
+   "/leave"
+  ],
+  "returns": "Task<FronteiraAutoFightResponse>",
+  "args": "FronteiraAutoFightRequest body"
+ },
+ {
+  "api": "PetApi",
+  "method": "GetCatalogAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "pets",
+   "/leave"
+  ],
+  "returns": "Task<List<PetCatalogEntry>>",
+  "args": ""
+ },
+ {
+  "api": "PetApi",
+  "method": "GetPromoteConfigAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "pets/promote/config",
+   "/leave"
+  ],
+  "returns": "Task<MountPromoteConfigResponse>",
+  "args": ""
+ },
+ {
+  "api": "PetApi",
+  "method": "PromoteAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "pets/promote",
+   "/leave"
+  ],
+  "returns": "Task<PromotePetResponse>",
+  "args": "string petUID"
+ },
+ {
+  "api": "PetApi",
+  "method": "UpgradeSpeedAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "pets/speed-upgrade",
+   "/leave"
+  ],
+  "returns": "Task<UpgradePetSpeedResponse>",
+  "args": "string petId, string itemId, int quantidade = 1, bool ignorarLoading = False"
+ },
+ {
+  "api": "PetBossTokenApi",
+  "method": "ConsumeAsync",
+  "verbs": [],
+  "routes": [
+   "/leave"
+  ],
+  "returns": "Task<ConsumeBossTokenResponse>",
+  "args": ""
+ },
+ {
+  "api": "PetBossTokenApi",
+  "method": "ConsumeAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "pets/consume-boss-token",
+   "/leave"
+  ],
+  "returns": "Task<ConsumeBossTokenResponse>",
+  "args": ""
+ },
+ {
+  "api": "RankingApi",
+  "method": "GetRankRewardsConfigAsync",
+  "verbs": [],
+  "routes": [
+   "ranking/rank-rewards",
+   "/leave"
+  ],
+  "returns": "Task<RankRewardsConfigResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "RankingApi",
+  "method": "GetPositionRewardsAsync",
+  "verbs": [],
+  "routes": [
+   "ranking/position-rewards",
+   "/leave"
+  ],
+  "returns": "Task<RankingPositionRewardsResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "RankingApi",
+  "method": "GetRankWindowAsync",
+  "verbs": [],
+  "routes": [
+   "ranking/window",
+   "/leave"
+  ],
+  "returns": "Task<RankWindowResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "RankingApi",
+  "method": "GetTop20Async",
+  "verbs": [],
+  "routes": [
+   "ranking/top20",
+   "/leave"
+  ],
+  "returns": "Task<RankWindowResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "RankingApi",
+  "method": "UpdatePowerAsync",
+  "verbs": [],
+  "routes": [
+   "ranking/power",
+   "/leave"
+  ],
+  "returns": "Task<UpdatePowerResponse>",
+  "args": "int power, bool ignorarLoading = True"
+ },
+ {
+  "api": "RankingApi",
+  "method": "ClaimRankAchievementAsync",
+  "verbs": [],
+  "routes": [
+   "/leave"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string collectId, bool ignorarLoading = False"
+ },
+ {
+  "api": "RankingApi",
+  "method": "ClaimRankAchievementAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "ranking/rank-achievement/claim",
+   "/leave"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string collectId, bool ignorarLoading = False"
+ },
+ {
+  "api": "ReplayHighlightsApi",
+  "method": "GetHighlightsAsync",
+  "verbs": [],
+  "routes": [
+   "leader",
+   "none",
+   "replays/highlights?mode=",
+   "/leave"
+  ],
+  "returns": "Task<ReplayHighlightsResponse>",
+  "args": "string mode, string sort, string scope, string cursor, string filter = \"none\", string leaderId, bool ignorarLoading = True"
+ },
+ {
+  "api": "ReplayHighlightsApi",
+  "method": "GetFavoritesAsync",
+  "verbs": [],
+  "routes": [
+   "replays/favorites",
+   "/leave"
+  ],
+  "returns": "Task<ReplayHighlightsResponse>",
+  "args": "string cursor, bool ignorarLoading = True"
+ },
+ {
+  "api": "ReplayHighlightsApi",
+  "method": "LikeAsync",
+  "verbs": [],
+  "routes": [
+   "/like",
+   "replays/highlights/",
+   "/leave"
+  ],
+  "returns": "Task<HighlightLikeResponse>",
+  "args": "string highlightId, bool ignorarLoading = True"
+ },
+ {
+  "api": "ReplayHighlightsApi",
+  "method": "ViewAsync",
+  "verbs": [],
+  "routes": [
+   "/view",
+   "replays/highlights/",
+   "/leave"
+  ],
+  "returns": "Task<HighlightViewResponse>",
+  "args": "string highlightId, bool ignorarLoading = True"
+ },
+ {
+  "api": "ReplayHighlightsApi",
+  "method": "FavoriteAsync",
+  "verbs": [],
+  "routes": [
+   "/favorite",
+   "replays/highlights/",
+   "/leave"
+  ],
+  "returns": "Task<HighlightFavoriteResponse>",
+  "args": "string highlightId, bool favorite, bool ignorarLoading = True"
+ },
+ {
+  "api": "ServerAccessApi",
+  "method": "ValidateAsync",
+  "verbs": [],
+  "routes": [
+   "auth/server-access/",
+   "/leave"
+  ],
+  "returns": "Task<ServerAccessResponse>",
+  "args": "string userId"
+ },
+ {
+  "api": "SessionApi",
+  "method": "AcquireSessionAsync",
+  "verbs": [],
+  "routes": [
+   "auth/session/acquire",
+   "/leave"
+  ],
+  "returns": "Task<AcquireSessionResponse>",
+  "args": "string accountUserId, string serverId, string deviceId, string clientSessionId"
+ },
+ {
+  "api": "SessionApi",
+  "method": "HeartbeatAsync",
+  "verbs": [],
+  "routes": [
+   "auth/session/heartbeat",
+   "/leave"
+  ],
+  "returns": "Task<HeartbeatSessionResponse>",
+  "args": "string accountUserId, string sessionId"
+ },
+ {
+  "api": "SessionApi",
+  "method": "LogoutAsync",
+  "verbs": [],
+  "routes": [
+   "auth/session/logout",
+   "/leave"
+  ],
+  "returns": "Task<BaseSessionResponse>",
+  "args": ""
+ },
+ {
+  "api": "SurvivalApi",
+  "method": "AutoFightAsync",
+  "verbs": [],
+  "routes": [
+   "survival/auto/fight"
+  ],
+  "returns": "Task<SurvivalAutoFightResponse>",
+  "args": "string txnId"
+ },
+ {
+  "api": "SurvivalApi",
+  "method": "BattleEndAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "survival/battle-end"
+  ],
+  "returns": "Task<SurvivalStateResponse>",
+  "args": "SurvivalBattleEndRequest request, bool ignorarLoading = False"
+ },
+ {
+  "api": "SurvivalApi",
+  "method": "GetStateAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "survival/state",
+   "survival/state?generate=false"
+  ],
+  "returns": "Task<SurvivalStateResponse>",
+  "args": "bool ignorarLoading = False, bool generate = True"
+ },
+ {
+  "api": "SurvivalApi",
+  "method": "RenewAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "survival/renew"
+  ],
+  "returns": "Task<SurvivalStateResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "SurvivalApi",
+  "method": "RerollOpponentAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "survival/reroll-opponent"
+  ],
+  "returns": "Task<SurvivalStateResponse>",
+  "args": "int stageNumber, bool ignorarLoading = True"
+ },
+ {
+  "api": "SurvivalApi",
+  "method": "SaveTeamAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "survival/team"
+  ],
+  "returns": "Task<SurvivalStateResponse>",
+  "args": "List<string> survivalTeamUIDs, string survivalLeaderUid, bool ignorarLoading = True"
+ },
+ {
+  "api": "TeamApi",
+  "method": "ActivatePresetAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "team/presets/activate"
+  ],
+  "returns": "Task<ActivateTeamPresetResponse>",
+  "args": "int index"
+ },
+ {
+  "api": "TeamApi",
+  "method": "GetDefenseTeamAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "team/",
+   "/defense"
+  ],
+  "returns": "Task<TeamResponse>",
+  "args": "string userId"
+ },
+ {
+  "api": "TeamApi",
+  "method": "GetPresetsAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "team/presets"
+  ],
+  "returns": "Task<TeamPresetsResponse>",
+  "args": ""
+ },
+ {
+  "api": "TeamApi",
+  "method": "GetTeamAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "team/"
+  ],
+  "returns": "Task<TeamResponse>",
+  "args": "string userId"
+ },
+ {
+  "api": "TeamApi",
+  "method": "SaveLeaderAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "team/leader"
+  ],
+  "returns": "Task<SaveLeaderResponse>",
+  "args": "string leaderUID"
+ },
+ {
+  "api": "TeamApi",
+  "method": "SaveSlotsAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "team/slots"
+  ],
+  "returns": "Task<SaveSlotsResponse>",
+  "args": "List<SlotEntry> slots"
+ },
+ {
+  "api": "NinjaTowerApi",
+  "method": "AutoFightAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "tower/auto/fight"
+  ],
+  "returns": "Task<NinjaTowerAutoFightResponse>",
+  "args": "NinjaTowerAutoFightRequest body"
+ },
+ {
+  "api": "NinjaTowerApi",
+  "method": "GetFloorReplaysAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "tower/floors/{0}/replays"
+  ],
+  "returns": "Task<NinjaTowerFloorReplaysResponse>",
+  "args": "int floor, bool ignorarLoading = False"
+ },
+ {
+  "api": "NinjaTowerApi",
+  "method": "GetFloorsAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "tower/floors?from={0}&to={1}"
+  ],
+  "returns": "Task<NinjaTowerFloorsResponse>",
+  "args": "int from, int to, bool ignorarLoading = True"
+ },
+ {
+  "api": "NinjaTowerApi",
+  "method": "GetRankingAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "tower/ranking"
+  ],
+  "returns": "Task<NinjaTowerRankingResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "NinjaTowerApi",
+  "method": "GetStateAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "tower/state"
+  ],
+  "returns": "Task<NinjaTowerStateResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "NinjaTowerApi",
+  "method": "OpenChestAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "tower/chests/open"
+  ],
+  "returns": "Task<NinjaTowerChestOpenResponse>",
+  "args": "Nullable<int> floor, bool ignorarLoading = False"
+ },
+ {
+  "api": "NinjaTowerApi",
+  "method": "PurchaseAttemptAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "tower/attempts/purchase"
+  ],
+  "returns": "Task<NinjaTowerPurchaseResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "NinjaTowerApi",
+  "method": "SweepAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "tower/sweep"
+  ],
+  "returns": "Task<NinjaTowerSweepResponse>",
+  "args": "string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "MonthlyPassApi",
+  "method": "GetStatusAsync",
+  "verbs": [],
+  "routes": [
+   "user/monthly-pass"
+  ],
+  "returns": "Task<MonthlyPassStatusResponse>",
+  "args": ""
+ },
+ {
+  "api": "MonthlyPassApi",
+  "method": "ClaimAsync",
+  "verbs": [],
+  "routes": [
+   "user/monthly-pass/claim"
+  ],
+  "returns": "Task<MonthlyPassClaimResponse>",
+  "args": "string txnId"
+ },
+ {
+  "api": "TutorialApi",
+  "method": "SetFlagAsync",
+  "verbs": [],
+  "routes": [
+   "tutorial/flags"
+  ],
+  "returns": "Task<TutorialFlagsResponse>",
+  "args": "string flag"
+ },
+ {
+  "api": "TutorialApi",
+  "method": "MarkConvAsync",
+  "verbs": [],
+  "routes": [
+   "tutorial/flags"
+  ],
+  "returns": "Task<TutorialFlagsResponse>",
+  "args": "string conv"
+ },
+ {
+  "api": "UserApi",
+  "method": "CreateAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "user/create",
+   "/leave"
+  ],
+  "returns": "Task<CreateUserAccountResponse>",
+  "args": "string nickname, string serverId, string starterId, bool deferStarter = False"
+ },
+ {
+  "api": "UserApi",
+  "method": "ChooseStarterAsync",
+  "verbs": [],
+  "routes": [
+   "user/starter"
+  ],
+  "returns": "Task<ChooseStarterResponse>",
+  "args": "string starterId"
+ },
+ {
+  "api": "UserStateApi",
+  "method": "GetMyStateAsync",
+  "verbs": [],
+  "routes": [
+   "user/state"
+  ],
+  "returns": "Task<UserStateResponse>",
+  "args": ""
+ },
+ {
+  "api": "VipApi",
+  "method": "ClaimAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "vip/claim"
+  ],
+  "returns": "Task<VipClaimResponse>",
+  "args": "string txnId"
+ },
+ {
+  "api": "VipApi",
+  "method": "GetMyVipStatusAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "user/vip"
+  ],
+  "returns": "Task<VipStatusResponse>",
+  "args": ""
+ },
+ {
+  "api": "VipApi",
+  "method": "GetOverviewAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "vip"
+  ],
+  "returns": "Task<VipOverviewResponse>",
+  "args": ""
+ },
+ {
+  "api": "VipApi",
+  "method": "GetUserVipStatusAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "user/vip/"
+  ],
+  "returns": "Task<VipStatusResponse>",
+  "args": "string userId"
+ },
+ {
+  "api": "WeekendRankedApi",
+  "method": "GetDefenseAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "weekend-ranked/defense"
+  ],
+  "returns": "Task<WeekendRankedTeamResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "WeekendRankedApi",
+  "method": "GetPoolAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "weekend-ranked/pool"
+  ],
+  "returns": "Task<WeekendRankedPoolResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "WeekendRankedApi",
+  "method": "GetRankingAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "weekend-ranked/ranking"
+  ],
+  "returns": "Task<WeekendRankedRankingResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "WeekendRankedApi",
+  "method": "GetStatusAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "weekend-ranked/status"
+  ],
+  "returns": "Task<WeekendRankedStatusResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "WeekendRankedApi",
+  "method": "MatchAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "weekend-ranked/match"
+  ],
+  "returns": "Task<WeekendRankedMatchResponse>",
+  "args": "string txnId, bool ignorarLoading = True"
+ },
+ {
+  "api": "WeekendRankedApi",
+  "method": "SaveDefenseAsync",
+  "verbs": [
+   "PUT"
+  ],
+  "routes": [
+   "weekend-ranked/defense"
+  ],
+  "returns": "Task<WeekendRankedTeamResponse>",
+  "args": "List<WeekendRankedTeamSlot> team, string bijuuId, bool ignorarLoading = False"
+ },
+ {
+  "api": "SystemUnlocksApi",
+  "method": "FetchAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "mission",
+   "level",
+   "unlocks"
+  ],
+  "returns": null,
+  "args": null
+ },
+ {
+  "api": "ShopApi",
+  "method": "GetBannerInfo",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "game/shop/banner/info"
+  ],
+  "returns": "Task<BannerInfoResult>",
+  "args": "string slot"
+ },
+ {
+  "api": "ShopApi",
+  "method": "GetBannerShowcase",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "game/shop/banner/showcase",
+   "SILVER_INSUFFICIENT"
+  ],
+  "returns": "Task<BannerShowcaseResult>",
+  "args": "string slot, bool ignoreLoading = False"
+ },
+ {
+  "api": "ShopApi",
+  "method": "GetPack4State",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "game/shop/pack4/state"
+  ],
+  "returns": "Task<PurchaseResult>",
+  "args": ""
+ },
+ {
+  "api": "ShopApi",
+  "method": "PurchaseBannerPack",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "game/shop/purchase/banner"
+  ],
+  "returns": "Task<PurchaseResult>",
+  "args": "string slot, string payWith"
+ },
+ {
+  "api": "ShopApi",
+  "method": "PurchaseRandom4Star",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "game/shop/purchase/random-4star"
+  ],
+  "returns": "Task<PurchaseResult>",
+  "args": ""
+ },
+ {
+  "api": "ShopApi",
+  "method": "PurchaseRandom5Star",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "game/shop/purchase/random-5star"
+  ],
+  "returns": "Task<PurchaseResult>",
+  "args": ""
+ },
+ {
+  "api": "ShopApi",
+  "method": "ResetFourStarPack",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "game/shop/pack4/reset"
+  ],
+  "returns": "Task<PurchaseResult>",
+  "args": ""
+ },
+ {
+  "api": "ServerApi",
+  "method": "GetServersAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "server/list"
+  ],
+  "returns": "Task<ServerListResponse>",
+  "args": ""
+ },
+ {
+  "api": "ServerApi",
+  "method": "GetStatusAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "server/status"
+  ],
+  "returns": "Task<ServerStatusResponse>",
+  "args": ""
+ },
+ {
+  "api": "ServerApi",
+  "method": "GetTimeAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "server/time"
+  ],
+  "returns": "Task<ServerTimeResponse>",
+  "args": ""
+ },
+ {
+  "api": "ServerApi",
+  "method": "InitAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "server/init"
+  ],
+  "returns": "Task<ServerInitResponse>",
+  "args": ""
+ },
+ {
+  "api": "PartnersApi",
+  "method": "GetConfig",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "partners/config"
+  ],
+  "returns": "Task<PartnersConfigResponse>",
+  "args": ""
+ },
+ {
+  "api": "LeadershipApi",
+  "method": "GetConfig",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "leadership/config"
+  ],
+  "returns": "Task<LeadershipConfigResponse>",
+  "args": ""
+ },
+ {
+  "api": "LeaderSkillApi",
+  "method": "GetCatalog",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "leader-skill/catalog"
+  ],
+  "returns": "Task<LeaderSkillCatalogResponse>",
+  "args": ""
+ },
+ {
+  "api": "LeaderSkillApi",
+  "method": "Learn",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "leader-skill/learn"
+  ],
+  "returns": "Task<LeaderSkillLearnResponse>",
+  "args": "string characterUid"
+ },
+ {
+  "api": "LeaderSkillApi",
+  "method": "Refresh",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "leader-skill/refresh"
+  ],
+  "returns": "Task<LeaderSkillRefreshResponse>",
+  "args": ""
+ },
+ {
+  "api": "FragmentsApi",
+  "method": "ErrorMessage",
+  "verbs": [],
+  "routes": [
+   "message",
+   "error"
+  ],
+  "returns": "string",
+  "args": "Exception ex"
+ },
+ {
+  "api": "FragmentsApi",
+  "method": "RefusalMessage",
+  "verbs": [],
+  "routes": [
+   "INSUFFICIENT_FRAGMENTS",
+   "FRAGMENT_NOT_OWNED",
+   "FRAGMENT_NOT_FOUND",
+   "INSUFFICIENT_SILVER"
+  ],
+  "returns": "string",
+  "args": "SynthesizeFragmentsResponse response"
+ },
+ {
+  "api": "FragmentsApi",
+  "method": "SynthesizeAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "fragments/synthesize"
+  ],
+  "returns": "Task<SynthesizeFragmentsResponse>",
+  "args": "SynthesizeFragmentsRequest request, bool ignorarLoading = False"
+ },
+ {
+  "api": "EquipmentApi",
+  "method": "AddEquipmentExp",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "users/me/equipments/",
+   "/xp"
+  ],
+  "returns": "Task<AddEquipmentExpResponse>",
+  "args": "int amountExp, string equipmentId"
+ },
+ {
+  "api": "EquipmentApi",
+  "method": "AutoEquipRunes",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "equipments/runes/auto-equip"
+  ],
+  "returns": "Task<BulkRuneResponse>",
+  "args": "AutoEquipRunesRequest request"
+ },
+ {
+  "api": "EquipmentApi",
+  "method": "EquipRune",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "equipments/runes/equip"
+  ],
+  "returns": "Task<EquipRuneResponse>",
+  "args": "EquipRuneRequest request"
+ },
+ {
+  "api": "EquipmentApi",
+  "method": "GetCatalogAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "equipments",
+   "SILVER_INSUFFICIENT"
+  ],
+  "returns": "Task<List<EquipmentCatalogEntry>>",
+  "args": ""
+ },
+ {
+  "api": "EquipmentApi",
+  "method": "GetEquipmentByUid",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "users/me/equipments/"
+  ],
+  "returns": "Task<GetEquipmentResponse>",
+  "args": "string equipmentId"
+ },
+ {
+  "api": "EquipmentApi",
+  "method": "UnequipAllRunes",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "equipments/runes/unequip-all"
+  ],
+  "returns": "Task<BulkRuneResponse>",
+  "args": "UnequipAllRunesRequest request"
+ },
+ {
+  "api": "EquipmentApi",
+  "method": "UnequipRune",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "equipments/runes/unequip"
+  ],
+  "returns": "Task<UnequipRuneResponse>",
+  "args": "UnequipRuneRequest request"
+ },
+ {
+  "api": "EquipmentApi",
+  "method": "UnlockRuneSlot",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "equipments/runes/unlock-slot"
+  ],
+  "returns": "Task<UnlockRuneSlotResponse>",
+  "args": "UnlockRuneSlotRequest request"
+ },
+ {
+  "api": "EquipmentApi",
+  "method": "UpgradeEquipmentStar",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "users/me/equipments/",
+   "/upgrade-star"
+  ],
+  "returns": "Task<UpgradeEquipmentResponse>",
+  "args": "string equipmentUID"
+ },
+ {
+  "api": "EnergyApi",
+  "method": "BuyEnergyAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "energy/purchase"
+  ],
+  "returns": "Task<EnergyPurchaseResponse>",
+  "args": "int expectedCost, bool ignorarLoading = True"
+ },
+ {
+  "api": "EnergyApi",
+  "method": "RecoverEnergyAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "energy/recover"
+  ],
+  "returns": "Task<EnergyRecoverResponse>",
+  "args": ""
+ },
+ {
+  "api": "CharacterApi",
+  "method": "AddCharacterExp",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "characters/exp/add"
+  ],
+  "returns": "Task<AddCharacterExpResponse>",
+  "args": "string characterUid, List<AddCharacterExpItemRequest> items"
+ },
+ {
+  "api": "CharacterApi",
+  "method": "EquipCharacter",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "characters/",
+   "/equip-basic"
+  ],
+  "returns": "Task<EquipCharacterResponse>",
+  "args": "string characterUID"
+ },
+ {
+  "api": "CharacterApi",
+  "method": "GetAllLikesCounts",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "characters/likes/counts"
+  ],
+  "returns": "Task<AllLikesCountsResponse>",
+  "args": ""
+ },
+ {
+  "api": "CharacterApi",
+  "method": "GetAllUserCharacters",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "characters/team/all"
+  ],
+  "returns": "Task<GetAllUserCharactersResponse>",
+  "args": ""
+ },
+ {
+  "api": "CharacterApi",
+  "method": "GetBaseInfoAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "characters/base-info/",
+   "/"
+  ],
+  "returns": "Task<CharacterBaseInfoResponse>",
+  "args": "string userId, string characterUid"
+ },
+ {
+  "api": "CharacterApi",
+  "method": "GetCatalogAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "characters",
+   "SILVER_INSUFFICIENT"
+  ],
+  "returns": "Task<List<CharacterCatalogEntry>>",
+  "args": ""
+ },
+ {
+  "api": "CharacterApi",
+  "method": "GetCharacterExpCost",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "characters/exp/cost",
+   "rating"
+  ],
+  "returns": "Task<CharacterExpCostResponse>",
+  "args": ""
+ },
+ {
+  "api": "CharacterApi",
+  "method": "GetCharacterPaths",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "characters/paths",
+   "rating"
+  ],
+  "returns": "Task<CharacterPathsResponse>",
+  "args": ""
+ },
+ {
+  "api": "CharacterApi",
+  "method": "GetLikeStatus",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "characters/",
+   "/like",
+   "/leave"
+  ],
+  "returns": "Task<CharacterLikeResponse>",
+  "args": "string charId"
+ },
+ {
+  "api": "CharacterApi",
+  "method": "GetMyLikedCharacters",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "characters/likes/my"
+  ],
+  "returns": "Task<MyLikedCharactersResponse>",
+  "args": ""
+ },
+ {
+  "api": "CharacterApi",
+  "method": "GetSkillUpgradeRequirements",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "characters/skill/requirements",
+   "SILVER_INSUFFICIENT"
+  ],
+  "returns": "Task<SkillUpgradeRequirementsResponse>",
+  "args": ""
+ },
+ {
+  "api": "CharacterApi",
+  "method": "GetStarUpgradeRequirements",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "characters/star/requirements",
+   "SILVER_INSUFFICIENT"
+  ],
+  "returns": "Task<StarUpgradeRequirementsResponse>",
+  "args": ""
+ },
+ {
+  "api": "CharacterApi",
+  "method": "GetStatRulesAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "characters/stat-rules",
+   "rating"
+  ],
+  "returns": "Task<CharacterStatRulesResponse>",
+  "args": ""
+ },
+ {
+  "api": "CharacterApi",
+  "method": "LikeCharacter",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "characters/",
+   "/like",
+   "/leave"
+  ],
+  "returns": "Task<CharacterLikeResponse>",
+  "args": "string charId"
+ },
+ {
+  "api": "CharacterApi",
+  "method": "SaveTeamFormation",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "characters/team/save"
+  ],
+  "returns": "Task<SaveTeamFormationResponse>",
+  "args": "List<TeamFormationEntry> formation"
+ },
+ {
+  "api": "CharacterApi",
+  "method": "SetLockAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "/lock",
+   "characters/"
+  ],
+  "returns": "Task<CharacterLockResponse>",
+  "args": "string characterUid, bool locked"
+ },
+ {
+  "api": "CharacterApi",
+  "method": "TrainSkill",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "characters/skill/train"
+  ],
+  "returns": "Task<TrainSkillResponse>",
+  "args": "string characterUid, string role, string itemId, int amount, bool stopAtLevelUp"
+ },
+ {
+  "api": "CharacterApi",
+  "method": "UpgradeCharacterStarWithItems",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "characters/star/upgrade"
+  ],
+  "returns": "Task<UpgradeCharacterStarResponse>",
+  "args": "string characterUid, List<StarUpgradeItemRequest> items"
+ },
+ {
+  "api": "CharacterApi",
+  "method": "UpgradeCharacterStarWithSacrifices",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "characters/star/upgrade"
+  ],
+  "returns": "Task<UpgradeCharacterStarResponse>",
+  "args": "string characterUid, List<string> sacrifices"
+ },
+ {
+  "api": "RuneApi",
+  "method": "ConvertAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "runes/convert"
+  ],
+  "returns": "Task<ConvertRuneResponse>",
+  "args": "string originRuneId, string targetRuneId, int quantity, bool ignorarLoading = False"
+ },
+ {
+  "api": "RuneApi",
+  "method": "GetAllAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "runes/"
+  ],
+  "returns": "Task<GetRunesResponse>",
+  "args": ""
+ },
+ {
+  "api": "RuneApi",
+  "method": "GetByIdAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "runes/"
+  ],
+  "returns": "Task<GetRuneByIdResponse>",
+  "args": "string id"
+ },
+ {
+  "api": "RuneApi",
+  "method": "GetRecommendationsAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "runes/recommendations?equipmentId="
+  ],
+  "returns": "Task<RuneRecommendationsResponse>",
+  "args": "string equipmentId"
+ },
+ {
+  "api": "RuneApi",
+  "method": "ToggleComboLikeAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "runes/recommendations/like"
+  ],
+  "returns": "Task<RuneComboLikeResponse>",
+  "args": "string equipmentId, string comboKey"
+ },
+ {
+  "api": "RuneApi",
+  "method": "UpgradeAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "runes/upgrade"
+  ],
+  "returns": "Task<UpgradeRuneResponse>",
+  "args": "string runeId, int quantity, bool ignorarLoading = False"
+ },
+ {
+  "api": "EmailBoxApi",
+  "method": "TranslateMailAsync",
+  "verbs": [],
+  "routes": [
+   "mails/",
+   "/translate"
+  ],
+  "returns": "Task<TranslateMailResponse>",
+  "args": "string mailId, string targetLocale, bool ignorarLoading = True"
+ },
+ {
+  "api": "EmailBoxApi",
+  "method": "CollectAllMailsAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "mails/collect-all"
+  ],
+  "returns": "Task<CollectAllMailsResponse>",
+  "args": ""
+ },
+ {
+  "api": "EmailBoxApi",
+  "method": "CollectMailAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "mails/",
+   "/collect",
+   "/leave"
+  ],
+  "returns": "Task<CollectMailResponse>",
+  "args": "string mailId"
+ },
+ {
+  "api": "EmailBoxApi",
+  "method": "DeleteEmailsAsync",
+  "verbs": [
+   "DELETE"
+  ],
+  "routes": [
+   "mails"
+  ],
+  "returns": "Task<DeleteMailsResponse>",
+  "args": "IList<string> ids, bool ignorarLoading = False"
+ },
+ {
+  "api": "EmailBoxApi",
+  "method": "GetMailAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "mails/"
+  ],
+  "returns": "Task<GetMailResponse>",
+  "args": "string mailId, bool ignorarLoading = False"
+ },
+ {
+  "api": "BossGlobalApi",
+  "method": "GetStateAsync",
+  "verbs": [],
+  "routes": [
+   "boss-global/state"
+  ],
+  "returns": "Task<BossGlobalEnvelope<BossGlobalStateData>>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "BossGlobalApi",
+  "method": "GetAttemptsAsync",
+  "verbs": [],
+  "routes": [
+   "boss-global/attempts"
+  ],
+  "returns": "Task<BossGlobalEnvelope<BossGlobalAttemptsData>>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "BossGlobalApi",
+  "method": "PurchaseAttemptAsync",
+  "verbs": [],
+  "routes": [
+   "boss-global/attempts/purchase"
+  ],
+  "returns": "Task<BossGlobalEnvelope<BossGlobalPurchaseData>>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "BossGlobalApi",
+  "method": "ConsumeAttemptAsync",
+  "verbs": [],
+  "routes": [
+   "boss-global/attempts/consume"
+  ],
+  "returns": "Task<BossGlobalEnvelope<BossGlobalConsumeData>>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "BossGlobalApi",
+  "method": "GetRankingAsync",
+  "verbs": [],
+  "routes": [
+   "boss-global/ranking"
+  ],
+  "returns": "Task<BossGlobalEnvelope<BossGlobalRankingEntry[]>>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "BossGlobalApi",
+  "method": "GetRankingRewardsAsync",
+  "verbs": [],
+  "routes": [
+   "boss-global/ranking-rewards"
+  ],
+  "returns": "Task<BossGlobalEnvelope<BossGlobalRankingRewardsData>>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "BattleApi",
+  "method": "GetActiveBattleAsync",
+  "verbs": [],
+  "routes": [
+   "battles/active"
+  ],
+  "returns": "Task<ActiveBattleResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "BattleApi",
+  "method": "ResolveRemainingAsync",
+  "verbs": [],
+  "routes": [
+   "battles/",
+   "/phases/resolve-remaining"
+  ],
+  "returns": "Task<ResolveRemainingPhasesResponse>",
+  "args": "string battleId, int maxRounds = 30, bool ignorarLoading = True"
+ },
+ {
+  "api": "BattleApi",
+  "method": "ForfeitAsync",
+  "verbs": [],
+  "routes": [
+   "battles/",
+   "/forfeit"
+  ],
+  "returns": "Task<GetBattleResponse>",
+  "args": "string battleId, bool ignorarLoading = True"
+ },
+ {
+  "api": "BattleApi",
+  "method": "GetStatsAsync",
+  "verbs": [],
+  "routes": [
+   "battles/",
+   "/stats"
+  ],
+  "returns": "Task<GetBattleStatsResponse>",
+  "args": "string battleId, bool ignorarLoading = False"
+ },
+ {
+  "api": "BattleApi",
+  "method": "GetBattleAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "battles/"
+  ],
+  "returns": "Task<GetBattleResponse>",
+  "args": "string battleId, bool ignorarLoading = False"
+ },
+ {
+  "api": "BattleApi",
+  "method": "GetReplayAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "battles/",
+   "/replay"
+  ],
+  "returns": "Task<GetBattleReplayResponse>",
+  "args": "string battleId, bool ignorarLoading = False"
+ },
+ {
+  "api": "BattleApi",
+  "method": "ListHistoryAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "battles/history",
+   "false",
+   "true"
+  ],
+  "returns": "Task<ListBattleHistoryResponse>",
+  "args": "string battleType, string status, Nullable<bool> hasReplay, Nullable<int> limit, bool ignorarLoading = False"
+ },
+ {
+  "api": "BattleApi",
+  "method": "ResolvePhaseAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "/phases/resolve",
+   "battles/"
+  ],
+  "returns": "Task<ResolveBattlePhaseResponse>",
+  "args": "string battleId, string battlePhaseId, int maxRounds = 30, BattleEnemyInputDto[] enemyTeam, PlayerPositionDto[] playerPositions, bool ignorarLoading = False"
+ },
+ {
+  "api": "BattleApi",
+  "method": "ReviveAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "/revive",
+   "battles/"
+  ],
+  "returns": "Task<ReviveCardResponse>",
+  "args": "string battleId, string battleCardId, string characterUid, bool ignorarLoading = False"
+ },
+ {
+  "api": "BattleApi",
+  "method": "StartAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "CHAT_CHALLENGE",
+   "battles/start",
+   "BOSS",
+   "JOURNEY",
+   "GHOST_KINGDOM_MISSION",
+   "BIG_BOSS",
+   "rating"
+  ],
+  "returns": "Task<StartBattleResponse>",
+  "args": "string battleType, string targetId, BattleCardInputDto[] playerTeam, BattleEnemyInputDto[] enemyTeam, string opponentUserId, string serverId, int maxRounds = 30, bool ignorarLoading = False, BattleEnemyInputDto friendHelper, string leaderCharacterUid, string opponentNickname, string opponentLeaderId, int totalWaves = 1, int survivalStageNumber = 0, string journeyName, bool isElite = False, string txnId"
+ },
+ {
+  "api": "StoreApi",
+  "method": "PurchaseAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<StorePurchaseResponse>",
+  "args": "string storeId, string itemId, int quantity, bool ignorarLoading = False"
+ },
+ {
+  "api": "StoreApi",
+  "method": "GetStateAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<GetShopStateResponse>",
+  "args": "string storeId, bool ignorarLoading = False"
+ },
+ {
+  "api": "StoreApi",
+  "method": "GetCurrentTradeEventAsync",
+  "verbs": [],
+  "routes": [
+   "store/trade/current",
+   "fromPower"
+  ],
+  "returns": "Task<GetCurrentTradeEventResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "StoreApi",
+  "method": "RefreshAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<StoreRefreshResponse>",
+  "args": "string storeId, bool ignorarLoading = False"
+ },
+ {
+  "api": "StoreApi",
+  "method": "GetStateAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "/state",
+   "store/",
+   "fromPower",
+   "/leave"
+  ],
+  "returns": "Task<GetShopStateResponse>",
+  "args": "string storeId, bool ignorarLoading = False"
+ },
+ {
+  "api": "StoreApi",
+  "method": "PurchaseAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "store/purchase",
+   "fromPower"
+  ],
+  "returns": "Task<StorePurchaseResponse>",
+  "args": "string storeId, string itemId, int quantity, bool ignorarLoading = False"
+ },
+ {
+  "api": "StoreApi",
+  "method": "RefreshAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "/refresh",
+   "store/",
+   "fromPower"
+  ],
+  "returns": "Task<StoreRefreshResponse>",
+  "args": "string storeId, bool ignorarLoading = False"
+ },
+ {
+  "api": "ProtectTinaApi",
+  "method": "GetStatusAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<ProtectTinaStatusResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "ProtectTinaApi",
+  "method": "RegistrarBatalhaAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<ProtectTinaStatusResponse>",
+  "args": "bool venceu, bool ignorarLoading = False"
+ },
+ {
+  "api": "ProtectTinaApi",
+  "method": "ColetarPresenteAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<ProtectTinaClaimResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "ProtectTinaApi",
+  "method": "ColetarPresenteAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "protect-tina/claim",
+   "fromPower"
+  ],
+  "returns": "Task<ProtectTinaClaimResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "ProtectTinaApi",
+  "method": "GetStatusAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "protect-tina/status",
+   "fromPower"
+  ],
+  "returns": "Task<ProtectTinaStatusResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "ProtectTinaApi",
+  "method": "RegistrarBatalhaAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "protect-tina/protect",
+   "fromPower"
+  ],
+  "returns": "Task<ProtectTinaStatusResponse>",
+  "args": "bool venceu, bool ignorarLoading = False"
+ },
+ {
+  "api": "NinjaMissionApi",
+  "method": "GetStateAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<NinjaMissionStateResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "NinjaMissionApi",
+  "method": "GetBusyAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<NinjaMissionBusyResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "NinjaMissionApi",
+  "method": "RefreshAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<NinjaMissionGoldResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "NinjaMissionApi",
+  "method": "EstimateAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<NinjaMissionEstimateResponse>",
+  "args": "string recordId, List<string> characterUids, bool ignorarLoading = True"
+ },
+ {
+  "api": "NinjaMissionApi",
+  "method": "StartAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<NinjaMissionStartResponse>",
+  "args": "string recordId, List<string> characterUids, bool ignorarLoading = False"
+ },
+ {
+  "api": "NinjaMissionApi",
+  "method": "BoostAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<NinjaMissionGoldResponse>",
+  "args": "string recordId, bool ignorarLoading = False"
+ },
+ {
+  "api": "NinjaMissionApi",
+  "method": "ClaimAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<NinjaMissionClaimResponse>",
+  "args": "string recordId, bool ignorarLoading = False"
+ },
+ {
+  "api": "NinjaMissionApi",
+  "method": "BoostAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "ninja-missions/boost",
+   "fromPower"
+  ],
+  "returns": "Task<NinjaMissionGoldResponse>",
+  "args": "string recordId, bool ignorarLoading = False"
+ },
+ {
+  "api": "NinjaMissionApi",
+  "method": "ClaimAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "ninja-missions/claim",
+   "fromPower"
+  ],
+  "returns": "Task<NinjaMissionClaimResponse>",
+  "args": "string recordId, bool ignorarLoading = False"
+ },
+ {
+  "api": "NinjaMissionApi",
+  "method": "EstimateAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "ninja-missions/estimate",
+   "fromPower"
+  ],
+  "returns": "Task<NinjaMissionEstimateResponse>",
+  "args": "string recordId, List<string> characterUids, bool ignorarLoading = True"
+ },
+ {
+  "api": "NinjaMissionApi",
+  "method": "GetBusyAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "ninja-missions/busy",
+   "fromPower"
+  ],
+  "returns": "Task<NinjaMissionBusyResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "NinjaMissionApi",
+  "method": "GetStateAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "ninja-missions/state",
+   "fromPower"
+  ],
+  "returns": "Task<NinjaMissionStateResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "NinjaMissionApi",
+  "method": "RefreshAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "ninja-missions/refresh",
+   "fromPower"
+  ],
+  "returns": "Task<NinjaMissionGoldResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "NinjaMissionApi",
+  "method": "StartAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "ninja-missions/start",
+   "fromPower"
+  ],
+  "returns": "Task<NinjaMissionStartResponse>",
+  "args": "string recordId, List<string> characterUids, bool ignorarLoading = False"
+ },
+ {
+  "api": "KaguyaFlowersApi",
+  "method": "GetStatusAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<KaguyaFlowersStatusResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "KaguyaFlowersApi",
+  "method": "EncourageAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<KaguyaEncourageResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "KaguyaFlowersApi",
+  "method": "EncourageAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "kaguya-flowers/encourage",
+   "fromPower"
+  ],
+  "returns": "Task<KaguyaEncourageResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "KaguyaFlowersApi",
+  "method": "GetStatusAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "kaguya-flowers/status",
+   "fromPower"
+  ],
+  "returns": "Task<KaguyaFlowersStatusResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "KaguyaRankingApi",
+  "method": "GetWeeklyAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<KaguyaWeeklyResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "KaguyaRankingApi",
+  "method": "GetChampionAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<KaguyaChampionResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "KaguyaRankingApi",
+  "method": "GetChampionAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "kaguya-ranking/champion",
+   "fromPower"
+  ],
+  "returns": "Task<KaguyaChampionResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "KaguyaRankingApi",
+  "method": "GetWeeklyAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "kaguya-ranking/weekly",
+   "fromPower"
+  ],
+  "returns": "Task<KaguyaWeeklyResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "ItemsCatalogApi",
+  "method": "GetCatalogAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<GetItemsCatalogResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "ItemsCatalogApi",
+  "method": "GetCatalogAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "bag/items-catalog",
+   "fromPower",
+   "SILVER_INSUFFICIENT"
+  ],
+  "returns": "Task<GetItemsCatalogResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "HomeFirefliesApi",
+  "method": "GetStateAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<HomeFirefliesStateResponse>",
+  "args": ""
+ },
+ {
+  "api": "HomeFirefliesApi",
+  "method": "ClaimAsync",
+  "verbs": [],
+  "routes": [
+   "fromPower"
+  ],
+  "returns": "Task<HomeFirefliesClaimResponse>",
+  "args": ""
+ },
+ {
+  "api": "HomeFirefliesApi",
+  "method": "ClaimAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "home-fireflies/claim",
+   "fromPower",
+   "SILVER_INSUFFICIENT"
+  ],
+  "returns": "Task<HomeFirefliesClaimResponse>",
+  "args": ""
+ },
+ {
+  "api": "HomeFirefliesApi",
+  "method": "GetStateAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "home-fireflies/state",
+   "fromPower",
+   "SILVER_INSUFFICIENT"
+  ],
+  "returns": "Task<HomeFirefliesStateResponse>",
+  "args": ""
+ },
+ {
+  "api": "SupportApi",
+  "method": "GetCategoriesAsync",
+  "verbs": [],
+  "routes": [
+   "support/categories"
+  ],
+  "returns": "Task<SupportCategoriesResponse>",
+  "args": ""
+ },
+ {
+  "api": "SupportApi",
+  "method": "GetTicketsAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "support/tickets?limit={0}",
+   "/leave"
+  ],
+  "returns": "Task<SupportTicketsResponse>",
+  "args": "int limit = 50, string cursor"
+ },
+ {
+  "api": "SupportApi",
+  "method": "GetMessagesAsync",
+  "verbs": [],
+  "routes": [
+   "support/tickets/",
+   "/messages"
+  ],
+  "returns": "Task<SupportMessagesResponse>",
+  "args": "string ticketId"
+ },
+ {
+  "api": "SupportApi",
+  "method": "CreateTicketAsync",
+  "verbs": [],
+  "routes": [
+   "support/tickets"
+  ],
+  "returns": "Task<SupportTicketResponse>",
+  "args": "CreateSupportTicketRequest body"
+ },
+ {
+  "api": "SupportApi",
+  "method": "SendMessageAsync",
+  "verbs": [],
+  "routes": [
+   "support/tickets/",
+   "/messages"
+  ],
+  "returns": "Task<SupportTicketResponse>",
+  "args": "string ticketId, string content, List<string> attachmentIds"
+ },
+ {
+  "api": "SupportApi",
+  "method": "UploadJpegAsync",
+  "verbs": [],
+  "routes": [
+   "support/tickets/",
+   "/attachments",
+   "image/jpeg",
+   "application/octet-stream"
+  ],
+  "returns": "Task<SupportAttachmentResponse>",
+  "args": "string ticketId, byte[] bytes, string fileName"
+ },
+ {
+  "api": "SilverApi",
+  "method": "ClaimBattleCampaignAsync",
+  "verbs": [],
+  "routes": [
+   "silver/reward/battle-campaign"
+  ],
+  "returns": "Task<SilverClaimResponse>",
+  "args": "string battleId"
+ },
+ {
+  "api": "SilverApi",
+  "method": "ClaimBattleFronteiraAsync",
+  "verbs": [],
+  "routes": [
+   "silver/reward/battle-fronteira"
+  ],
+  "returns": "Task<SilverClaimResponse>",
+  "args": "string battleId"
+ },
+ {
+  "api": "SilverApi",
+  "method": "ClaimBattleBigBossAsync",
+  "verbs": [],
+  "routes": [
+   "silver/reward/battle-bigboss"
+  ],
+  "returns": "Task<SilverClaimResponse>",
+  "args": "string battleId"
+ },
+ {
+  "api": "SilverApi",
+  "method": "ClaimBattleGuildBijuuAsync",
+  "verbs": [],
+  "routes": [
+   "silver/reward/battle-guild-bijuu"
+  ],
+  "returns": "Task<SilverClaimResponse>",
+  "args": "string battleId"
+ },
+ {
+  "api": "RuntimeConfigApi",
+  "method": "GetClientAsync",
+  "verbs": [],
+  "routes": [
+   "runtime-config/client"
+  ],
+  "returns": "Task<ClientRuntimeConfigResponse>",
+  "args": ""
+ },
+ {
+  "api": "RewardsApi",
+  "method": "GetStatusAsync",
+  "verbs": [],
+  "routes": [
+   "/leave"
+  ],
+  "returns": "Task<RewardsStatusResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimAllQuestRewardsAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/quest/claim-all"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimAllSurvivalRewardsAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/survival/claim-all"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimConsumeGoldAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/consume-gold/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, int milestone, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimDailyBagAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/daily-bag/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, string bagId, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimDailyChestAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/daily-chest/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimDailyExpAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/daily-exp/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimDailyRechargeAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/daily-recharge/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimDailySelectionAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/daily-selection/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimDailySilverAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/daily-silver/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, bool ignorarLoading = False, bool chargeGold = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimEventCheckinAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/event-checkin/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimJourneyRewardAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/journey/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, string bossId, string rewardType, int journeyIndex, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimLevelRushAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/level-rush/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, int level, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimMensalCheckinAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/mensal-checkin/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimPromoCodeAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/promo/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, string code, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimQuadroCheckinAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/quadro-checkin/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimQuestRewardAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/quest/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, string questID, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimRechargeBiweeklyAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/recharge/biweekly/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, int milestone, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimRechargeLifetimeAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/recharge/lifetime/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, int milestone, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimSevenDayAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/seven-day/claim"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "ClaimSurvivalRewardAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "rewards/survival/claim",
+   "/leave",
+   "/members"
+  ],
+  "returns": "Task<ClaimRewardResponse>",
+  "args": "string txnId, int stageNumber, bool ignorarLoading = False"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "GetConsumeGoldConfigAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "rewards/consume-gold/config"
+  ],
+  "returns": "Task<ConsumeGoldConfigResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "GetLevelRushStatusAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "rewards/level-rush/status"
+  ],
+  "returns": "Task<LevelRushStatusResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "GetMensalCheckinConfigAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "rewards/mensal-checkin/config"
+  ],
+  "returns": "Task<MensalCheckinConfigResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "GetQuadroCheckinConfigAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "rewards/quadro-checkin/config"
+  ],
+  "returns": "Task<QuadroCheckinConfigResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "GetRechargeBiweeklyConfigAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "rewards/recharge/biweekly/config"
+  ],
+  "returns": "Task<RechargeConfigResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "GetRechargeLifetimeConfigAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "rewards/recharge/lifetime/config"
+  ],
+  "returns": "Task<RechargeConfigResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "GetSevenDayConfigAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "rewards/seven-day/config"
+  ],
+  "returns": "Task<SevenDayConfigResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "GetStatusAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "rewards/status",
+   "/leave"
+  ],
+  "returns": "Task<RewardsStatusResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "RewardsApi",
+  "method": "GetSurvivalConfigAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "rewards/survival/config"
+  ],
+  "returns": "Task<SurvivalConfigResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "ReferralApi",
+  "method": "GetStatusAsync",
+  "verbs": [],
+  "routes": [
+   "referrals/"
+  ],
+  "returns": "Task<ReferralStatusResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "ReferralApi",
+  "method": "RedeemAsync",
+  "verbs": [],
+  "routes": [
+   "referrals/redeem"
+  ],
+  "returns": "Task<RedeemReferralResponse>",
+  "args": "string inviterCode, bool ignorarLoading = False"
+ },
+ {
+  "api": "ReferralApi",
+  "method": "ClaimAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "referrals/claim"
+  ],
+  "returns": "Task<ClaimReferralRewardResponse>",
+  "args": "string rewardType, Nullable<int> requiredInvites, string txnId, bool ignorarLoading = False"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "GetMyPlayerCodeAsync",
+  "verbs": [],
+  "routes": [
+   "profile/code"
+  ],
+  "returns": "Task<PlayerCodeResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "GetMyNickAsync",
+  "verbs": [],
+  "routes": [
+   "profile/nick"
+  ],
+  "returns": "Task<MyNickResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "GetCustomizationAsync",
+  "verbs": [],
+  "routes": [
+   "profile/customization"
+  ],
+  "returns": "Task<CustomizationPanelResponse>",
+  "args": "bool ignorarLoading = False"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "GetGrowthAsync",
+  "verbs": [],
+  "routes": [
+   "profile/growth"
+  ],
+  "returns": "Task<GrowthResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "GetBadgesAsync",
+  "verbs": [],
+  "routes": [
+   "profile/badges"
+  ],
+  "returns": "Task<BadgesResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "GetSkinsAsync",
+  "verbs": [],
+  "routes": [
+   "profile/skins"
+  ],
+  "returns": "Task<SkinsStateResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "EquipSkinAsync",
+  "verbs": [],
+  "routes": [
+   "profile/skins"
+  ],
+  "returns": "Task<EquipSkinResponse>",
+  "args": "string characterId, string skinId, bool ignorarLoading = False"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "EquipCustomizationAsync",
+  "verbs": [],
+  "routes": [
+   "profile/customization"
+  ],
+  "returns": "Task<EquipCustomizationResponse>",
+  "args": "string type, string itemId, bool ignorarLoading = False"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "SetTitleAsync",
+  "verbs": [],
+  "routes": [
+   "profile/title"
+  ],
+  "returns": "Task<SetProfileTitleResponse>",
+  "args": "string title, bool ignorarLoading = False"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "SetAutoAcceptChallengesAsync",
+  "verbs": [],
+  "routes": [
+   "profile/challenges"
+  ],
+  "returns": "Task<SetAutoAcceptChallengesResponse>",
+  "args": "bool autoAccept, bool ignorarLoading = True"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "SetGuildWarAvailabilityAsync",
+  "verbs": [],
+  "routes": [
+   "profile/guild-war"
+  ],
+  "returns": "Task<SetGuildWarAvailabilityResponse>",
+  "args": "bool available, bool ignorarLoading = True"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "GetBirthdayAsync",
+  "verbs": [],
+  "routes": [
+   "profile/birthday"
+  ],
+  "returns": "Task<BirthdayResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "SetBirthdayAsync",
+  "verbs": [],
+  "routes": [
+   "profile/birthday"
+  ],
+  "returns": "Task<BirthdayResponse>",
+  "args": "BirthdayDto birthday, bool ignorarLoading = True"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "SetShowcaseAsync",
+  "verbs": [],
+  "routes": [
+   "profile/showcase"
+  ],
+  "returns": "Task<SetProfileShowcaseResponse>",
+  "args": "List<string> teamUids, string petUid, bool ignorarLoading = True"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "GetHomePetsAsync",
+  "verbs": [],
+  "routes": [
+   "profile/home-pets"
+  ],
+  "returns": "Task<HomePetsResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "SetHomePetNameAsync",
+  "verbs": [],
+  "routes": [
+   "profile/home-pets"
+  ],
+  "returns": "Task<SetHomePetNameResponse>",
+  "args": "string petId, string name, bool ignorarLoading = False"
+ },
+ {
+  "api": "ProfileApi",
+  "method": "SelectHomePetAsync",
+  "verbs": [],
+  "routes": [
+   "profile/home-pets/selected"
+  ],
+  "returns": "Task<SelectHomePetResponse>",
+  "args": "string petId, bool ignorarLoading = True"
+ },
+ {
+  "api": "PlayerReportsApi",
+  "method": "UploadJpegAsync",
+  "verbs": [],
+  "routes": [
+   "players/reports/",
+   "/attachments",
+   "image/jpeg",
+   "application/octet-stream"
+  ],
+  "returns": "Task<ReportAttachmentResponse>",
+  "args": "string reportId, byte[] bytes, string fileName, bool ignorarLoading = False"
+ },
+ {
+  "api": "PlayerReportsApi",
+  "method": "SendReportAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "players/",
+   "/report"
+  ],
+  "returns": "Task<CreatePlayerReportResponse>",
+  "args": "string targetUserId, string reason, string description = \"\", ChatEvidenceContext chatContext, bool ignorarLoading = False"
+ },
+ {
+  "api": "PushNotificationsApi",
+  "method": "RegisterDeviceAsync",
+  "verbs": [],
+  "routes": [
+   "notifications/devices/"
+  ],
+  "returns": "Task<PushDeviceResponse>",
+  "args": "string installId, RegisterPushDeviceRequest body"
+ },
+ {
+  "api": "MedalRushApi",
+  "method": "GetStatusAsync",
+  "verbs": [],
+  "routes": [
+   "medal-rush/status"
+  ],
+  "returns": "Task<MedalRushStatusResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "LikesApi",
+  "method": "LikeAsync",
+  "verbs": [],
+  "routes": [
+   "likes/"
+  ],
+  "returns": "Task<PlayerLikeResponse>",
+  "args": "string targetUserId, bool ignorarLoading = False"
+ },
+ {
+  "api": "LikesApi",
+  "method": "UnlikeAsync",
+  "verbs": [],
+  "routes": [
+   "likes/"
+  ],
+  "returns": "Task<PlayerLikeResponse>",
+  "args": "string targetUserId, bool ignorarLoading = False"
+ },
+ {
+  "api": "JourneyApi",
+  "method": "ResolveSpecialCharacterJourneyName",
+  "verbs": [],
+  "routes": [
+   "Naruto",
+   "Sakura",
+   "Sasuke"
+  ],
+  "returns": "string",
+  "args": "PersonagemBossData bossData"
+ },
+ {
+  "api": "JourneyApi",
+  "method": "GetConfigAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "journeys/config"
+  ],
+  "returns": "Task<JourneyConfigResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "JourneyApi",
+  "method": "GetMission10RankingAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "journeys/ranking?bossId="
+  ],
+  "returns": "Task<JourneyRankingResponse>",
+  "args": "string bossId, bool ignorarLoading = True"
+ },
+ {
+  "api": "JourneyApi",
+  "method": "GetProgressAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "journeys/progress"
+  ],
+  "returns": "Task<JourneyProgressResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "JourneyApi",
+  "method": "RaidAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "journeys/raid",
+   "/leave",
+   "/members"
+  ],
+  "returns": "Task<ClaimJourneyResponse>",
+  "args": "string journeyName, string txnId, string panelId, int attempts = 1, bool ignorarLoading = False, bool chargeEnergy = False, bool consumeAttempts = False"
+ },
+ {
+  "api": "JourneyApi",
+  "method": "ReportProgressAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "journeys/progress"
+  ],
+  "returns": "Task<ReportJourneyProgressResponse>",
+  "args": "string bossId, int difficulty, long clearTimeMs = 0, bool ignorarLoading = True"
+ },
+ {
+  "api": "GrowFundApi",
+  "method": "ClaimAllAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "grow-fund/milestones/claim-all"
+  ],
+  "returns": "Task<ClaimAllResponse>",
+  "args": ""
+ },
+ {
+  "api": "GrowFundApi",
+  "method": "ClaimCommunityRewardAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "grow-fund/community-rewards/claim"
+  ],
+  "returns": "Task<ClaimCommunityRewardResponse>",
+  "args": "int threshold"
+ },
+ {
+  "api": "GrowFundApi",
+  "method": "ClaimMilestoneAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "grow-fund/milestones/claim"
+  ],
+  "returns": "Task<ClaimMilestoneResponse>",
+  "args": "int level"
+ },
+ {
+  "api": "GrowFundApi",
+  "method": "GetCommunityRewardsAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "grow-fund/community-rewards"
+  ],
+  "returns": "Task<CommunityRewardsResponse>",
+  "args": ""
+ },
+ {
+  "api": "GrowFundApi",
+  "method": "GetMilestonesAsync",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "grow-fund/milestones"
+  ],
+  "returns": "Task<MilestonesResponse>",
+  "args": ""
+ },
+ {
+  "api": "GameStoreApi",
+  "method": "GetStoreAsync",
+  "verbs": [],
+  "routes": [
+   "game/payments/store"
+  ],
+  "returns": "Task<GameStoreResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "EventCalendarApi",
+  "method": "GetStatusAsync",
+  "verbs": [],
+  "routes": [
+   "event-calendar/status"
+  ],
+  "returns": "Task<EventCalendarStatusResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "EventCalendarApi",
+  "method": "ClaimAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "event-calendar/claim"
+  ],
+  "returns": "Task<EventCalendarClaimResponse>",
+  "args": "string txnId, bool ignorarLoading = True"
+ },
+ {
+  "api": "DepositRankApi",
+  "method": "GetStatusAsync",
+  "verbs": [],
+  "routes": [
+   "deposit-rank/status"
+  ],
+  "returns": "Task<DepositRankStatusResponse>",
+  "args": "bool ignorarLoading = True"
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "ClearCache",
+  "verbs": [],
+  "routes": [
+   "rewards/daily-bag/claim"
+  ],
+  "returns": "void",
+  "args": ""
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "StorePanelSummary",
+  "verbs": [],
+  "routes": [
+   "rewards/daily-bag/claim"
+  ],
+  "returns": null,
+  "args": null
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "StoreRaidSummary",
+  "verbs": [],
+  "routes": [
+   "rewards/daily-bag/claim"
+  ],
+  "returns": null,
+  "args": null
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "SetBatchCache",
+  "verbs": [],
+  "routes": [
+   "_"
+  ],
+  "returns": "void",
+  "args": "BatchSummaryResponse batch"
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "ConsumePanelOptimistic",
+  "verbs": [],
+  "routes": [
+   "rewards/daily-bag/claim"
+  ],
+  "returns": "void",
+  "args": "string panelId, int amount = 1"
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "SetPanelUsage",
+  "verbs": [],
+  "routes": [
+   "rewards/daily-bag/claim"
+  ],
+  "returns": "void",
+  "args": "string panelId, int usageCount"
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "ConsumeRaidOptimistic",
+  "verbs": [],
+  "routes": [
+   "_"
+  ],
+  "returns": "void",
+  "args": "string raidName, string phaseId, int amount = 1"
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "ConsumePanelAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "daily-limits/panel/",
+   "/consume"
+  ],
+  "returns": "Task<ConsumeResponse>",
+  "args": "string panelId, int amount = 1, bool ignorarLoading = False"
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "ConsumeRaidAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "/phase/",
+   "/consume",
+   "daily-limits/raid/"
+  ],
+  "returns": "Task<ConsumeResponse>",
+  "args": "string raidName, string phaseId, int amount = 1, bool ignorarLoading = False"
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "GetBatchSummaryAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "daily-limits/batch/summary"
+  ],
+  "returns": "Task<BatchSummaryResponse>",
+  "args": "BatchSummaryRequest request, bool ignorarLoading = False"
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "GetRaidSummaryAsync",
+  "verbs": [],
+  "routes": [
+   "_"
+  ],
+  "returns": "Task<RaidSummaryResponse>",
+  "args": "string raidName, string phaseId, bool ignorarLoading = True"
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "PurchasePanelAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "daily-limits/panel/",
+   "/purchase",
+   "/leave"
+  ],
+  "returns": "Task<PurchaseResponse>",
+  "args": "string panelId, int amount = 1, bool ignorarLoading = False, Nullable<int> expectedCost"
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "PurchaseRaidAsync",
+  "verbs": [
+   "POST"
+  ],
+  "routes": [
+   "/phase/",
+   "_",
+   "/purchase",
+   "daily-limits/raid/",
+   "/leave"
+  ],
+  "returns": "Task<RaidPurchaseResponse>",
+  "args": "string raidName, string phaseId, int amount = 1, bool ignorarLoading = False"
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "UpdatePanelSummaryCacheBackground",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "/summary",
+   "daily-limits/panel/"
+  ],
+  "returns": null,
+  "args": null
+ },
+ {
+  "api": "DailyLimitsApi",
+  "method": "UpdateRaidSummaryCacheBackground",
+  "verbs": [
+   "GET"
+  ],
+  "routes": [
+   "/summary",
+   "/phase/",
+   "_",
+   "daily-limits/raid/"
+  ],
+  "returns": null,
+  "args": null
+ }
+]
