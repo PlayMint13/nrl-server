@@ -154,6 +154,10 @@ def user_state(request: Request):
             "firstLoginDate": None, "tutorial": {"firstTime": True, "dojoUnlock": False, "bijuuUnlock": False, "journeyRankRewards": False, "equipmentUnlock": False, "eliteUnlock": False, "conv": []}, "stickers": [], "error": None}
 
 
+# ---- batalha forjada (tutorial): vitoria montada a partir do time enviado ----------
+import battles
+app.include_router(battles.router)
+
 # ---- rotas conhecidas sem handler dedicado: stub bem-formado a partir dos DTOs ----------
 import autostub
 app.include_router(autostub.router)
