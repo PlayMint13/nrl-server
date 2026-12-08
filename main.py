@@ -37,12 +37,24 @@ def uid_from(request: Request):
     return request.headers.get("x-user-id")
 
 
+from collections import deque
+RECENT = deque(maxlen=120)
+
+
 @app.middleware("http")
 async def audit(request: Request, call_next):
+    body_preview = ""
     resp = await call_next(request)
+    RECENT.append({"t": now_ms(), "m": request.method, "p": request.url.path,
+                   "s": resp.status_code, "auth": bool(request.headers.get("authorization"))})
     print(request.method, request.url.path, resp.status_code,
           "auth" if request.headers.get("authorization") else "no-auth", request.headers.get("x-user-id"))
     return resp
+
+
+@app.get("/api/_debug/recent")
+def debug_recent():
+    return {"count": len(RECENT), "recent": list(RECENT)}
 
 
 # ---- servidor ----------------------------------------------------------------
