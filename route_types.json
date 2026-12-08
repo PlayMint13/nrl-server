@@ -1,0 +1,14800 @@
+{
+ "AbsorbBijuuResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "AbsorbedBijuuDto",
+    "absorbed",
+    null
+   ],
+   [
+    "List<AbsorbedBijuuDto>",
+    "receiverAbsorbed",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "AbsorbedBijuuDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "catalogId",
+    null
+   ],
+   [
+    "int",
+    "atk",
+    null
+   ],
+   [
+    "string",
+    "donorUid",
+    null
+   ],
+   [
+    "string",
+    "at",
+    null
+   ]
+  ]
+ },
+ "AccountServerEntryDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "serverId",
+    null
+   ],
+   [
+    "string",
+    "userId",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "int",
+    "nivel",
+    null
+   ],
+   [
+    "long",
+    "lastPlayed",
+    null
+   ]
+  ]
+ },
+ "AccountServersResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "activeServerId",
+    null
+   ],
+   [
+    "List<AccountServerEntryDto>",
+    "servers",
+    null
+   ],
+   [
+    "string",
+    "starterPendingUserId",
+    null
+   ],
+   [
+    "string",
+    "starterPendingServerId",
+    null
+   ]
+  ]
+ },
+ "AcquireSessionResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "sessionId",
+    null
+   ],
+   [
+    "string",
+    "userId",
+    null
+   ],
+   [
+    "string",
+    "serverId",
+    null
+   ],
+   [
+    "string",
+    "deviceId",
+    null
+   ],
+   [
+    "object",
+    "expiresAt",
+    null
+   ]
+  ]
+ },
+ "ActivateSessionResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "message",
+    null
+   ]
+  ]
+ },
+ "ActivateTeamPresetResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "active",
+    null
+   ],
+   [
+    "List<string>",
+    "slots",
+    null
+   ],
+   [
+    "string",
+    "leaderUid",
+    null
+   ],
+   [
+    "List<string>",
+    "removed",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "int",
+    "used",
+    null
+   ],
+   [
+    "int",
+    "cap",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ]
+  ]
+ },
+ "ActiveBattleResponse": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "BattleDto",
+    "battle",
+    null
+   ],
+   [
+    "BattlePhaseDto",
+    "phase",
+    null
+   ],
+   [
+    "JourneyRewardWaveDto",
+    "journeyRewardWave",
+    null
+   ],
+   [
+    "JourneyRewardsAccumulatedDto",
+    "journeyRewardsAccumulated",
+    null
+   ]
+  ]
+ },
+ "AddBagItemResult": {
+  "ns": "Assets.Script.API.Bag.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ],
+   [
+    "int",
+    "newTotal",
+    null
+   ]
+  ]
+ },
+ "AddBagItemsData": {
+  "ns": "Assets.Script.API.Bag.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "List<AddBagItemResult>",
+    "addedItems",
+    null
+   ]
+  ]
+ },
+ "AddBagItemsResponse": {
+  "ns": "Assets.Script.API.Bag.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "AddBagItemsData",
+    "data",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "AddCharacterExpItemRequest": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ],
+   [
+    "string",
+    "type",
+    null
+   ]
+  ]
+ },
+ "AddCharacterExpResponse": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "int",
+    "expAdded",
+    null
+   ],
+   [
+    "int",
+    "newLevel",
+    null
+   ],
+   [
+    "int",
+    "newExp",
+    null
+   ],
+   [
+    "int",
+    "silverSpent",
+    null
+   ],
+   [
+    "int",
+    "currentSilver",
+    null
+   ],
+   [
+    "List<string>",
+    "removedEquipmentIds",
+    null
+   ],
+   [
+    "List<CharacterSellReturnedRune>",
+    "returnedRunes",
+    null
+   ],
+   [
+    "CharacterStateResponse",
+    "character",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "AddEquipmentExpResponse": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "int",
+    "exp",
+    null
+   ],
+   [
+    "int",
+    "silverConsumed",
+    null
+   ],
+   [
+    "bool",
+    "leveledUp",
+    null
+   ],
+   [
+    "string",
+    "message",
+    null
+   ],
+   [
+    "CharacterStateResponse",
+    "character",
+    null
+   ]
+  ]
+ },
+ "AllLikesCountsResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "Dictionary<string, int>",
+    "data",
+    null
+   ]
+  ]
+ },
+ "AnimationHintsDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "impactLevel",
+    null
+   ],
+   [
+    "string",
+    "element",
+    null
+   ],
+   [
+    "string",
+    "vfxKey",
+    null
+   ],
+   [
+    "string",
+    "sfxKey",
+    null
+   ],
+   [
+    "float",
+    "extraTurnDuration",
+    null
+   ]
+  ]
+ },
+ "ArenaDefenseResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<string>",
+    "slots",
+    null
+   ],
+   [
+    "string",
+    "leaderUid",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "AtlasProgressResponse": {
+  "ns": "Game.API.Atlas",
+  "kind": "class",
+  "fields": []
+ },
+ "AtlasRewardsConfigResponse": {
+  "ns": "Game.API.Atlas",
+  "kind": "class",
+  "fields": []
+ },
+ "AutoEquipRunesRequest": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "string",
+    "equipmentUid",
+    null
+   ],
+   [
+    "List<string>",
+    "runeIds",
+    null
+   ],
+   [
+    "string",
+    "txnId",
+    null
+   ]
+  ]
+ },
+ "BadgesResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "BagFoodDataDto": {
+  "ns": "Assets.Script.API.Bag.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "int",
+    "expValue",
+    null
+   ]
+  ]
+ },
+ "BagItemDto": {
+  "ns": "Assets.Script.API.Bag.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "int",
+    "Quantidade",
+    null
+   ],
+   [
+    "bool",
+    "isRune",
+    null
+   ],
+   [
+    "BagRuneDataDto",
+    "runeData",
+    null
+   ],
+   [
+    "bool",
+    "isFood",
+    null
+   ],
+   [
+    "BagFoodDataDto",
+    "foodData",
+    null
+   ]
+  ]
+ },
+ "BagRuneDataDto": {
+  "ns": "Assets.Script.API.Bag.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "attributeType",
+    null
+   ],
+   [
+    "int",
+    "expValue",
+    null
+   ],
+   [
+    "int",
+    "silverValue",
+    null
+   ],
+   [
+    "string",
+    "type",
+    null
+   ]
+  ]
+ },
+ "BannerInfoResult": {
+  "ns": "Script.API.ShopApi",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "currentPity",
+    null
+   ],
+   [
+    "int",
+    "costGold",
+    null
+   ],
+   [
+    "int",
+    "usageTotal",
+    null
+   ],
+   [
+    "string",
+    "endsAt",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "BannerShowcaseResult": {
+  "ns": "Script.API.ShopApi",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "ShowcaseCharacter[]",
+    "characters",
+    null
+   ],
+   [
+    "string",
+    "featuredId",
+    null
+   ],
+   [
+    "string",
+    "endsAt",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "BaseSessionResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "message",
+    null
+   ]
+  ]
+ },
+ "BatchRaidRequest": {
+  "ns": "Game.API.DailyLimits",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "raidName",
+    null
+   ],
+   [
+    "string",
+    "phaseId",
+    null
+   ]
+  ]
+ },
+ "BatchSummaryRequest": {
+  "ns": "Game.API.DailyLimits",
+  "kind": "class",
+  "fields": [
+   [
+    "List<string>",
+    "panels",
+    null
+   ],
+   [
+    "List<BatchRaidRequest>",
+    "raids",
+    null
+   ],
+   [
+    "bool",
+    "fetchAllRaids",
+    null
+   ],
+   [
+    "bool",
+    "fetchAllPanels",
+    null
+   ]
+  ]
+ },
+ "BatchSummaryResponse": {
+  "ns": "Game.API.DailyLimits",
+  "kind": "class",
+  "fields": [
+   [
+    "Dictionary<string, PanelSummaryResponse>",
+    "panels",
+    null
+   ],
+   [
+    "Dictionary<string, Dictionary<string, RaidSummaryResponse>>",
+    "raids",
+    null
+   ]
+  ]
+ },
+ "BattleActionDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "order",
+    null
+   ],
+   [
+    "string",
+    "actionId",
+    null
+   ],
+   [
+    "string",
+    "logType",
+    null
+   ],
+   [
+    "string",
+    "actorBattleCardId",
+    null
+   ],
+   [
+    "string",
+    "actorSide",
+    null
+   ],
+   [
+    "string",
+    "skillId",
+    null
+   ],
+   [
+    "string",
+    "skillType",
+    null
+   ],
+   [
+    "List<BattleActionTargetDto>",
+    "targets",
+    null
+   ],
+   [
+    "AnimationHintsDto",
+    "animationHints",
+    null
+   ],
+   [
+    "float",
+    "bijuuFuryAfter",
+    null
+   ],
+   [
+    "float",
+    "playerBijuuFuryAfter",
+    null
+   ],
+   [
+    "float",
+    "enemyBijuuFuryAfter",
+    null
+   ],
+   [
+    "bool",
+    "isSpecial",
+    null
+   ],
+   [
+    "bool",
+    "isConfused",
+    null
+   ]
+  ]
+ },
+ "BattleActionTargetDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "targetBattleCardId",
+    null
+   ],
+   [
+    "string",
+    "targetSide",
+    null
+   ],
+   [
+    "double",
+    "damage",
+    null
+   ],
+   [
+    "double",
+    "heal",
+    null
+   ],
+   [
+    "double",
+    "healRolled",
+    null
+   ],
+   [
+    "bool",
+    "isCritical",
+    null
+   ],
+   [
+    "bool",
+    "isMiss",
+    null
+   ],
+   [
+    "List<BattleEffectStateDto>",
+    "appliedEffects",
+    null
+   ],
+   [
+    "ResultStateDto",
+    "resultState",
+    null
+   ],
+   [
+    "int",
+    "renown",
+    null
+   ]
+  ]
+ },
+ "BattleCardInputDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ],
+   [
+    "string",
+    "catalogId",
+    null
+   ]
+  ]
+ },
+ "BattleCardStateDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "battleCardId",
+    null
+   ],
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "string",
+    "catalogId",
+    null
+   ],
+   [
+    "string",
+    "skinId",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ],
+   [
+    "float",
+    "hp",
+    null
+   ],
+   [
+    "float",
+    "maxHp",
+    null
+   ],
+   [
+    "float",
+    "chakra",
+    null
+   ],
+   [
+    "float",
+    "speed",
+    null
+   ],
+   [
+    "float",
+    "attack",
+    null
+   ],
+   [
+    "float",
+    "defense",
+    null
+   ],
+   [
+    "float",
+    "armor",
+    null
+   ],
+   [
+    "float",
+    "armorBreak",
+    null
+   ],
+   [
+    "float",
+    "criticalChance",
+    null
+   ],
+   [
+    "float",
+    "criticalMultiplier",
+    null
+   ],
+   [
+    "float",
+    "evasion",
+    null
+   ],
+   [
+    "float",
+    "precision",
+    null
+   ],
+   [
+    "float",
+    "durability",
+    null
+   ],
+   [
+    "float",
+    "damageReduction",
+    null
+   ],
+   [
+    "bool",
+    "alive",
+    null
+   ],
+   [
+    "float",
+    "star",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "List<BattleEffectStateDto>",
+    "effects",
+    null
+   ]
+  ]
+ },
+ "BattleCardStatsDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "battleCardId",
+    null
+   ],
+   [
+    "double",
+    "damageDone",
+    null
+   ],
+   [
+    "double",
+    "damageTaken",
+    null
+   ],
+   [
+    "double",
+    "healingDone",
+    null
+   ],
+   [
+    "double",
+    "healingTaken",
+    null
+   ],
+   [
+    "double",
+    "buffsApplied",
+    null
+   ],
+   [
+    "double",
+    "debuffsApplied",
+    null
+   ],
+   [
+    "double",
+    "criticalHits",
+    null
+   ],
+   [
+    "double",
+    "misses",
+    null
+   ]
+  ]
+ },
+ "BattleDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "battleId",
+    null
+   ],
+   [
+    "string",
+    "ownerUserId",
+    null
+   ],
+   [
+    "string",
+    "battleType",
+    null
+   ],
+   [
+    "string",
+    "targetId",
+    null
+   ],
+   [
+    "string",
+    "status",
+    null
+   ],
+   [
+    "string",
+    "currentPhaseId",
+    null
+   ],
+   [
+    "string",
+    "nextPhaseId",
+    null
+   ],
+   [
+    "string",
+    "result",
+    null
+   ],
+   [
+    "string",
+    "replayVisibility",
+    null
+   ],
+   [
+    "string",
+    "createdAt",
+    null
+   ],
+   [
+    "string",
+    "lastUpdatedAt",
+    null
+   ],
+   [
+    "string",
+    "expiresAt",
+    null
+   ],
+   [
+    "string",
+    "opponentUserId",
+    null
+   ],
+   [
+    "string",
+    "serverId",
+    null
+   ],
+   [
+    "int",
+    "reviveSilverCost",
+    null
+   ],
+   [
+    "bool",
+    "isElite",
+    null
+   ],
+   [
+    "int",
+    "totalWaves",
+    null
+   ],
+   [
+    "int",
+    "currentWaveIndex",
+    null
+   ],
+   [
+    "BattleRewardBankRefDto",
+    "rewardBank",
+    null
+   ],
+   [
+    "BattleSnapshotDto",
+    "lockedTeamSnapshot",
+    null
+   ],
+   [
+    "BattleSnapshotDto",
+    "currentSnapshot",
+    null
+   ],
+   [
+    "BattleStatsDto",
+    "battleStats",
+    null
+   ]
+  ]
+ },
+ "BattleEffectStateDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "effectId",
+    null
+   ],
+   [
+    "int",
+    "remainingRounds",
+    null
+   ],
+   [
+    "int",
+    "stacks",
+    null
+   ],
+   [
+    "string",
+    "kind",
+    null
+   ],
+   [
+    "bool",
+    "skipNextTick",
+    null
+   ]
+  ]
+ },
+ "BattleEnemyInputDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "battleCardId",
+    null
+   ],
+   [
+    "string",
+    "catalogId",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ],
+   [
+    "float",
+    "star",
+    null
+   ],
+   [
+    "int",
+    "hp",
+    null
+   ],
+   [
+    "int",
+    "maxHp",
+    null
+   ],
+   [
+    "int",
+    "chakra",
+    null
+   ],
+   [
+    "float",
+    "speed",
+    null
+   ],
+   [
+    "int",
+    "attack",
+    null
+   ],
+   [
+    "int",
+    "defense",
+    null
+   ],
+   [
+    "float",
+    "armor",
+    null
+   ],
+   [
+    "float",
+    "armorBreak",
+    null
+   ],
+   [
+    "float",
+    "criticalChance",
+    null
+   ],
+   [
+    "float",
+    "criticalMultiplier",
+    null
+   ],
+   [
+    "float",
+    "evasion",
+    null
+   ],
+   [
+    "float",
+    "precision",
+    null
+   ],
+   [
+    "float",
+    "durability",
+    null
+   ],
+   [
+    "float",
+    "damageReduction",
+    null
+   ]
+  ]
+ },
+ "BattleHistoryItemDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "battleId",
+    null
+   ],
+   [
+    "string",
+    "battleType",
+    null
+   ],
+   [
+    "string",
+    "status",
+    null
+   ],
+   [
+    "string",
+    "targetId",
+    null
+   ],
+   [
+    "string",
+    "result",
+    null
+   ],
+   [
+    "string",
+    "currentPhaseId",
+    null
+   ],
+   [
+    "string",
+    "nextPhaseId",
+    null
+   ],
+   [
+    "string",
+    "createdAt",
+    null
+   ],
+   [
+    "string",
+    "lastUpdatedAt",
+    null
+   ],
+   [
+    "string",
+    "completedAt",
+    null
+   ],
+   [
+    "string",
+    "opponentUserId",
+    null
+   ],
+   [
+    "string",
+    "opponentNickname",
+    null
+   ],
+   [
+    "string",
+    "opponentLeaderId",
+    null
+   ],
+   [
+    "bool",
+    "hasReplay",
+    null
+   ],
+   [
+    "string",
+    "seriesId",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "gameIndex",
+    null
+   ],
+   [
+    "string",
+    "opponentLeaderStar",
+    null
+   ],
+   [
+    "int",
+    "opponentLeaderLevel",
+    null
+   ],
+   [
+    "string",
+    "opponentLeaderSkinId",
+    null
+   ],
+   [
+    "string",
+    "viewerLeaderSkinId",
+    null
+   ],
+   [
+    "bool",
+    "wasForfeited",
+    null
+   ],
+   [
+    "int",
+    "rankDelta",
+    null
+   ],
+   [
+    "int",
+    "rankPosition",
+    null
+   ],
+   [
+    "string",
+    "viewerRole",
+    null
+   ],
+   [
+    "Nullable<long>",
+    "viewerPower",
+    null
+   ],
+   [
+    "Nullable<long>",
+    "opponentPower",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "roundsCount",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "pointsDelta",
+    null
+   ]
+  ]
+ },
+ "BattlePhaseDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "battlePhaseId",
+    null
+   ],
+   [
+    "int",
+    "phaseNumber",
+    null
+   ],
+   [
+    "string",
+    "status",
+    null
+   ],
+   [
+    "int",
+    "maxRounds",
+    null
+   ],
+   [
+    "BattleSnapshotDto",
+    "initialSnapshot",
+    null
+   ],
+   [
+    "List<BattleRoundDto>",
+    "rounds",
+    null
+   ],
+   [
+    "BattleSnapshotDto",
+    "finalSnapshot",
+    null
+   ],
+   [
+    "BattleStatsDto",
+    "phaseStats",
+    null
+   ],
+   [
+    "string",
+    "result",
+    null
+   ]
+  ]
+ },
+ "BattleReplayDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "battleId",
+    null
+   ],
+   [
+    "string",
+    "ownerUserId",
+    null
+   ],
+   [
+    "string",
+    "battleType",
+    null
+   ],
+   [
+    "string",
+    "replayVisibility",
+    null
+   ],
+   [
+    "string",
+    "result",
+    null
+   ],
+   [
+    "bool",
+    "wasForfeited",
+    null
+   ],
+   [
+    "string",
+    "createdAt",
+    null
+   ],
+   [
+    "string",
+    "updatedAt",
+    null
+   ],
+   [
+    "BattleSnapshotDto",
+    "lockedTeamSnapshot",
+    null
+   ],
+   [
+    "BattleStatsDto",
+    "battleStats",
+    null
+   ],
+   [
+    "int",
+    "medals",
+    null
+   ],
+   [
+    "int",
+    "previousPosition",
+    null
+   ],
+   [
+    "int",
+    "newPosition",
+    null
+   ],
+   [
+    "string",
+    "opponentUserId",
+    null
+   ],
+   [
+    "string",
+    "viewerRole",
+    null
+   ],
+   [
+    "List<BattlePhaseDto>",
+    "phases",
+    null
+   ]
+  ]
+ },
+ "BattleRewardBankRefDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "journeyName",
+    null
+   ]
+  ]
+ },
+ "BattleRoundDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "roundNumber",
+    null
+   ],
+   [
+    "BattleSnapshotDto",
+    "startSnapshot",
+    null
+   ],
+   [
+    "List<BattleActionDto>",
+    "actions",
+    null
+   ],
+   [
+    "BattleSnapshotDto",
+    "endSnapshot",
+    null
+   ]
+  ]
+ },
+ "BattleSnapshotDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "List<BattleCardStateDto>",
+    "playerTeam",
+    null
+   ],
+   [
+    "List<BattleCardStateDto>",
+    "enemyTeam",
+    null
+   ],
+   [
+    "BijuuStateDto",
+    "playerBijuu",
+    null
+   ],
+   [
+    "BijuuStateDto",
+    "enemyBijuu",
+    null
+   ]
+  ]
+ },
+ "BattleStatsCardViewDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "battleCardId",
+    null
+   ],
+   [
+    "string",
+    "catalogId",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ],
+   [
+    "float",
+    "star",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "double",
+    "damageDone",
+    null
+   ],
+   [
+    "double",
+    "damageTaken",
+    null
+   ],
+   [
+    "double",
+    "healingDone",
+    null
+   ]
+  ]
+ },
+ "BattleStatsDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "List<BattleCardStatsDto>",
+    "byBattleCard",
+    null
+   ],
+   [
+    "BattleStatsTotalsDto",
+    "totals",
+    null
+   ]
+  ]
+ },
+ "BattleStatsTotalsDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "double",
+    "damageDoneByPlayer",
+    null
+   ],
+   [
+    "double",
+    "damageDoneByEnemy",
+    null
+   ],
+   [
+    "double",
+    "healingDoneByPlayer",
+    null
+   ],
+   [
+    "double",
+    "healingDoneByEnemy",
+    null
+   ],
+   [
+    "double",
+    "buffsAppliedByPlayer",
+    null
+   ],
+   [
+    "double",
+    "buffsAppliedByEnemy",
+    null
+   ],
+   [
+    "double",
+    "debuffsAppliedByPlayer",
+    null
+   ],
+   [
+    "double",
+    "debuffsAppliedByEnemy",
+    null
+   ]
+  ]
+ },
+ "BattleStatsViewDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "battleId",
+    null
+   ],
+   [
+    "string",
+    "battleType",
+    null
+   ],
+   [
+    "List<BattleStatsCardViewDto>",
+    "myTeam",
+    null
+   ],
+   [
+    "List<BattleStatsCardViewDto>",
+    "opponentTeam",
+    null
+   ]
+  ]
+ },
+ "BijuSearchResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<BijuSearchRewardItem>",
+    "rewards",
+    null
+   ],
+   [
+    "int",
+    "totalCost",
+    null
+   ],
+   [
+    "BijuSearchUpdatedResources",
+    "updatedResources",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "BijuSearchRewardItem": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ],
+   [
+    "float",
+    "weight",
+    null
+   ]
+  ]
+ },
+ "BijuSearchUpdatedResources": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "silver",
+    null
+   ]
+  ]
+ },
+ "BijuuCatalogEntry": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "mainAttribute",
+    null
+   ],
+   [
+    "int",
+    "baseStar",
+    null
+   ],
+   [
+    "int",
+    "levelMax",
+    null
+   ],
+   [
+    "BijuuCatalogStats",
+    "stats",
+    null
+   ],
+   [
+    "BijuuCatalogFury",
+    "fury",
+    null
+   ],
+   [
+    "string",
+    "attackSkillId",
+    null
+   ],
+   [
+    "int",
+    "absorbAtk",
+    null
+   ],
+   [
+    "string",
+    "path",
+    null
+   ]
+  ]
+ },
+ "BijuuCatalogFury": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "float",
+    "max",
+    null
+   ],
+   [
+    "float",
+    "initial",
+    null
+   ],
+   [
+    "float",
+    "perAttack",
+    null
+   ]
+  ]
+ },
+ "BijuuCatalogStats": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "baseAttack",
+    null
+   ],
+   [
+    "int",
+    "armorBreak",
+    null
+   ],
+   [
+    "int",
+    "defenseBase",
+    null
+   ],
+   [
+    "int",
+    "armorBase",
+    null
+   ],
+   [
+    "int",
+    "hpBase",
+    null
+   ],
+   [
+    "int",
+    "criticoBase",
+    null
+   ],
+   [
+    "int",
+    "durabilityBase",
+    null
+   ],
+   [
+    "int",
+    "precisionBase",
+    null
+   ],
+   [
+    "int",
+    "missBase",
+    null
+   ]
+  ]
+ },
+ "BijuuLockResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "bool",
+    "isLocked",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "BijuuStateDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "bijuuId",
+    null
+   ],
+   [
+    "string",
+    "bijuuName",
+    null
+   ],
+   [
+    "string",
+    "attackSkillId",
+    null
+   ],
+   [
+    "float",
+    "furyMax",
+    null
+   ],
+   [
+    "float",
+    "furyPerAction",
+    null
+   ],
+   [
+    "float",
+    "currentFury",
+    null
+   ],
+   [
+    "string",
+    "element",
+    null
+   ],
+   [
+    "List<WarScreamAttributeDto>",
+    "warScream",
+    null
+   ]
+  ]
+ },
+ "BirthdayDto": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "BirthdayResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "BossBattleValue": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "TOTAL_SLOTS",
+    "6"
+   ],
+   [
+    "string[]",
+    "teamIds",
+    null
+   ],
+   [
+    "int",
+    "nivel",
+    null
+   ],
+   [
+    "float[]",
+    "estrelas",
+    null
+   ],
+   [
+    "float",
+    "powerModifier",
+    null
+   ],
+   [
+    "BossSlotLayout[]",
+    "formacao",
+    null
+   ]
+  ]
+ },
+ "BossGlobalAttemptsData": {
+  "ns": "API.BossGlobal",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "freeLimit",
+    null
+   ],
+   [
+    "int",
+    "freeUsed",
+    null
+   ],
+   [
+    "int",
+    "paidPurchased",
+    null
+   ],
+   [
+    "int",
+    "paidPurchaseLimit",
+    null
+   ],
+   [
+    "int",
+    "totalAvailable",
+    null
+   ],
+   [
+    "bool",
+    "canConsume",
+    null
+   ],
+   [
+    "int",
+    "nextPurchaseCost",
+    null
+   ],
+   [
+    "Nullable<DateTime>",
+    "nextResetAt",
+    null
+   ]
+  ]
+ },
+ "BossGlobalConsumeData": {
+  "ns": "API.BossGlobal",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "battleToken",
+    null
+   ]
+  ]
+ },
+ "BossGlobalPurchaseData": {
+  "ns": "API.BossGlobal",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "gold",
+    null
+   ],
+   [
+    "int",
+    "costApplied",
+    null
+   ],
+   [
+    "int",
+    "freeLimit",
+    null
+   ],
+   [
+    "int",
+    "freeUsed",
+    null
+   ],
+   [
+    "int",
+    "paidPurchased",
+    null
+   ],
+   [
+    "int",
+    "paidPurchaseLimit",
+    null
+   ],
+   [
+    "int",
+    "totalAvailable",
+    null
+   ],
+   [
+    "bool",
+    "canConsume",
+    null
+   ],
+   [
+    "int",
+    "nextPurchaseCost",
+    null
+   ],
+   [
+    "Nullable<DateTime>",
+    "nextResetAt",
+    null
+   ]
+  ]
+ },
+ "BossGlobalRankingEntry": {
+  "ns": "API.BossGlobal",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "position",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "playerId",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "bool",
+    "isKaguyaWin",
+    null
+   ],
+   [
+    "bool",
+    "isAdm",
+    null
+   ],
+   [
+    "string",
+    "nickColor",
+    null
+   ],
+   [
+    "long",
+    "totalDamage",
+    null
+   ],
+   [
+    "long",
+    "lastAttackDamage",
+    null
+   ],
+   [
+    "string",
+    "lastAttackerId",
+    null
+   ],
+   [
+    "Nullable<DateTimeOffset>",
+    "firstSeen",
+    null
+   ],
+   [
+    "Nullable<DateTimeOffset>",
+    "lastAttackTime",
+    null
+   ]
+  ]
+ },
+ "BossGlobalRankingReward": {
+  "ns": "API.BossGlobal",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ]
+  ]
+ },
+ "BossGlobalRankingRewardsData": {
+  "ns": "API.BossGlobal",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "enabled",
+    null
+   ],
+   [
+    "BossGlobalRankingTier[]",
+    "tiers",
+    null
+   ]
+  ]
+ },
+ "BossGlobalRankingTier": {
+  "ns": "API.BossGlobal",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "minPos",
+    null
+   ],
+   [
+    "int",
+    "maxPos",
+    null
+   ],
+   [
+    "BossGlobalRankingReward[]",
+    "rewards",
+    null
+   ]
+  ]
+ },
+ "BossGlobalStateData": {
+  "ns": "API.BossGlobal",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "bossId",
+    null
+   ],
+   [
+    "string",
+    "serverId",
+    null
+   ],
+   [
+    "bool",
+    "active",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "int",
+    "currentHp",
+    null
+   ],
+   [
+    "int",
+    "maxHp",
+    null
+   ],
+   [
+    "bool",
+    "canAttack",
+    null
+   ],
+   [
+    "int",
+    "remainingSeconds",
+    null
+   ],
+   [
+    "string",
+    "eventStatus",
+    null
+   ],
+   [
+    "Nullable<DateTime>",
+    "startAt",
+    null
+   ],
+   [
+    "Nullable<DateTime>",
+    "endAt",
+    null
+   ],
+   [
+    "Nullable<DateTime>",
+    "nextStartAt",
+    null
+   ],
+   [
+    "double",
+    "silverPerDamage",
+    null
+   ],
+   [
+    "long",
+    "silverMaxCap",
+    null
+   ]
+  ]
+ },
+ "BossSlotLayout": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "slot",
+    null
+   ],
+   [
+    "float",
+    "escala",
+    null
+   ],
+   [
+    "float",
+    "deslocamentoY",
+    null
+   ]
+  ]
+ },
+ "BulkRuneResponse": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "string",
+    "equipmentUid",
+    null
+   ],
+   [
+    "List<RuneSlotEntry>",
+    "runes",
+    null
+   ],
+   [
+    "List<RuneBagChange>",
+    "changes",
+    null
+   ],
+   [
+    "CharacterStateResponse",
+    "character",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "CatalogItemDto": {
+  "ns": "Assets.Script.API.Items.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "type",
+    null
+   ],
+   [
+    "string",
+    "description",
+    null
+   ],
+   [
+    "int",
+    "silverValue",
+    null
+   ],
+   [
+    "int",
+    "expValue",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ],
+   [
+    "List<string>",
+    "tags",
+    null
+   ],
+   [
+    "bool",
+    "isRune",
+    null
+   ],
+   [
+    "string",
+    "attributeType",
+    null
+   ],
+   [
+    "int",
+    "status",
+    null
+   ],
+   [
+    "string",
+    "path",
+    null
+   ],
+   [
+    "int",
+    "synthesisAmount",
+    null
+   ],
+   [
+    "int",
+    "synthesisSilver",
+    null
+   ]
+  ]
+ },
+ "ChallengeRequestResponse": {
+  "ns": "Game.API.ChatChallenge",
+  "kind": "class",
+  "fields": []
+ },
+ "ChallengeRespondResponse": {
+  "ns": "Game.API.ChatChallenge",
+  "kind": "class",
+  "fields": []
+ },
+ "ChangeNicknameResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "int",
+    "newGoldBalance",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "message",
+    null
+   ]
+  ]
+ },
+ "CharacterAttributeSetResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "hp",
+    null
+   ],
+   [
+    "int",
+    "attack",
+    null
+   ],
+   [
+    "int",
+    "defense",
+    null
+   ],
+   [
+    "float",
+    "speed",
+    null
+   ],
+   [
+    "int",
+    "armor",
+    null
+   ],
+   [
+    "int",
+    "armorBreak",
+    null
+   ],
+   [
+    "float",
+    "criticalChance",
+    null
+   ],
+   [
+    "float",
+    "criticalMultiplier",
+    null
+   ],
+   [
+    "float",
+    "evasion",
+    null
+   ],
+   [
+    "float",
+    "precision",
+    null
+   ],
+   [
+    "float",
+    "durability",
+    null
+   ],
+   [
+    "Nullable<float>",
+    "damageReduction",
+    null
+   ],
+   [
+    "Nullable<float>",
+    "cured",
+    null
+   ]
+  ]
+ },
+ "CharacterAttributesResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "CharacterAttributeSetResponse",
+    "base",
+    null
+   ],
+   [
+    "CharacterAttributeSetResponse",
+    "equipment",
+    null
+   ],
+   [
+    "CharacterAttributeSetResponse",
+    "runes",
+    null
+   ],
+   [
+    "CharacterAttributeSetResponse",
+    "pet",
+    null
+   ],
+   [
+    "CharacterAttributeSetResponse",
+    "guildLab",
+    null
+   ],
+   [
+    "CharacterAttributeSetResponse",
+    "final",
+    null
+   ]
+  ]
+ },
+ "CharacterBaseInfoResponse": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "estrelas",
+    null
+   ],
+   [
+    "int",
+    "exp",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "CharacterCatalogEntry": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "CharacterCatalogStats",
+    "stats",
+    null
+   ],
+   [
+    "CharacterValuesData",
+    "values",
+    null
+   ]
+  ]
+ },
+ "CharacterCatalogStats": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "double",
+    "hp",
+    null
+   ],
+   [
+    "double",
+    "attack",
+    null
+   ],
+   [
+    "double",
+    "defense",
+    null
+   ],
+   [
+    "double",
+    "speed",
+    null
+   ],
+   [
+    "double",
+    "armor",
+    null
+   ],
+   [
+    "double",
+    "armorBreak",
+    null
+   ],
+   [
+    "double",
+    "criticalChance",
+    null
+   ],
+   [
+    "double",
+    "criticalDamage",
+    null
+   ],
+   [
+    "double",
+    "durabilityChance",
+    null
+   ],
+   [
+    "double",
+    "evasionChance",
+    null
+   ],
+   [
+    "double",
+    "precisionChance",
+    null
+   ],
+   [
+    "double",
+    "cured",
+    null
+   ]
+  ]
+ },
+ "CharacterEquipmentData": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "armorId",
+    null
+   ],
+   [
+    "string",
+    "weaponId",
+    null
+   ],
+   [
+    "string",
+    "bandanaId",
+    null
+   ]
+  ]
+ },
+ "CharacterEquipmentResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "uid",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "string",
+    "rarity",
+    null
+   ]
+  ]
+ },
+ "CharacterExpCostResponse": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "silverPerLevelUp",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "CharacterFlagsResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "isLocked",
+    null
+   ],
+   [
+    "bool",
+    "isReadyToEvolve",
+    null
+   ]
+  ]
+ },
+ "CharacterLikeData": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "likesCount",
+    null
+   ],
+   [
+    "bool",
+    "alreadyLiked",
+    null
+   ],
+   [
+    "bool",
+    "hasLiked",
+    null
+   ]
+  ]
+ },
+ "CharacterLikeResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "CharacterLikeData",
+    "data",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "CharacterLockResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "bool",
+    "isLocked",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "CharacterPathsResponse": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "Dictionary<string, string>",
+    "paths",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "CharacterPetResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "uid",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ]
+  ]
+ },
+ "CharacterProgressionResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "combatPower",
+    null
+   ],
+   [
+    "int",
+    "sellValue",
+    null
+   ],
+   [
+    "int",
+    "weightByStar",
+    null
+   ]
+  ]
+ },
+ "CharacterSellBatchRequest": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "txnId",
+    null
+   ],
+   [
+    "List<string>",
+    "characterIds",
+    null
+   ]
+  ]
+ },
+ "CharacterSellData": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "silverAdded",
+    null
+   ],
+   [
+    "int",
+    "currentSilver",
+    null
+   ],
+   [
+    "List<string>",
+    "soldCharacters",
+    null
+   ],
+   [
+    "List<string>",
+    "removedEquipmentIds",
+    null
+   ],
+   [
+    "List<CharacterSellReturnedRune>",
+    "returnedRunes",
+    null
+   ]
+  ]
+ },
+ "CharacterSellPreviewCharacter": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "characterId",
+    null
+   ],
+   [
+    "int",
+    "silverValue",
+    null
+   ]
+  ]
+ },
+ "CharacterSellPreviewData": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "silverPreview",
+    null
+   ],
+   [
+    "List<CharacterSellPreviewCharacter>",
+    "characters",
+    null
+   ],
+   [
+    "int",
+    "maxBatchSize",
+    null
+   ]
+  ]
+ },
+ "CharacterSellPreviewRequest": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "List<string>",
+    "characterIds",
+    null
+   ]
+  ]
+ },
+ "CharacterSellPreviewResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "CharacterSellPreviewData",
+    "data",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "message",
+    null
+   ]
+  ]
+ },
+ "CharacterSellResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "CharacterSellData",
+    "data",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "message",
+    null
+   ]
+  ]
+ },
+ "CharacterSellReturnedRune": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ]
+  ]
+ },
+ "CharacterStarsResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "float",
+    "value",
+    null
+   ],
+   [
+    "string",
+    "visual",
+    null
+   ],
+   [
+    "float",
+    "powerBonus",
+    null
+   ],
+   [
+    "int",
+    "silverPriceForNextEvolution",
+    null
+   ]
+  ]
+ },
+ "CharacterStatGrowthRule": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "float",
+    "birthStar",
+    null
+   ],
+   [
+    "double",
+    "attack",
+    null
+   ],
+   [
+    "double",
+    "hp",
+    null
+   ],
+   [
+    "double",
+    "defense",
+    null
+   ],
+   [
+    "double",
+    "armor",
+    null
+   ],
+   [
+    "double",
+    "armorBreak",
+    null
+   ]
+  ]
+ },
+ "CharacterStatRuleEntry": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "List<string>",
+    "aliases",
+    null
+   ],
+   [
+    "float",
+    "birthStar",
+    null
+   ],
+   [
+    "double",
+    "attack",
+    null
+   ],
+   [
+    "double",
+    "hp",
+    null
+   ],
+   [
+    "double",
+    "defense",
+    null
+   ],
+   [
+    "double",
+    "armor",
+    null
+   ],
+   [
+    "double",
+    "armorBreak",
+    null
+   ]
+  ]
+ },
+ "CharacterStatRulesResponse": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "List<CharacterStatStarRule>",
+    "stars",
+    null
+   ],
+   [
+    "List<CharacterStatGrowthRule>",
+    "growth",
+    null
+   ],
+   [
+    "List<CharacterStatRuleEntry>",
+    "characters",
+    null
+   ]
+  ]
+ },
+ "CharacterStatStarRule": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "float",
+    "stars",
+    null
+   ],
+   [
+    "double",
+    "multiplier",
+    null
+   ],
+   [
+    "double",
+    "hpMultiplier",
+    null
+   ],
+   [
+    "int",
+    "levelCap",
+    null
+   ]
+  ]
+ },
+ "CharacterStateResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "uid",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "int",
+    "totalExp",
+    null
+   ],
+   [
+    "int",
+    "expCurrentLevel",
+    null
+   ],
+   [
+    "int",
+    "expToNextLevel",
+    null
+   ],
+   [
+    "int",
+    "maxLevelForStar",
+    null
+   ],
+   [
+    "CharacterStarsResponse",
+    "stars",
+    null
+   ],
+   [
+    "CharacterTeamResponse",
+    "team",
+    null
+   ],
+   [
+    "CharacterFlagsResponse",
+    "flags",
+    null
+   ],
+   [
+    "CharacterAttributesResponse",
+    "attributes",
+    null
+   ],
+   [
+    "CharacterProgressionResponse",
+    "progression",
+    null
+   ],
+   [
+    "List<CharacterEquipmentResponse>",
+    "equipment",
+    null
+   ],
+   [
+    "CharacterPetResponse",
+    "pet",
+    null
+   ]
+  ]
+ },
+ "CharacterStatsData": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "hp",
+    null
+   ],
+   [
+    "int",
+    "attack",
+    null
+   ],
+   [
+    "int",
+    "defense",
+    null
+   ],
+   [
+    "float",
+    "speed",
+    null
+   ],
+   [
+    "int",
+    "armor",
+    null
+   ],
+   [
+    "int",
+    "armorBreak",
+    null
+   ],
+   [
+    "float",
+    "criticalChance",
+    null
+   ],
+   [
+    "float",
+    "criticalDamage",
+    null
+   ],
+   [
+    "float",
+    "durabilityChance",
+    null
+   ],
+   [
+    "float",
+    "evasionChance",
+    null
+   ],
+   [
+    "float",
+    "precisionChance",
+    null
+   ],
+   [
+    "float",
+    "damageReduction",
+    null
+   ],
+   [
+    "float",
+    "cured",
+    null
+   ]
+  ]
+ },
+ "CharacterSuitBonusLine": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "attribute",
+    null
+   ],
+   [
+    "float",
+    "value",
+    null
+   ]
+  ]
+ },
+ "CharacterTeamResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "Nullable<int>",
+    "equipedSlot",
+    null
+   ]
+  ]
+ },
+ "CharacterValuesData": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "silver",
+    null
+   ],
+   [
+    "int",
+    "exp",
+    null
+   ]
+  ]
+ },
+ "ChatActionResponse": {
+  "ns": "Game.API.Chat",
+  "kind": "class",
+  "fields": []
+ },
+ "ChatChallengeProfileResponse": {
+  "ns": "Game.API.ChatChallenge",
+  "kind": "class",
+  "fields": []
+ },
+ "ChatEvidenceContext": {
+  "ns": "Game.API.PlayerReports",
+  "kind": "class",
+  "fields": []
+ },
+ "ChestPreviewDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "description",
+    null
+   ],
+   [
+    "int",
+    "minDrops",
+    null
+   ],
+   [
+    "int",
+    "maxDrops",
+    null
+   ],
+   [
+    "List<ChestPreviewReward>",
+    "rewards",
+    null
+   ]
+  ]
+ },
+ "ChestPreviewResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "ChestPreviewDto",
+    "chest",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "ChestPreviewReward": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "minAmount",
+    null
+   ],
+   [
+    "int",
+    "maxAmount",
+    null
+   ],
+   [
+    "float",
+    "weight",
+    null
+   ]
+  ]
+ },
+ "ChooseStarterResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "leaderUID",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "message",
+    null
+   ]
+  ]
+ },
+ "ClaimAllGiftsResponse": {
+  "ns": "Game.API.Friends",
+  "kind": "class",
+  "fields": []
+ },
+ "ClaimAllResponse": {
+  "ns": "Game.API.GrowFund",
+  "kind": "class",
+  "fields": []
+ },
+ "ClaimCommunityRewardResponse": {
+  "ns": "Game.API.GrowFund",
+  "kind": "class",
+  "fields": []
+ },
+ "ClaimEnergyGiftResponse": {
+  "ns": "Game.API.Friends",
+  "kind": "class",
+  "fields": []
+ },
+ "ClaimJourneyResponse": {
+  "ns": "Game.API.Journeys",
+  "kind": "class",
+  "fields": []
+ },
+ "ClaimMilestoneResponse": {
+  "ns": "Game.API.GrowFund",
+  "kind": "class",
+  "fields": []
+ },
+ "ClaimReferralRewardResponse": {
+  "ns": "Game.API.Referrals",
+  "kind": "class",
+  "fields": []
+ },
+ "ClaimRewardResponse": {
+  "ns": "Game.API.Rewards",
+  "kind": "class",
+  "fields": []
+ },
+ "ClaimScrollClaimedEntry": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "bijuuId",
+    null
+   ],
+   [
+    "string",
+    "bijuuUid",
+    null
+   ]
+  ]
+ },
+ "ClaimScrollResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<ClaimScrollClaimedEntry>",
+    "claimed",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "ClearFriendRequestsResponse": {
+  "ns": "Game.API.Friends",
+  "kind": "class",
+  "fields": []
+ },
+ "ClientRuntimeConfig": {
+  "ns": "Game.API.RuntimeConfig",
+  "kind": "class",
+  "fields": [
+   [
+    "List<HomeVideoConfig>",
+    "homeVideos",
+    null
+   ],
+   [
+    "Dictionary<string, string>",
+    "uiTexts",
+    null
+   ],
+   [
+    "List<string>",
+    "chatBannedWords",
+    null
+   ],
+   [
+    "List<string>",
+    "chatLanguageRooms",
+    null
+   ],
+   [
+    "JsonGenerator.DailyCheckinRewardsConfig",
+    "dailyCheckin",
+    null
+   ],
+   [
+    "Dictionary<string, object>",
+    "featureFlags",
+    null
+   ]
+  ]
+ },
+ "ClientRuntimeConfigResponse": {
+  "ns": "Game.API.RuntimeConfig",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "ClientRuntimeConfig",
+    "config",
+    null
+   ]
+  ]
+ },
+ "CollectAllMailsResponse": {
+  "ns": "API.EmailBox",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "collected",
+    null
+   ],
+   [
+    "int",
+    "failed",
+    null
+   ],
+   [
+    "List<MailAttachment>",
+    "collectedAttachments",
+    null
+   ]
+  ]
+ },
+ "CollectAllMilestonesResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<MilestoneRewardItem>",
+    "rewards",
+    null
+   ],
+   [
+    "List<string>",
+    "collected",
+    null
+   ],
+   [
+    "int",
+    "remaining",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "CollectMailResponse": {
+  "ns": "API.EmailBox",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "CollectMilestoneResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "milestoneId",
+    null
+   ],
+   [
+    "List<MilestoneRewardItem>",
+    "rewards",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "List<object>",
+    "details",
+    null
+   ]
+  ]
+ },
+ "CommunityRewardsResponse": {
+  "ns": "Game.API.GrowFund",
+  "kind": "class",
+  "fields": []
+ },
+ "ConfirmWarScreamResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<WarScreamAttributeDto>",
+    "attributes",
+    null
+   ]
+  ]
+ },
+ "ConsumeBossTokenResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "remainingQuantity",
+    null
+   ],
+   [
+    "bool",
+    "charged",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "message",
+    null
+   ]
+  ]
+ },
+ "ConsumeGoldConfigResponse": {
+  "ns": "Game.API.Rewards",
+  "kind": "class",
+  "fields": []
+ },
+ "ConsumeResponse": {
+  "ns": "Game.API.DailyLimits",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ]
+  ]
+ },
+ "ConvertRuneResponse": {
+  "ns": "API.Rune",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "newGold",
+    null
+   ],
+   [
+    "int",
+    "newBalance",
+    null
+   ],
+   [
+    "int",
+    "totalCost",
+    null
+   ],
+   [
+    "string",
+    "originRuneId",
+    null
+   ],
+   [
+    "string",
+    "originItemId",
+    null
+   ],
+   [
+    "int",
+    "originQuantity",
+    null
+   ],
+   [
+    "string",
+    "targetRuneId",
+    null
+   ],
+   [
+    "string",
+    "targetItemId",
+    null
+   ],
+   [
+    "int",
+    "targetQuantity",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "CreatePlayerReportResponse": {
+  "ns": "Game.API.PlayerReports",
+  "kind": "class",
+  "fields": []
+ },
+ "CreateSupportTicketRequest": {
+  "ns": "Game.API.Support",
+  "kind": "class",
+  "fields": []
+ },
+ "CreateTicketResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "ticket",
+    null
+   ]
+  ]
+ },
+ "CreateUserAccountResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "userId",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "bool",
+    "alreadyExists",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "message",
+    null
+   ]
+  ]
+ },
+ "CustomizationPanelResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "DecomposeBatchResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "removedCount",
+    null
+   ],
+   [
+    "List<DecomposeBatchRewardItem>",
+    "rewards",
+    null
+   ],
+   [
+    "Dictionary<string, int>",
+    "updatedResources",
+    null
+   ],
+   [
+    "List<string>",
+    "decomposedIds",
+    null
+   ],
+   [
+    "List<string>",
+    "goneIds",
+    null
+   ],
+   [
+    "List<string>",
+    "removedEquipmentIds",
+    null
+   ],
+   [
+    "bool",
+    "partial",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "List<object>",
+    "details",
+    null
+   ]
+  ]
+ },
+ "DecomposeBatchRewardItem": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "type",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ]
+  ]
+ },
+ "DeleteMailsResponse": {
+  "ns": "API.EmailBox",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "deleted",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "DepositRankStatusResponse": {
+  "ns": "Game.API.DepositRank",
+  "kind": "class",
+  "fields": []
+ },
+ "DojoClaimResultDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "medals",
+    null
+   ],
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "previousPosition",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "newPosition",
+    null
+   ],
+   [
+    "string",
+    "claimedAt",
+    null
+   ]
+  ]
+ },
+ "DojoDailyTierDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "minPos",
+    null
+   ],
+   [
+    "int",
+    "maxPos",
+    null
+   ],
+   [
+    "int",
+    "medals",
+    null
+   ]
+  ]
+ },
+ "DojoFormationsResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "Dictionary<string, DojoTeamRequest>",
+    "teams",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ]
+  ]
+ },
+ "DojoPublicFormationsResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "userId",
+    null
+   ],
+   [
+    "bool",
+    "isBot",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "position",
+    null
+   ],
+   [
+    "string",
+    "league",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "List<DojoTeamViewDto>",
+    "teams",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "DojoRewardsInfoResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "myPos",
+    null
+   ],
+   [
+    "int",
+    "dailyMedals",
+    null
+   ],
+   [
+    "int",
+    "weeklyMedals",
+    null
+   ],
+   [
+    "int",
+    "weeklyGoldPreview",
+    null
+   ],
+   [
+    "int",
+    "dailyHourBrt",
+    null
+   ],
+   [
+    "int",
+    "weeklyWeekday",
+    null
+   ],
+   [
+    "int",
+    "weeklyHourBrt",
+    null
+   ],
+   [
+    "List<DojoDailyTierDto>",
+    "dailyTiers",
+    null
+   ],
+   [
+    "List<DojoWeeklyTierDto>",
+    "weeklyTiers",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "DojoSeriesGameDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "gameIndex",
+    null
+   ],
+   [
+    "string",
+    "battleId",
+    null
+   ],
+   [
+    "string",
+    "result",
+    null
+   ],
+   [
+    "string",
+    "winnerUserId",
+    null
+   ],
+   [
+    "string",
+    "processedAt",
+    null
+   ]
+  ]
+ },
+ "DojoSeriesGamePayload": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "BattleDto",
+    "battle",
+    null
+   ],
+   [
+    "BattlePhaseDto",
+    "phase",
+    null
+   ]
+  ]
+ },
+ "DojoSeriesResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "DojoSeriesViewDto",
+    "series",
+    null
+   ],
+   [
+    "DojoSeriesGamePayload",
+    "game",
+    null
+   ],
+   [
+    "int",
+    "medals",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "newPosition",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "previousPosition",
+    null
+   ]
+  ]
+ },
+ "DojoSeriesViewDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "seriesId",
+    null
+   ],
+   [
+    "string",
+    "attackerUserId",
+    null
+   ],
+   [
+    "string",
+    "defenderUserId",
+    null
+   ],
+   [
+    "bool",
+    "defenderIsBot",
+    null
+   ],
+   [
+    "string",
+    "defenderNickname",
+    null
+   ],
+   [
+    "string",
+    "status",
+    null
+   ],
+   [
+    "List<DojoSeriesGameDto>",
+    "games",
+    null
+   ],
+   [
+    "int",
+    "attackerWins",
+    null
+   ],
+   [
+    "int",
+    "defenderWins",
+    null
+   ],
+   [
+    "int",
+    "draws",
+    null
+   ],
+   [
+    "string",
+    "finalWinnerUserId",
+    null
+   ],
+   [
+    "bool",
+    "wasForfeited",
+    null
+   ],
+   [
+    "bool",
+    "rewardsClaimed",
+    null
+   ],
+   [
+    "DojoClaimResultDto",
+    "claimResult",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "attackerPositionAtStart",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "defenderPositionAtStart",
+    null
+   ],
+   [
+    "string",
+    "createdAt",
+    null
+   ],
+   [
+    "string",
+    "completedAt",
+    null
+   ],
+   [
+    "string",
+    "expiresAt",
+    null
+   ]
+  ]
+ },
+ "DojoTeamRequest": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "List<string>",
+    "slots",
+    null
+   ],
+   [
+    "string",
+    "leaderUid",
+    null
+   ]
+  ]
+ },
+ "DojoTeamViewDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "index",
+    null
+   ],
+   [
+    "bool",
+    "hidden",
+    null
+   ],
+   [
+    "int",
+    "count",
+    null
+   ],
+   [
+    "List<DojoViewCharacterDto>",
+    "characters",
+    null
+   ]
+  ]
+ },
+ "DojoViewCharacterDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "string",
+    "catalogId",
+    null
+   ],
+   [
+    "string",
+    "star",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ],
+   [
+    "bool",
+    "isLeader",
+    null
+   ]
+  ]
+ },
+ "DojoWeeklyTierDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "minMedals",
+    null
+   ],
+   [
+    "int",
+    "maxMedals",
+    null
+   ],
+   [
+    "int",
+    "gold",
+    null
+   ]
+  ]
+ },
+ "DojoWindowEntryDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "userId",
+    null
+   ],
+   [
+    "bool",
+    "isBot",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "int",
+    "pos",
+    null
+   ],
+   [
+    "string",
+    "leaderID",
+    null
+   ],
+   [
+    "string",
+    "leaderSkinId",
+    null
+   ],
+   [
+    "long",
+    "power",
+    null
+   ],
+   [
+    "int",
+    "nivel",
+    null
+   ],
+   [
+    "bool",
+    "isVip",
+    null
+   ],
+   [
+    "int",
+    "vipLevel",
+    null
+   ],
+   [
+    "bool",
+    "vipHidden",
+    null
+   ],
+   [
+    "string",
+    "vipAura",
+    null
+   ],
+   [
+    "bool",
+    "isKaguyaWin",
+    null
+   ],
+   [
+    "bool",
+    "isAdm",
+    null
+   ],
+   [
+    "string",
+    "nickColor",
+    null
+   ],
+   [
+    "string",
+    "star",
+    null
+   ],
+   [
+    "long",
+    "expPersonagem",
+    null
+   ],
+   [
+    "bool",
+    "isMe",
+    null
+   ],
+   [
+    "int",
+    "likesCount",
+    null
+   ],
+   [
+    "string",
+    "league",
+    null
+   ],
+   [
+    "string",
+    "leaderStar",
+    null
+   ],
+   [
+    "int",
+    "leaderLevel",
+    null
+   ],
+   [
+    "int",
+    "medals",
+    null
+   ],
+   [
+    "string",
+    "guildName",
+    null
+   ]
+  ]
+ },
+ "DojoWindowResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "myPos",
+    null
+   ],
+   [
+    "List<DojoWindowEntryDto>",
+    "entries",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "Duel5ClaimedSlotDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "poolNumber",
+    null
+   ],
+   [
+    "int",
+    "slotIndex",
+    null
+   ],
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ],
+   [
+    "string",
+    "claimedAt",
+    null
+   ]
+  ]
+ },
+ "Duel5MatchAutoDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "me",
+    null
+   ],
+   [
+    "bool",
+    "opponent",
+    null
+   ]
+  ]
+ },
+ "Duel5MatchOpponentDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "string",
+    "serverId",
+    null
+   ],
+   [
+    "string",
+    "avatarId",
+    null
+   ],
+   [
+    "string",
+    "frameId",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ]
+  ]
+ },
+ "Duel5MatchOutcomeDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "roundIndex",
+    null
+   ],
+   [
+    "int",
+    "myCardIndex",
+    null
+   ],
+   [
+    "BattleCardStateDto",
+    "opponentCard",
+    null
+   ],
+   [
+    "BattlePhaseDto",
+    "phase",
+    null
+   ],
+   [
+    "string",
+    "mySide",
+    null
+   ],
+   [
+    "string",
+    "result",
+    null
+   ],
+   [
+    "bool",
+    "tiebreak",
+    null
+   ],
+   [
+    "Duel5MatchAutoDto",
+    "auto",
+    null
+   ]
+  ]
+ },
+ "Duel5MatchResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "Duel5MatchViewDto",
+    "match",
+    null
+   ],
+   [
+    "Duel5MatchOutcomeDto",
+    "outcome",
+    null
+   ]
+  ]
+ },
+ "Duel5MatchRoundDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "roundIndex",
+    null
+   ],
+   [
+    "int",
+    "myCardIndex",
+    null
+   ],
+   [
+    "BattleCardStateDto",
+    "opponentCard",
+    null
+   ],
+   [
+    "string",
+    "result",
+    null
+   ],
+   [
+    "bool",
+    "tiebreak",
+    null
+   ]
+  ]
+ },
+ "Duel5MatchViewDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "matchId",
+    null
+   ],
+   [
+    "string",
+    "status",
+    null
+   ],
+   [
+    "string",
+    "mySide",
+    null
+   ],
+   [
+    "Duel5MatchOpponentDto",
+    "opponent",
+    null
+   ],
+   [
+    "List<BattleCardStateDto>",
+    "myCards",
+    null
+   ],
+   [
+    "int",
+    "opponentCardCount",
+    null
+   ],
+   [
+    "List<Duel5MatchRoundDto>",
+    "rounds",
+    null
+   ],
+   [
+    "int",
+    "myWins",
+    null
+   ],
+   [
+    "int",
+    "opponentWins",
+    null
+   ],
+   [
+    "int",
+    "roundIndex",
+    null
+   ],
+   [
+    "bool",
+    "iPicked",
+    null
+   ],
+   [
+    "bool",
+    "opponentPicked",
+    null
+   ],
+   [
+    "string",
+    "opponentDeadlineAt",
+    null
+   ],
+   [
+    "string",
+    "finalResult",
+    null
+   ],
+   [
+    "string",
+    "concludedReason",
+    null
+   ],
+   [
+    "int",
+    "launchTimeoutSeconds",
+    null
+   ]
+  ]
+ },
+ "Duel5PoolDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "poolNumber",
+    null
+   ],
+   [
+    "List<Duel5PoolSlotDto>",
+    "slots",
+    null
+   ]
+  ]
+ },
+ "Duel5PoolResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "Duel5PoolDto",
+    "pool",
+    null
+   ],
+   [
+    "Duel5RewardDto",
+    "reward",
+    null
+   ],
+   [
+    "int",
+    "claimWindowSeconds",
+    null
+   ]
+  ]
+ },
+ "Duel5PoolSlotDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ],
+   [
+    "bool",
+    "isFragment",
+    null
+   ],
+   [
+    "bool",
+    "claimed",
+    null
+   ],
+   [
+    "string",
+    "claimedByNickname",
+    null
+   ],
+   [
+    "string",
+    "claimedByServerId",
+    null
+   ]
+  ]
+ },
+ "Duel5RewardDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ]
+  ]
+ },
+ "Duel5RoundDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "roundIndex",
+    null
+   ],
+   [
+    "int",
+    "playerCardIndex",
+    null
+   ],
+   [
+    "int",
+    "enemyCardIndex",
+    null
+   ],
+   [
+    "string",
+    "result",
+    null
+   ],
+   [
+    "bool",
+    "tiebreak",
+    null
+   ],
+   [
+    "string",
+    "processedAt",
+    null
+   ]
+  ]
+ },
+ "Duel5RoundResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "Duel5SessionViewDto",
+    "session",
+    null
+   ],
+   [
+    "BattleCardStateDto",
+    "enemyCard",
+    null
+   ],
+   [
+    "BattlePhaseDto",
+    "phase",
+    null
+   ],
+   [
+    "string",
+    "roundResult",
+    null
+   ],
+   [
+    "bool",
+    "tiebreak",
+    null
+   ]
+  ]
+ },
+ "Duel5SessionResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "Duel5SessionViewDto",
+    "session",
+    null
+   ]
+  ]
+ },
+ "Duel5SessionViewDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "sessionId",
+    null
+   ],
+   [
+    "string",
+    "status",
+    null
+   ],
+   [
+    "List<BattleCardStateDto>",
+    "playerCards",
+    null
+   ],
+   [
+    "int",
+    "enemyCardCount",
+    null
+   ],
+   [
+    "List<Duel5RoundDto>",
+    "rounds",
+    null
+   ],
+   [
+    "int",
+    "wins",
+    null
+   ],
+   [
+    "int",
+    "losses",
+    null
+   ],
+   [
+    "string",
+    "finalResult",
+    null
+   ],
+   [
+    "string",
+    "concludedReason",
+    null
+   ],
+   [
+    "bool",
+    "rewardClaimed",
+    null
+   ],
+   [
+    "Duel5ClaimedSlotDto",
+    "claimedSlot",
+    null
+   ],
+   [
+    "string",
+    "createdAt",
+    null
+   ],
+   [
+    "string",
+    "completedAt",
+    null
+   ],
+   [
+    "string",
+    "expiresAt",
+    null
+   ]
+  ]
+ },
+ "EnchantPetResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "float",
+    "newBonus",
+    null
+   ],
+   [
+    "float",
+    "previousBonus",
+    null
+   ],
+   [
+    "float",
+    "delta",
+    null
+   ],
+   [
+    "PetAttributesResponse",
+    "attributes",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "EnergyPurchaseResponse": {
+  "ns": "Script.API.Energy",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "previousEnergy",
+    null
+   ],
+   [
+    "int",
+    "newEnergy",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "goldSpent",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "newGoldBalance",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "purchasesToday",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "nextCost",
+    null
+   ]
+  ]
+ },
+ "EnergyRecoverResponse": {
+  "ns": "Script.API.Energy",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "energy",
+    null
+   ],
+   [
+    "int",
+    "added",
+    null
+   ],
+   [
+    "bool",
+    "full",
+    null
+   ],
+   [
+    "string",
+    "lastEnergyRegen",
+    null
+   ],
+   [
+    "int",
+    "maxEnergy",
+    null
+   ],
+   [
+    "int",
+    "regenIntervalSeconds",
+    null
+   ]
+  ]
+ },
+ "EquipBijuuResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ]
+  ]
+ },
+ "EquipCharacterResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<EquipmentDataWrapper>",
+    "equipments",
+    null
+   ]
+  ]
+ },
+ "EquipCustomizationResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "EquipPetResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "EquipRuneRequest": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "string",
+    "equipmentUid",
+    null
+   ],
+   [
+    "string",
+    "runeId",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ],
+   [
+    "string",
+    "txnId",
+    null
+   ]
+  ]
+ },
+ "EquipRuneResponse": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "string",
+    "equipmentUid",
+    null
+   ],
+   [
+    "string",
+    "runeId",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ],
+   [
+    "CharacterStateResponse",
+    "character",
+    null
+   ]
+  ]
+ },
+ "EquipSkinResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "EquipmentAttributesResponse": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "attack",
+    null
+   ],
+   [
+    "int",
+    "hp",
+    null
+   ],
+   [
+    "int",
+    "defense",
+    null
+   ],
+   [
+    "float",
+    "precision",
+    null
+   ],
+   [
+    "float",
+    "criticalChance",
+    null
+   ],
+   [
+    "float",
+    "durability",
+    null
+   ],
+   [
+    "float",
+    "evasion",
+    null
+   ],
+   [
+    "int",
+    "armorBreak",
+    null
+   ],
+   [
+    "int",
+    "armor",
+    null
+   ],
+   [
+    "int",
+    "speed",
+    null
+   ],
+   [
+    "float",
+    "criticalMultiplier",
+    null
+   ]
+  ]
+ },
+ "EquipmentCatalogDescription": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "float",
+    "fromStar",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "text",
+    null
+   ]
+  ]
+ },
+ "EquipmentCatalogEntry": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "type",
+    null
+   ],
+   [
+    "float",
+    "baseStar",
+    null
+   ],
+   [
+    "EquipmentCatalogStats",
+    "stats",
+    null
+   ],
+   [
+    "List<EquipmentCatalogDescription>",
+    "descriptions",
+    null
+   ]
+  ]
+ },
+ "EquipmentCatalogStats": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "float",
+    "attackBonus",
+    null
+   ],
+   [
+    "float",
+    "defenseBonus",
+    null
+   ],
+   [
+    "float",
+    "hpBonus",
+    null
+   ],
+   [
+    "float",
+    "speedBonus",
+    null
+   ],
+   [
+    "float",
+    "critical",
+    null
+   ],
+   [
+    "float",
+    "durability",
+    null
+   ],
+   [
+    "float",
+    "evasion",
+    null
+   ],
+   [
+    "float",
+    "precision",
+    null
+   ],
+   [
+    "float",
+    "armorBonus",
+    null
+   ],
+   [
+    "float",
+    "armorBreakBonus",
+    null
+   ],
+   [
+    "float",
+    "curedBonus",
+    null
+   ]
+  ]
+ },
+ "EquipmentData": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "uid",
+    null
+   ],
+   [
+    "int",
+    "exp",
+    null
+   ],
+   [
+    "string",
+    "ownerUID",
+    null
+   ],
+   [
+    "string",
+    "star",
+    null
+   ]
+  ]
+ },
+ "EquipmentDataWrapper": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "uid",
+    null
+   ],
+   [
+    "EquipmentData",
+    "data",
+    null
+   ]
+  ]
+ },
+ "EquipmentRuneResponse": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "Nullable<int>",
+    "slot",
+    null
+   ],
+   [
+    "string",
+    "runeId",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "attribute",
+    null
+   ],
+   [
+    "float",
+    "amount",
+    null
+   ]
+  ]
+ },
+ "EventCalendarClaimResponse": {
+  "ns": "Game.API.EventCalendar",
+  "kind": "class",
+  "fields": []
+ },
+ "EventCalendarStatusResponse": {
+  "ns": "Game.API.EventCalendar",
+  "kind": "class",
+  "fields": []
+ },
+ "ExpandBagSlotsData": {
+  "ns": "Assets.Script.API.Bag.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "goldSpent",
+    null
+   ],
+   [
+    "int",
+    "currentGold",
+    null
+   ],
+   [
+    "int",
+    "slotsBag",
+    null
+   ],
+   [
+    "int",
+    "maxSlots",
+    null
+   ]
+  ]
+ },
+ "ExpandBagSlotsResponse": {
+  "ns": "Assets.Script.API.Bag.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "ExpandBagSlotsData",
+    "data",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "FirestoreTimestamp": {
+  "ns": "API.EmailBox",
+  "kind": "class",
+  "fields": [
+   [
+    "long",
+    "_seconds",
+    null
+   ],
+   [
+    "int",
+    "_nanoseconds",
+    null
+   ]
+  ]
+ },
+ "FormationTeamsResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "Dictionary<string, List<string>>",
+    "teams",
+    null
+   ],
+   [
+    "Dictionary<string, string>",
+    "leaders",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "FriendActionResponse": {
+  "ns": "Game.API.Friends",
+  "kind": "class",
+  "fields": []
+ },
+ "FriendAlliesResponse": {
+  "ns": "Game.API.Friends",
+  "kind": "class",
+  "fields": []
+ },
+ "FriendLeaderResponse": {
+  "ns": "Game.API.Friends",
+  "kind": "class",
+  "fields": []
+ },
+ "FriendListResponse": {
+  "ns": "Game.API.Friends",
+  "kind": "class",
+  "fields": []
+ },
+ "FriendLotteryDrawResponse": {
+  "ns": "Game.API.Friends",
+  "kind": "class",
+  "fields": []
+ },
+ "FriendLotteryInfoResponse": {
+  "ns": "Game.API.Friends",
+  "kind": "class",
+  "fields": []
+ },
+ "FriendRequestsResponse": {
+  "ns": "Game.API.Friends",
+  "kind": "class",
+  "fields": []
+ },
+ "FronteiraApiConfig": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "FronteiraLevelPerStage",
+    "levelPerStage",
+    null
+   ],
+   [
+    "float",
+    "chanceSkipBattle",
+    null
+   ]
+  ]
+ },
+ "FronteiraAutoFightRequest": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "difficulty",
+    null
+   ],
+   [
+    "BattleCardInputDto[]",
+    "playerTeam",
+    null
+   ],
+   [
+    "string",
+    "leaderCharacterUid",
+    null
+   ],
+   [
+    "string",
+    "txnId",
+    null
+   ]
+  ]
+ },
+ "FronteiraAutoFightResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "List<FronteiraAutoStepDto>",
+    "steps",
+    null
+   ],
+   [
+    "int",
+    "currentStage",
+    null
+   ],
+   [
+    "int",
+    "runsToday",
+    null
+   ],
+   [
+    "int",
+    "dailyLimit",
+    null
+   ],
+   [
+    "string",
+    "entryItemId",
+    null
+   ],
+   [
+    "int",
+    "stonesLeft",
+    null
+   ]
+  ]
+ },
+ "FronteiraAutoStepDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "stage",
+    null
+   ],
+   [
+    "string",
+    "difficulty",
+    null
+   ],
+   [
+    "bool",
+    "skippedBattle",
+    null
+   ],
+   [
+    "bool",
+    "won",
+    null
+   ],
+   [
+    "string",
+    "battleId",
+    null
+   ],
+   [
+    "long",
+    "timeMs",
+    null
+   ],
+   [
+    "bool",
+    "isCheckpoint",
+    null
+   ],
+   [
+    "bool",
+    "runCompleted",
+    null
+   ],
+   [
+    "int",
+    "currentStage",
+    null
+   ],
+   [
+    "bool",
+    "charged",
+    null
+   ],
+   [
+    "bool",
+    "newRun",
+    null
+   ],
+   [
+    "List<RewardItemDto>",
+    "rewards",
+    null
+   ]
+  ]
+ },
+ "FronteiraAutoView": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "lockedMessage",
+    null
+   ],
+   [
+    "int",
+    "runsToday",
+    null
+   ],
+   [
+    "int",
+    "dailyLimit",
+    null
+   ]
+  ]
+ },
+ "FronteiraCompleteResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "stage",
+    null
+   ],
+   [
+    "int",
+    "currentStage",
+    null
+   ],
+   [
+    "bool",
+    "isCheckpoint",
+    null
+   ],
+   [
+    "bool",
+    "completed",
+    null
+   ],
+   [
+    "int",
+    "attempts",
+    null
+   ],
+   [
+    "List<RewardItemDto>",
+    "rewards",
+    null
+   ],
+   [
+    "int",
+    "exp",
+    null
+   ],
+   [
+    "int",
+    "baseExp",
+    null
+   ],
+   [
+    "int",
+    "vipExp",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "FronteiraLevelPerStage": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "facil",
+    null
+   ],
+   [
+    "int",
+    "medio",
+    null
+   ],
+   [
+    "int",
+    "dificil",
+    null
+   ]
+  ]
+ },
+ "FronteiraStartResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "stage",
+    null
+   ],
+   [
+    "string",
+    "difficulty",
+    null
+   ],
+   [
+    "int",
+    "enemyLevelBonus",
+    null
+   ],
+   [
+    "bool",
+    "skippedBattle",
+    null
+   ],
+   [
+    "bool",
+    "isCheckpointStage",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "FronteiraStateResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "currentStage",
+    null
+   ],
+   [
+    "string",
+    "difficulty",
+    null
+   ],
+   [
+    "string",
+    "entryItemId",
+    null
+   ],
+   [
+    "bool",
+    "entryOpen",
+    null
+   ],
+   [
+    "FronteiraAutoView",
+    "auto",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "GameStoreResponse": {
+  "ns": "Game.API.GameStore",
+  "kind": "class",
+  "fields": []
+ },
+ "GenerateWarScreamResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "bool",
+    "isProposal",
+    null
+   ],
+   [
+    "List<WarScreamAttributeDto>",
+    "attributes",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "int",
+    "goldSpent",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "newGoldBalance",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "dailyRolls",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "nextCost",
+    null
+   ]
+  ]
+ },
+ "GetAllUserCharactersResponse": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "total",
+    null
+   ],
+   [
+    "string",
+    "leaderUID",
+    null
+   ],
+   [
+    "List<UserCharacterResponse>",
+    "data",
+    null
+   ]
+  ]
+ },
+ "GetBagResponse": {
+  "ns": "Assets.Script.API.Bag.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<BagItemDto>",
+    "items",
+    null
+   ],
+   [
+    "int",
+    "slotsBag",
+    null
+   ],
+   [
+    "int",
+    "maxSlots",
+    null
+   ]
+  ]
+ },
+ "GetBattleReplayResponse": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "BattleReplayDto",
+    "replay",
+    null
+   ]
+  ]
+ },
+ "GetBattleResponse": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "BattleDto",
+    "battle",
+    null
+   ]
+  ]
+ },
+ "GetBattleStatsResponse": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "BattleStatsViewDto",
+    "stats",
+    null
+   ]
+  ]
+ },
+ "GetCurrentTradeEventResponse": {
+  "ns": "Assets.Script.API.Store.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "TradeEventResponse",
+    "event",
+    null
+   ],
+   [
+    "StoreStateResponse",
+    "state",
+    null
+   ]
+  ]
+ },
+ "GetEquipmentResponse": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "EquipmentData",
+    "equipment",
+    null
+   ]
+  ]
+ },
+ "GetEquippedPetResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "petUID",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "GetItemsCatalogResponse": {
+  "ns": "Assets.Script.API.Items.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<CatalogItemDto>",
+    "items",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "GetMailResponse": {
+  "ns": "API.EmailBox",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "MailDetail",
+    "mail",
+    null
+   ]
+  ]
+ },
+ "GetMilestonesCatalogResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<MilestoneEntry>",
+    "milestones",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "List<object>",
+    "details",
+    null
+   ]
+  ]
+ },
+ "GetMilestonesResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<MilestoneEntry>",
+    "milestones",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "List<object>",
+    "details",
+    null
+   ]
+  ]
+ },
+ "GetRuneByIdResponse": {
+  "ns": "API.Rune",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ]
+  ]
+ },
+ "GetRunesResponse": {
+  "ns": "API.Rune",
+  "kind": "class",
+  "fields": [
+   [
+    "RuneEntry[]",
+    "runes",
+    null
+   ]
+  ]
+ },
+ "GetShopStateResponse": {
+  "ns": "Assets.Script.API.Store.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "StoreStateResponse",
+    "state",
+    null
+   ]
+  ]
+ },
+ "GetUserPetsResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<UserPetResponse>",
+    "pets",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "GrantBijuuResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "uid",
+    null
+   ]
+  ]
+ },
+ "GrowthResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "GuildWarAttacksResponse": {
+  "ns": "Game.API.Guild",
+  "kind": "class",
+  "fields": []
+ },
+ "GuildWarCancelResponse": {
+  "ns": "Game.API.Guild",
+  "kind": "class",
+  "fields": []
+ },
+ "GuildWarEligibleMembersResponse": {
+  "ns": "Game.API.Guild",
+  "kind": "class",
+  "fields": []
+ },
+ "GuildWarMapResponse": {
+  "ns": "Game.API.Guild",
+  "kind": "class",
+  "fields": []
+ },
+ "GuildWarRankingResponse": {
+  "ns": "Game.API.Guild",
+  "kind": "class",
+  "fields": []
+ },
+ "GuildWarRegisterResponse": {
+  "ns": "Game.API.Guild",
+  "kind": "class",
+  "fields": []
+ },
+ "GuildWarRegistrationResponse": {
+  "ns": "Game.API.Guild",
+  "kind": "class",
+  "fields": []
+ },
+ "GuildWarReserveResponse": {
+  "ns": "Game.API.Guild",
+  "kind": "class",
+  "fields": []
+ },
+ "GuildWarResponse": {
+  "ns": "Game.API.Guild",
+  "kind": "class",
+  "fields": []
+ },
+ "GuildWarRewardsResponse": {
+  "ns": "Game.API.Guild",
+  "kind": "class",
+  "fields": []
+ },
+ "HeartbeatSessionResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "object",
+    "expiresAt",
+    null
+   ]
+  ]
+ },
+ "HighlightFavoriteResponse": {
+  "ns": "Game.API.Replays",
+  "kind": "class",
+  "fields": []
+ },
+ "HighlightLikeResponse": {
+  "ns": "Game.API.Replays",
+  "kind": "class",
+  "fields": []
+ },
+ "HighlightViewResponse": {
+  "ns": "Game.API.Replays",
+  "kind": "class",
+  "fields": []
+ },
+ "HomeFirefliesClaimResponse": {
+  "ns": "Assets.Script.API.HomeFireflies",
+  "kind": "class",
+  "fields": [
+   [
+    "List<HomeFirefliesRewardItem>",
+    "rewards",
+    null
+   ],
+   [
+    "List<UserCharacterResponse>",
+    "characters",
+    null
+   ],
+   [
+    "HomeFirefliesState",
+    "state",
+    null
+   ]
+  ]
+ },
+ "HomeFirefliesRewardItem": {
+  "ns": "Assets.Script.API.HomeFireflies",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "TypeSilver",
+    "\"silver\""
+   ],
+   [
+    "string",
+    "TypeItem",
+    "\"item\""
+   ],
+   [
+    "string",
+    "TypeCharacter",
+    "\"character\""
+   ],
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ],
+   [
+    "string",
+    "type",
+    null
+   ]
+  ]
+ },
+ "HomeFirefliesState": {
+  "ns": "Assets.Script.API.HomeFireflies",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "night",
+    null
+   ],
+   [
+    "int",
+    "limit",
+    null
+   ],
+   [
+    "int",
+    "remaining",
+    null
+   ],
+   [
+    "long",
+    "serverTime",
+    null
+   ],
+   [
+    "long",
+    "nextNightAt",
+    null
+   ]
+  ]
+ },
+ "HomeFirefliesStateResponse": {
+  "ns": "Assets.Script.API.HomeFireflies",
+  "kind": "class",
+  "fields": [
+   [
+    "HomeFirefliesState",
+    "state",
+    null
+   ]
+  ]
+ },
+ "HomePetsResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "HomeVideoConfig": {
+  "ns": "Game.API.RuntimeConfig",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "title",
+    null
+   ],
+   [
+    "string",
+    "videoId",
+    null
+   ],
+   [
+    "string",
+    "videoUrl",
+    null
+   ],
+   [
+    "string",
+    "thumbnailUrl",
+    null
+   ]
+  ]
+ },
+ "IdScriptableObject": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "nome",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "path",
+    null
+   ]
+  ]
+ },
+ "InheritPetResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "float",
+    "previousBonus",
+    null
+   ],
+   [
+    "float",
+    "newBonus",
+    null
+   ],
+   [
+    "float",
+    "inheritedBonus",
+    null
+   ],
+   [
+    "int",
+    "previousLevel",
+    null
+   ],
+   [
+    "int",
+    "newLevel",
+    null
+   ],
+   [
+    "int",
+    "inheritedLevel",
+    null
+   ],
+   [
+    "int",
+    "cost",
+    null
+   ],
+   [
+    "int",
+    "newSilverBalance",
+    null
+   ],
+   [
+    "PetAttributesResponse",
+    "attributes",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "JourneyCompletionDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "List<JourneyGrantedCharacterDto>",
+    "characters",
+    null
+   ],
+   [
+    "List<JourneyGrantedPetDto>",
+    "pets",
+    null
+   ],
+   [
+    "List<JourneyGrantedItemDto>",
+    "items",
+    null
+   ],
+   [
+    "int",
+    "baseExp",
+    null
+   ],
+   [
+    "int",
+    "vipExp",
+    null
+   ],
+   [
+    "int",
+    "vipSilverBonus",
+    null
+   ],
+   [
+    "object",
+    "expDetails",
+    null
+   ]
+  ]
+ },
+ "JourneyConfigResponse": {
+  "ns": "Game.API.Journeys",
+  "kind": "class",
+  "fields": []
+ },
+ "JourneyGrantedCharacterDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "charactersId",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ],
+   [
+    "int",
+    "starOverride",
+    null
+   ],
+   [
+    "int",
+    "maxStarsOverride",
+    null
+   ]
+  ]
+ },
+ "JourneyGrantedItemDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ]
+  ]
+ },
+ "JourneyGrantedPetDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "petId",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ],
+   [
+    "int",
+    "minSpeed",
+    null
+   ],
+   [
+    "int",
+    "maxSpeed",
+    null
+   ]
+  ]
+ },
+ "JourneyProgressResponse": {
+  "ns": "Game.API.Journeys",
+  "kind": "class",
+  "fields": []
+ },
+ "JourneyRankingResponse": {
+  "ns": "Game.API.Journeys",
+  "kind": "class",
+  "fields": []
+ },
+ "JourneyRewardItemDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ]
+  ]
+ },
+ "JourneyRewardWaveDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "waveIndex",
+    null
+   ],
+   [
+    "int",
+    "silverTotal",
+    null
+   ],
+   [
+    "List<JourneyRewardItemDto>",
+    "itemsTotal",
+    null
+   ],
+   [
+    "Dictionary<string, int>",
+    "silverByEnemy",
+    null
+   ],
+   [
+    "Dictionary<string, List<JourneyRewardItemDto>>",
+    "itemsByEnemy",
+    null
+   ]
+  ]
+ },
+ "JourneyRewardsAccumulatedDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "silver",
+    null
+   ],
+   [
+    "List<JourneyRewardItemDto>",
+    "items",
+    null
+   ]
+  ]
+ },
+ "JourneyStageRankDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "stageIndex",
+    null
+   ],
+   [
+    "string",
+    "rank",
+    null
+   ],
+   [
+    "int",
+    "rounds",
+    null
+   ],
+   [
+    "bool",
+    "improved",
+    null
+   ],
+   [
+    "string",
+    "previousRank",
+    null
+   ],
+   [
+    "int",
+    "previousRounds",
+    null
+   ]
+  ]
+ },
+ "KaguyaChampionData": {
+  "ns": "Assets.Script.API.Kaguya",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "userId",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "string",
+    "nickColor",
+    null
+   ],
+   [
+    "string",
+    "serverId",
+    null
+   ],
+   [
+    "int",
+    "scoreKaguya",
+    null
+   ],
+   [
+    "int",
+    "flowersCount",
+    null
+   ],
+   [
+    "string",
+    "victoryDate",
+    null
+   ],
+   [
+    "KaguyaChampionLeader",
+    "leader",
+    null
+   ]
+  ]
+ },
+ "KaguyaChampionLeader": {
+  "ns": "Assets.Script.API.Kaguya",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "characterId",
+    null
+   ],
+   [
+    "string",
+    "star",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ]
+  ]
+ },
+ "KaguyaChampionResponse": {
+  "ns": "Assets.Script.API.Kaguya",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "weekId",
+    null
+   ],
+   [
+    "KaguyaChampionData",
+    "champion",
+    null
+   ],
+   [
+    "List<KaguyaChampionData>",
+    "history",
+    null
+   ]
+  ]
+ },
+ "KaguyaEncourageResponse": {
+  "ns": "Assets.Script.API.Kaguya",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "weekId",
+    null
+   ],
+   [
+    "int",
+    "flowersCount",
+    null
+   ],
+   [
+    "float",
+    "attackBonusPercent",
+    null
+   ],
+   [
+    "bool",
+    "alreadyEncouraged",
+    null
+   ]
+  ]
+ },
+ "KaguyaFlowersChallenger": {
+  "ns": "Assets.Script.API.Kaguya",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "userId",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "string",
+    "nickColor",
+    null
+   ],
+   [
+    "int",
+    "power",
+    null
+   ],
+   [
+    "string",
+    "leaderId",
+    null
+   ],
+   [
+    "string",
+    "leaderStar",
+    null
+   ],
+   [
+    "int",
+    "leaderLevel",
+    null
+   ],
+   [
+    "int",
+    "scoreKaguya",
+    null
+   ]
+  ]
+ },
+ "KaguyaFlowersStatusResponse": {
+  "ns": "Assets.Script.API.Kaguya",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "status",
+    null
+   ],
+   [
+    "string",
+    "weekId",
+    null
+   ],
+   [
+    "KaguyaFlowersChallenger",
+    "challenger",
+    null
+   ],
+   [
+    "int",
+    "flowersCount",
+    null
+   ],
+   [
+    "float",
+    "attackBonusPercent",
+    null
+   ],
+   [
+    "bool",
+    "hasEncouraged",
+    null
+   ],
+   [
+    "bool",
+    "canEncourage",
+    null
+   ],
+   [
+    "bool",
+    "isChallengeWindow",
+    null
+   ],
+   [
+    "long",
+    "windowRemainingSeconds",
+    null
+   ],
+   [
+    "long",
+    "nextWindowInSeconds",
+    null
+   ],
+   [
+    "bool",
+    "isAttackDay",
+    null
+   ],
+   [
+    "bool",
+    "hasAttacked",
+    null
+   ]
+  ]
+ },
+ "KaguyaRankedEntry": {
+  "ns": "Assets.Script.API.Kaguya",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "userId",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "int",
+    "scoreKaguya",
+    null
+   ],
+   [
+    "int",
+    "position",
+    null
+   ],
+   [
+    "string",
+    "leaderID",
+    null
+   ],
+   [
+    "string",
+    "leaderSkinId",
+    null
+   ],
+   [
+    "int",
+    "power",
+    null
+   ],
+   [
+    "int",
+    "nivel",
+    null
+   ],
+   [
+    "bool",
+    "isVip",
+    null
+   ],
+   [
+    "int",
+    "vipLevel",
+    null
+   ],
+   [
+    "bool",
+    "vipHidden",
+    null
+   ],
+   [
+    "string",
+    "vipAura",
+    null
+   ],
+   [
+    "bool",
+    "isKaguyaWin",
+    null
+   ],
+   [
+    "bool",
+    "isAdm",
+    null
+   ],
+   [
+    "string",
+    "nickColor",
+    null
+   ],
+   [
+    "string",
+    "star",
+    null
+   ],
+   [
+    "int",
+    "expPersonagem",
+    null
+   ]
+  ]
+ },
+ "KaguyaWeeklyResponse": {
+  "ns": "Assets.Script.API.Kaguya",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "weekId",
+    null
+   ],
+   [
+    "List<KaguyaRankedEntry>",
+    "top",
+    null
+   ],
+   [
+    "KaguyaRankedEntry",
+    "me",
+    null
+   ]
+  ]
+ },
+ "LeaderSkillCatalogEntry": {
+  "ns": "Script.API.LeaderSkill",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "attribute",
+    null
+   ],
+   [
+    "List<LeaderSkillCatalogLevel>",
+    "levels",
+    null
+   ]
+  ]
+ },
+ "LeaderSkillCatalogLevel": {
+  "ns": "Script.API.LeaderSkill",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "level",
+    null
+   ],
+   [
+    "string",
+    "label",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ],
+   [
+    "string",
+    "description",
+    null
+   ]
+  ]
+ },
+ "LeaderSkillCatalogResponse": {
+  "ns": "Script.API.LeaderSkill",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<LeaderSkillCatalogEntry>",
+    "skills",
+    null
+   ]
+  ]
+ },
+ "LeaderSkillDetail": {
+  "ns": "Script.API.LeaderSkill",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "skillId",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "level",
+    null
+   ],
+   [
+    "string",
+    "levelLabel",
+    null
+   ],
+   [
+    "string",
+    "attribute",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ],
+   [
+    "string",
+    "description",
+    null
+   ]
+  ]
+ },
+ "LeaderSkillLearnResponse": {
+  "ns": "Script.API.LeaderSkill",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "LeaderSkillDetail",
+    "current",
+    null
+   ]
+  ]
+ },
+ "LeaderSkillRefreshResponse": {
+  "ns": "Script.API.LeaderSkill",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "LeaderSkillDetail",
+    "proposed",
+    null
+   ],
+   [
+    "bool",
+    "canFreeRefresh",
+    null
+   ],
+   [
+    "int",
+    "refreshGoldCost",
+    null
+   ],
+   [
+    "int",
+    "goldSpent",
+    null
+   ],
+   [
+    "int",
+    "dailyRolls",
+    null
+   ]
+  ]
+ },
+ "LeadershipCapOverrideDto": {
+  "ns": "Script.API.Leadership",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "fromLevel",
+    null
+   ],
+   [
+    "int",
+    "cap",
+    null
+   ]
+  ]
+ },
+ "LeadershipConfigDto": {
+  "ns": "Script.API.Leadership",
+  "kind": "class",
+  "fields": [
+   [
+    "LeadershipStageCostDto[]",
+    "costs",
+    null
+   ],
+   [
+    "int",
+    "capBase",
+    null
+   ],
+   [
+    "int",
+    "capPerLevel",
+    null
+   ],
+   [
+    "LeadershipCapOverrideDto[]",
+    "capOverrides",
+    null
+   ]
+  ]
+ },
+ "LeadershipConfigResponse": {
+  "ns": "Script.API.Leadership",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "LeadershipConfigDto",
+    "config",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "LeadershipStageCostDto": {
+  "ns": "Script.API.Leadership",
+  "kind": "class",
+  "fields": [
+   [
+    "float",
+    "star",
+    null
+   ],
+   [
+    "int",
+    "cost",
+    null
+   ]
+  ]
+ },
+ "LevelRushStatusResponse": {
+  "ns": "Game.API.Rewards",
+  "kind": "class",
+  "fields": []
+ },
+ "LevelUpBijuuResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "newLevel",
+    null
+   ],
+   [
+    "int",
+    "itemsConsumed",
+    null
+   ],
+   [
+    "int",
+    "remainingItems",
+    null
+   ]
+  ]
+ },
+ "LikedCharacterItem": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "charId",
+    null
+   ]
+  ]
+ },
+ "ListBattleHistoryResponse": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "List<BattleHistoryItemDto>",
+    "history",
+    null
+   ]
+  ]
+ },
+ "MailAttachment": {
+  "ns": "API.EmailBox",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "id",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ]
+  ]
+ },
+ "MailDetail": {
+  "ns": "API.EmailBox",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "subject",
+    null
+   ],
+   [
+    "string",
+    "description",
+    null
+   ],
+   [
+    "string",
+    "status",
+    null
+   ],
+   [
+    "bool",
+    "collected",
+    null
+   ],
+   [
+    "List<MailAttachment>",
+    "attachments",
+    null
+   ],
+   [
+    "FirestoreTimestamp",
+    "createdAt",
+    null
+   ],
+   [
+    "FirestoreTimestamp",
+    "expireAt",
+    null
+   ]
+  ]
+ },
+ "MedalRushStatusResponse": {
+  "ns": "Game.API.MedalRush",
+  "kind": "class",
+  "fields": []
+ },
+ "MensalCheckinConfigResponse": {
+  "ns": "Game.API.Rewards",
+  "kind": "class",
+  "fields": []
+ },
+ "MilestoneConditionValue": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "level",
+    null
+   ]
+  ]
+ },
+ "MilestoneEntry": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "description",
+    null
+   ],
+   [
+    "string",
+    "progress",
+    null
+   ],
+   [
+    "int",
+    "order",
+    null
+   ],
+   [
+    "string",
+    "conditionType",
+    null
+   ],
+   [
+    "MilestoneConditionValue",
+    "conditionValue",
+    null
+   ],
+   [
+    "List<MilestoneRewardItem>",
+    "rewards",
+    null
+   ],
+   [
+    "bool",
+    "active",
+    null
+   ],
+   [
+    "bool",
+    "isCompleted",
+    null
+   ],
+   [
+    "MilestoneTimestamp",
+    "completedAt",
+    null
+   ],
+   [
+    "bool",
+    "isCollected",
+    null
+   ],
+   [
+    "MilestoneTimestamp",
+    "collectedAt",
+    null
+   ]
+  ]
+ },
+ "MilestoneRewardItem": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ]
+  ]
+ },
+ "MilestoneTimestamp": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "long",
+    "_seconds",
+    null
+   ],
+   [
+    "int",
+    "_nanoseconds",
+    null
+   ]
+  ]
+ },
+ "MilestonesResponse": {
+  "ns": "Game.API.GrowFund",
+  "kind": "class",
+  "fields": []
+ },
+ "MonthlyPassClaimResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "bool",
+    "replay",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "gold",
+    null
+   ],
+   [
+    "MonthlyPassStatus",
+    "status",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "MonthlyPassStatus": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "active",
+    null
+   ],
+   [
+    "string",
+    "expiresAt",
+    null
+   ],
+   [
+    "int",
+    "remainingDays",
+    null
+   ],
+   [
+    "int",
+    "dailyGold",
+    null
+   ],
+   [
+    "bool",
+    "claimedToday",
+    null
+   ],
+   [
+    "bool",
+    "canClaim",
+    null
+   ],
+   [
+    "string",
+    "nextClaimAt",
+    null
+   ],
+   [
+    "string",
+    "serverTime",
+    null
+   ]
+  ]
+ },
+ "MonthlyPassStatusResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "MountPromoteBuff": {
+  "ns": "",
+  "kind": "struct",
+  "fields": [
+   [
+    "float",
+    "damageReduction",
+    null
+   ],
+   [
+    "float",
+    "precision",
+    null
+   ],
+   [
+    "float",
+    "durability",
+    null
+   ]
+  ]
+ },
+ "MountPromoteConfig": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "float",
+    "promoteQuality",
+    null
+   ],
+   [
+    "int",
+    "requiredStar",
+    null
+   ],
+   [
+    "float",
+    "starSpeed3",
+    null
+   ],
+   [
+    "float",
+    "starSpeed4",
+    null
+   ],
+   [
+    "float",
+    "starSpeed5",
+    null
+   ],
+   [
+    "float[]",
+    "standardTalent",
+    null
+   ],
+   [
+    "float",
+    "precisionScale",
+    null
+   ],
+   [
+    "float",
+    "durabilityScale",
+    null
+   ],
+   [
+    "float",
+    "maxDamageReduction",
+    null
+   ],
+   [
+    "float",
+    "maxBuff",
+    null
+   ],
+   [
+    "int",
+    "maxLevel",
+    null
+   ],
+   [
+    "MountPromoteLevel[]",
+    "levels",
+    null
+   ]
+  ]
+ },
+ "MountPromoteConfigResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "MountPromoteConfig",
+    "config",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "MountPromoteLevel": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "float",
+    "requiredSpeed",
+    null
+   ],
+   [
+    "int",
+    "cost",
+    null
+   ],
+   [
+    "float",
+    "damageReduction",
+    null
+   ],
+   [
+    "float",
+    "precision",
+    null
+   ],
+   [
+    "float",
+    "durability",
+    null
+   ]
+  ]
+ },
+ "MyLikedCharactersResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<LikedCharacterItem>",
+    "data",
+    null
+   ]
+  ]
+ },
+ "MyNickResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "NicknameCostResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "cost",
+    null
+   ],
+   [
+    "int",
+    "regularCost",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "NinjaMissionBusyResponse": {
+  "ns": "Assets.Script.API.NinjaMission",
+  "kind": "class",
+  "fields": [
+   [
+    "List<string>",
+    "characterUids",
+    null
+   ]
+  ]
+ },
+ "NinjaMissionClaimResponse": {
+  "ns": "Assets.Script.API.NinjaMission",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "silver",
+    null
+   ],
+   [
+    "List<NinjaMissionRewardItem>",
+    "rewards",
+    null
+   ],
+   [
+    "List<UserCharacterResponse>",
+    "characters",
+    null
+   ],
+   [
+    "NinjaMissionStateResponse",
+    "state",
+    null
+   ]
+  ]
+ },
+ "NinjaMissionEstimateResponse": {
+  "ns": "Assets.Script.API.NinjaMission",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "silver",
+    null
+   ]
+  ]
+ },
+ "NinjaMissionGoldResponse": {
+  "ns": "Assets.Script.API.NinjaMission",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "goldSpent",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "goldBalance",
+    null
+   ],
+   [
+    "NinjaMissionStateResponse",
+    "state",
+    null
+   ]
+  ]
+ },
+ "NinjaMissionRecord": {
+  "ns": "Assets.Script.API.NinjaMission",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "recordId",
+    null
+   ],
+   [
+    "string",
+    "missionId",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "grade",
+    null
+   ],
+   [
+    "int",
+    "durationSeconds",
+    null
+   ],
+   [
+    "int",
+    "ninjaCount",
+    null
+   ],
+   [
+    "List<NinjaMissionRewardItem>",
+    "rewardItems",
+    null
+   ],
+   [
+    "List<string>",
+    "characterUids",
+    null
+   ],
+   [
+    "long",
+    "startAt",
+    null
+   ],
+   [
+    "long",
+    "finishAt",
+    null
+   ],
+   [
+    "int",
+    "silver",
+    null
+   ]
+  ]
+ },
+ "NinjaMissionRewardItem": {
+  "ns": "Assets.Script.API.NinjaMission",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "TypeCharacter",
+    "\"character\""
+   ],
+   [
+    "string",
+    "TypeItem",
+    "\"item\""
+   ],
+   [
+    "string",
+    "TypeEnergy",
+    "\"energy\""
+   ],
+   [
+    "string",
+    "TypeSilver",
+    "\"silver\""
+   ],
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ],
+   [
+    "string",
+    "type",
+    null
+   ]
+  ]
+ },
+ "NinjaMissionStartResponse": {
+  "ns": "Assets.Script.API.NinjaMission",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "silver",
+    null
+   ],
+   [
+    "NinjaMissionStateResponse",
+    "state",
+    null
+   ]
+  ]
+ },
+ "NinjaMissionStateResponse": {
+  "ns": "Assets.Script.API.NinjaMission",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "enabled",
+    null
+   ],
+   [
+    "long",
+    "serverTime",
+    null
+   ],
+   [
+    "int",
+    "maxWorking",
+    null
+   ],
+   [
+    "int",
+    "freeRefreshPerDay",
+    null
+   ],
+   [
+    "int",
+    "freeRefreshLeft",
+    null
+   ],
+   [
+    "int",
+    "refreshCostGold",
+    null
+   ],
+   [
+    "List<int>",
+    "boostPeriodsSeconds",
+    null
+   ],
+   [
+    "List<int>",
+    "boostSecondsPerGold",
+    null
+   ],
+   [
+    "List<NinjaMissionRecord>",
+    "pending",
+    null
+   ],
+   [
+    "List<NinjaMissionRecord>",
+    "working",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerAmountsDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "coins",
+    null
+   ],
+   [
+    "int",
+    "silver",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerAutoFightDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "battleId",
+    null
+   ],
+   [
+    "NinjaTowerBattleOutcomeDto",
+    "towerOutcome",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerAutoFightRequest": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "BattleCardInputDto[]",
+    "playerTeam",
+    null
+   ],
+   [
+    "string",
+    "leaderCharacterUid",
+    null
+   ],
+   [
+    "string",
+    "txnId",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerAutoFightResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "List<NinjaTowerAutoFightDto>",
+    "fights",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerBattleOutcomeDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "applied",
+    null
+   ],
+   [
+    "bool",
+    "won",
+    null
+   ],
+   [
+    "int",
+    "floor",
+    null
+   ],
+   [
+    "int",
+    "currentFloor",
+    null
+   ],
+   [
+    "int",
+    "bestFloor",
+    null
+   ],
+   [
+    "int",
+    "attemptsLeft",
+    null
+   ],
+   [
+    "List<NinjaTowerRewardDto>",
+    "rewards",
+    null
+   ],
+   [
+    "NinjaTowerPendingChestDto",
+    "chest",
+    null
+   ],
+   [
+    "long",
+    "timeMs",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerChestOpenResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "int",
+    "floor",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ],
+   [
+    "List<NinjaTowerRewardDto>",
+    "rewards",
+    null
+   ],
+   [
+    "List<NinjaTowerPendingChestDto>",
+    "pendingChests",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerFloorBestReplayDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "battleId",
+    null
+   ],
+   [
+    "string",
+    "at",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerFloorDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "floor",
+    null
+   ],
+   [
+    "string",
+    "leaderId",
+    null
+   ],
+   [
+    "float",
+    "star",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "List<NinjaTowerFloorMemberDto>",
+    "members",
+    null
+   ],
+   [
+    "long",
+    "power",
+    null
+   ],
+   [
+    "NinjaTowerAmountsDto",
+    "victory",
+    null
+   ],
+   [
+    "NinjaTowerAmountsDto",
+    "defeat",
+    null
+   ],
+   [
+    "int",
+    "chests",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerFloorMemberDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "characterId",
+    null
+   ],
+   [
+    "float",
+    "star",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerFloorReplayDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "battleId",
+    null
+   ],
+   [
+    "string",
+    "userId",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "long",
+    "power",
+    null
+   ],
+   [
+    "string",
+    "at",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerFloorReplaysResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "int",
+    "floor",
+    null
+   ],
+   [
+    "List<NinjaTowerFloorBestReplayDto>",
+    "best",
+    null
+   ],
+   [
+    "NinjaTowerFloorReplayDto",
+    "first",
+    null
+   ],
+   [
+    "List<NinjaTowerFloorReplayDto>",
+    "recent",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerFloorsResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "List<NinjaTowerFloorDto>",
+    "floors",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerPendingChestDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "floor",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerPurchaseResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "int",
+    "goldRemaining",
+    null
+   ],
+   [
+    "int",
+    "costApplied",
+    null
+   ],
+   [
+    "int",
+    "attemptsLeft",
+    null
+   ],
+   [
+    "int",
+    "purchasedToday",
+    null
+   ],
+   [
+    "int",
+    "maxPurchasesPerDay",
+    null
+   ],
+   [
+    "int",
+    "purchasesLeft",
+    null
+   ],
+   [
+    "int",
+    "nextPurchaseCost",
+    null
+   ],
+   [
+    "bool",
+    "canPurchase",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerRankedEntryDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "userId",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "int",
+    "bestFloor",
+    null
+   ],
+   [
+    "long",
+    "timeMs",
+    null
+   ],
+   [
+    "int",
+    "position",
+    null
+   ],
+   [
+    "string",
+    "leaderID",
+    null
+   ],
+   [
+    "long",
+    "power",
+    null
+   ],
+   [
+    "int",
+    "nivel",
+    null
+   ],
+   [
+    "bool",
+    "isVip",
+    null
+   ],
+   [
+    "int",
+    "vipLevel",
+    null
+   ],
+   [
+    "bool",
+    "vipHidden",
+    null
+   ],
+   [
+    "bool",
+    "isAdm",
+    null
+   ],
+   [
+    "string",
+    "nickColor",
+    null
+   ],
+   [
+    "string",
+    "star",
+    null
+   ],
+   [
+    "long",
+    "expPersonagem",
+    null
+   ],
+   [
+    "string",
+    "equippedFrameId",
+    null
+   ],
+   [
+    "string",
+    "equippedAvatarId",
+    null
+   ],
+   [
+    "string",
+    "equippedImageId",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "likesCount",
+    null
+   ],
+   [
+    "bool",
+    "likedByMe",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerRankingResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "List<NinjaTowerRankedEntryDto>",
+    "top",
+    null
+   ],
+   [
+    "NinjaTowerRankedEntryDto",
+    "me",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerRewardDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerStateResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "bool",
+    "enabled",
+    null
+   ],
+   [
+    "int",
+    "floor",
+    null
+   ],
+   [
+    "int",
+    "bestFloor",
+    null
+   ],
+   [
+    "string",
+    "autoLockedMessage",
+    null
+   ],
+   [
+    "int",
+    "attemptsLeft",
+    null
+   ],
+   [
+    "int",
+    "freeAttemptsPerDay",
+    null
+   ],
+   [
+    "int",
+    "usedToday",
+    null
+   ],
+   [
+    "int",
+    "purchasedToday",
+    null
+   ],
+   [
+    "int",
+    "maxPurchasesPerDay",
+    null
+   ],
+   [
+    "int",
+    "purchasesLeft",
+    null
+   ],
+   [
+    "int",
+    "nextPurchaseCost",
+    null
+   ],
+   [
+    "bool",
+    "canPurchase",
+    null
+   ],
+   [
+    "string",
+    "resetAt",
+    null
+   ],
+   [
+    "string",
+    "coinItemId",
+    null
+   ],
+   [
+    "string",
+    "chestItemId",
+    null
+   ],
+   [
+    "int",
+    "milestoneEvery",
+    null
+   ],
+   [
+    "int",
+    "nextMilestone",
+    null
+   ],
+   [
+    "List<NinjaTowerPendingChestDto>",
+    "pendingChests",
+    null
+   ],
+   [
+    "int",
+    "sweepFloor",
+    null
+   ],
+   [
+    "List<NinjaTowerRewardDto>",
+    "sweepRewards",
+    null
+   ],
+   [
+    "List<NinjaTowerFloorDto>",
+    "floors",
+    null
+   ]
+  ]
+ },
+ "NinjaTowerSweepResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "int",
+    "floor",
+    null
+   ],
+   [
+    "List<NinjaTowerRewardDto>",
+    "rewards",
+    null
+   ],
+   [
+    "int",
+    "attemptsLeft",
+    null
+   ],
+   [
+    "int",
+    "freeAttemptsPerDay",
+    null
+   ],
+   [
+    "int",
+    "usedToday",
+    null
+   ],
+   [
+    "int",
+    "purchasedToday",
+    null
+   ],
+   [
+    "int",
+    "maxPurchasesPerDay",
+    null
+   ],
+   [
+    "int",
+    "purchasesLeft",
+    null
+   ],
+   [
+    "int",
+    "nextPurchaseCost",
+    null
+   ],
+   [
+    "bool",
+    "canPurchase",
+    null
+   ]
+  ]
+ },
+ "NinjaWarFormationResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<string>",
+    "slots",
+    null
+   ],
+   [
+    "string",
+    "leaderUid",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "OpenChestResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<OpenChestRewardItem>",
+    "data",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "List<object>",
+    "details",
+    null
+   ]
+  ]
+ },
+ "OpenChestRewardItem": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ]
+  ]
+ },
+ "PanelSummaryResponse": {
+  "ns": "Game.API.DailyLimits",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "freeLimit",
+    null
+   ],
+   [
+    "int",
+    "freeUsed",
+    null
+   ],
+   [
+    "int",
+    "paidPurchased",
+    null
+   ],
+   [
+    "int",
+    "paidPurchaseLimit",
+    null
+   ],
+   [
+    "int",
+    "paidUsed",
+    null
+   ],
+   [
+    "int",
+    "totalAvailable",
+    null
+   ],
+   [
+    "bool",
+    "canConsume",
+    null
+   ],
+   [
+    "bool",
+    "canPurchase",
+    null
+   ],
+   [
+    "string",
+    "nextResetAt",
+    null
+   ],
+   [
+    "int",
+    "nextPurchaseCost",
+    null
+   ],
+   [
+    "int[]",
+    "purchaseCosts",
+    null
+   ]
+  ]
+ },
+ "PartnerDto": {
+  "ns": "Script.API.Partners",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string[]",
+    "members",
+    null
+   ],
+   [
+    "string",
+    "bonusType",
+    null
+   ],
+   [
+    "PartnerLevelDto[]",
+    "levels",
+    null
+   ]
+  ]
+ },
+ "PartnerLevelDto": {
+  "ns": "Script.API.Partners",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "int",
+    "exp",
+    null
+   ],
+   [
+    "int",
+    "value",
+    null
+   ]
+  ]
+ },
+ "PartnersConfigDto": {
+  "ns": "Script.API.Partners",
+  "kind": "class",
+  "fields": [
+   [
+    "PartnerDto[]",
+    "partners",
+    null
+   ],
+   [
+    "int",
+    "maxMembers",
+    null
+   ],
+   [
+    "Dictionary<string, string>",
+    "bonusTypes",
+    null
+   ]
+  ]
+ },
+ "PartnersConfigResponse": {
+  "ns": "Script.API.Partners",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "PartnersConfigDto",
+    "config",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "PersonagemBossData": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "BossBattleValue[]",
+    "stages",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "bool",
+    "useSpecialTime",
+    null
+   ]
+  ]
+ },
+ "PetAttributesResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "double",
+    "speedPet",
+    null
+   ],
+   [
+    "float",
+    "redDamage",
+    null
+   ],
+   [
+    "float",
+    "precisePet",
+    null
+   ],
+   [
+    "int",
+    "pointsPet",
+    null
+   ],
+   [
+    "double",
+    "minSpeed",
+    null
+   ],
+   [
+    "double",
+    "maxSpeed",
+    null
+   ]
+  ]
+ },
+ "PetCatalogEntry": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "type",
+    null
+   ],
+   [
+    "float",
+    "baseStar",
+    null
+   ],
+   [
+    "string",
+    "description",
+    null
+   ],
+   [
+    "string",
+    "path",
+    null
+   ],
+   [
+    "PetCatalogStats",
+    "stats",
+    null
+   ]
+  ]
+ },
+ "PetCatalogStats": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "double",
+    "minSpeed",
+    null
+   ],
+   [
+    "double",
+    "maxSpeed",
+    null
+   ],
+   [
+    "double",
+    "armor",
+    null
+   ],
+   [
+    "double",
+    "precision",
+    null
+   ],
+   [
+    "double",
+    "durability",
+    null
+   ],
+   [
+    "double",
+    "critical",
+    null
+   ],
+   [
+    "double",
+    "redDamage",
+    null
+   ],
+   [
+    "double",
+    "initialSpeedBonus",
+    null
+   ]
+  ]
+ },
+ "PetLockResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "bool",
+    "isLocked",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "PlayerCodeResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "PlayerLikeResponse": {
+  "ns": "Game.API.Likes",
+  "kind": "class",
+  "fields": []
+ },
+ "PlayerPositionDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "string",
+    "battleCardId",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ]
+  ]
+ },
+ "ProcessarExperienciaResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": []
+ },
+ "PromotePetCost": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ]
+  ]
+ },
+ "PromotePetResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "petUID",
+    null
+   ],
+   [
+    "int",
+    "previousLevel",
+    null
+   ],
+   [
+    "int",
+    "newLevel",
+    null
+   ],
+   [
+    "int",
+    "maxLevel",
+    null
+   ],
+   [
+    "int",
+    "star",
+    null
+   ],
+   [
+    "float",
+    "speed",
+    null
+   ],
+   [
+    "PromotePetCost",
+    "cost",
+    null
+   ],
+   [
+    "MountPromoteBuff",
+    "buff",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "float",
+    "minimo",
+    null
+   ],
+   [
+    "float",
+    "atual",
+    null
+   ],
+   [
+    "float",
+    "velocidade",
+    null
+   ],
+   [
+    "int",
+    "estoque",
+    null
+   ],
+   [
+    "int",
+    "custo",
+    null
+   ]
+  ]
+ },
+ "ProtectTinaClaimResponse": {
+  "ns": "Assets.Script.API.ProtectTina",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ],
+   [
+    "int",
+    "silver",
+    null
+   ],
+   [
+    "bool",
+    "topStreak",
+    null
+   ],
+   [
+    "int",
+    "dayPaid",
+    null
+   ],
+   [
+    "ProtectTinaStatusResponse",
+    "status",
+    null
+   ]
+  ]
+ },
+ "ProtectTinaStatusResponse": {
+  "ns": "Assets.Script.API.ProtectTina",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "bool",
+    "enabled",
+    null
+   ],
+   [
+    "int",
+    "protectDays",
+    null
+   ],
+   [
+    "int",
+    "currentDay",
+    null
+   ],
+   [
+    "bool",
+    "protectedToday",
+    null
+   ],
+   [
+    "int",
+    "secondsUntilReset",
+    null
+   ],
+   [
+    "bool",
+    "canProtect",
+    null
+   ],
+   [
+    "bool",
+    "atTopStreak",
+    null
+   ],
+   [
+    "string",
+    "rewardItemId",
+    null
+   ],
+   [
+    "int",
+    "rewardAmount",
+    null
+   ],
+   [
+    "int",
+    "rewardSilver",
+    null
+   ],
+   [
+    "bool",
+    "streakLost",
+    null
+   ],
+   [
+    "bool",
+    "pendingDaily",
+    null
+   ]
+  ]
+ },
+ "PublicProfileResponse": {
+  "ns": "Game.API.Friends",
+  "kind": "class",
+  "fields": []
+ },
+ "PurchaseResponse": {
+  "ns": "Game.API.DailyLimits",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "PurchaseResult",
+    "result",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "int",
+    "nextPurchaseCost",
+    null
+   ]
+  ]
+ },
+ "PurchaseResult": {
+  "ns": "Script.API.ShopApi",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "UserCharacterResponse[]",
+    "characters",
+    null
+   ],
+   [
+    "Nullable<float>",
+    "star",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "newPity",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "tokenRemaining",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "newGoldBalance",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "usageTotal",
+    null
+   ],
+   [
+    "string",
+    "grantedCharacterId",
+    null
+   ],
+   [
+    "string[]",
+    "packDrawnIds",
+    null
+   ],
+   [
+    "float[]",
+    "packDrawnStars",
+    null
+   ],
+   [
+    "string[]",
+    "packRemainingIds",
+    null
+   ],
+   [
+    "float[]",
+    "packRemainingStars",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "packRemainingCount",
+    null
+   ],
+   [
+    "bool[]",
+    "bannerFlags",
+    null
+   ],
+   [
+    "float[]",
+    "packStars",
+    null
+   ],
+   [
+    "string",
+    "paidWith",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "PushDeviceResponse": {
+  "ns": "Game.API.Notifications",
+  "kind": "class",
+  "fields": []
+ },
+ "QuadroCheckinConfigResponse": {
+  "ns": "Game.API.Rewards",
+  "kind": "class",
+  "fields": []
+ },
+ "RaidPurchaseResponse": {
+  "ns": "Game.API.DailyLimits",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "RaidPurchaseResult",
+    "result",
+    null
+   ]
+  ]
+ },
+ "RaidPurchaseResult": {
+  "ns": "Game.API.DailyLimits",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "goldRemaining",
+    null
+   ],
+   [
+    "int",
+    "costApplied",
+    null
+   ],
+   [
+    "int",
+    "purchased",
+    null
+   ],
+   [
+    "int",
+    "totalLimit",
+    null
+   ],
+   [
+    "int",
+    "used",
+    null
+   ],
+   [
+    "int",
+    "available",
+    null
+   ]
+  ]
+ },
+ "RaidSummaryResponse": {
+  "ns": "Game.API.DailyLimits",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "totalLimit",
+    null
+   ],
+   [
+    "int",
+    "used",
+    null
+   ],
+   [
+    "int",
+    "available",
+    null
+   ],
+   [
+    "bool",
+    "canConsume",
+    null
+   ],
+   [
+    "string",
+    "nextResetAt",
+    null
+   ],
+   [
+    "int",
+    "baseLimit",
+    null
+   ],
+   [
+    "int",
+    "purchased",
+    null
+   ],
+   [
+    "bool",
+    "canPurchase",
+    null
+   ],
+   [
+    "int",
+    "nextPurchaseCost",
+    null
+   ]
+  ]
+ },
+ "RankRewardsConfigResponse": {
+  "ns": "Game.API.Ranking",
+  "kind": "class",
+  "fields": []
+ },
+ "RankWindowResponse": {
+  "ns": "Game.API.Ranking",
+  "kind": "class",
+  "fields": []
+ },
+ "RankedRewardDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "silver",
+    null
+   ],
+   [
+    "int",
+    "medals",
+    null
+   ],
+   [
+    "int",
+    "newBalance",
+    null
+   ],
+   [
+    "int",
+    "previousPosition",
+    null
+   ],
+   [
+    "int",
+    "newPosition",
+    null
+   ]
+  ]
+ },
+ "RankingPositionRewardsResponse": {
+  "ns": "Game.API.Ranking",
+  "kind": "class",
+  "fields": []
+ },
+ "RechargeConfigResponse": {
+  "ns": "Game.API.Rewards",
+  "kind": "class",
+  "fields": []
+ },
+ "RedeemReferralResponse": {
+  "ns": "Game.API.Referrals",
+  "kind": "class",
+  "fields": []
+ },
+ "ReferralStatusResponse": {
+  "ns": "Game.API.Referrals",
+  "kind": "class",
+  "fields": []
+ },
+ "RegisterPushDeviceRequest": {
+  "ns": "Game.API.Notifications",
+  "kind": "class",
+  "fields": []
+ },
+ "ReplayHighlightsResponse": {
+  "ns": "Game.API.Replays",
+  "kind": "class",
+  "fields": []
+ },
+ "ReportAttachmentResponse": {
+  "ns": "Game.API.PlayerReports",
+  "kind": "class",
+  "fields": []
+ },
+ "ReportJourneyProgressResponse": {
+  "ns": "Game.API.Journeys",
+  "kind": "class",
+  "fields": []
+ },
+ "ResolveBattlePhaseResponse": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "BattleDto",
+    "battle",
+    null
+   ],
+   [
+    "BattlePhaseDto",
+    "phase",
+    null
+   ],
+   [
+    "JourneyRewardWaveDto",
+    "journeyRewardWave",
+    null
+   ],
+   [
+    "JourneyCompletionDto",
+    "journeyCompletion",
+    null
+   ],
+   [
+    "JourneyStageRankDto",
+    "journeyStageRank",
+    null
+   ]
+  ]
+ },
+ "ResolveRemainingPhasesResponse": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "BattleDto",
+    "battle",
+    null
+   ],
+   [
+    "int",
+    "resolvedPhases",
+    null
+   ],
+   [
+    "JourneyRewardWaveDto[]",
+    "journeyRewardWaves",
+    null
+   ],
+   [
+    "JourneyCompletionDto",
+    "journeyCompletion",
+    null
+   ],
+   [
+    "JourneyStageRankDto",
+    "journeyStageRank",
+    null
+   ]
+  ]
+ },
+ "ResultStateDto": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "float",
+    "hp",
+    null
+   ],
+   [
+    "float",
+    "chakra",
+    null
+   ],
+   [
+    "bool",
+    "alive",
+    null
+   ],
+   [
+    "List<BattleEffectStateDto>",
+    "effects",
+    null
+   ]
+  ]
+ },
+ "ReviveCardResponse": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "int",
+    "newSilver",
+    null
+   ],
+   [
+    "int",
+    "currentSilver",
+    null
+   ],
+   [
+    "BattleCardStateDto",
+    "card",
+    null
+   ]
+  ]
+ },
+ "Reward": {
+  "ns": "",
+  "kind": "struct",
+  "fields": [
+   [
+    "IdScriptableObject",
+    "item",
+    null
+   ],
+   [
+    "float",
+    "amount",
+    null
+   ],
+   [
+    "float",
+    "chance",
+    null
+   ],
+   [
+    "bool",
+    "fixo",
+    null
+   ],
+   [
+    "float",
+    "starOverride",
+    null
+   ],
+   [
+    "float",
+    "maxStarsOverride",
+    null
+   ],
+   [
+    "bool",
+    "ignorarBaseStar",
+    null
+   ],
+   [
+    "string",
+    "petUid",
+    null
+   ]
+  ]
+ },
+ "RewardItemDto": {
+  "ns": "Game.API.Rewards",
+  "kind": "class",
+  "fields": []
+ },
+ "RewardsStatusResponse": {
+  "ns": "Game.API.Rewards",
+  "kind": "class",
+  "fields": []
+ },
+ "RuneBagChange": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "runeId",
+    null
+   ],
+   [
+    "int",
+    "delta",
+    null
+   ]
+  ]
+ },
+ "RuneComboDto": {
+  "ns": "API.Rune",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "key",
+    null
+   ],
+   [
+    "List<string>",
+    "attributes",
+    null
+   ],
+   [
+    "int",
+    "likes",
+    null
+   ],
+   [
+    "bool",
+    "liked",
+    null
+   ]
+  ]
+ },
+ "RuneComboLikeResponse": {
+  "ns": "API.Rune",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "comboKey",
+    null
+   ],
+   [
+    "bool",
+    "liked",
+    null
+   ],
+   [
+    "int",
+    "likes",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "RuneEntry": {
+  "ns": "API.Rune",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ]
+  ]
+ },
+ "RuneRecommendationsResponse": {
+  "ns": "API.Rune",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "equipmentId",
+    null
+   ],
+   [
+    "List<RuneComboDto>",
+    "combos",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "RuneSlotEntry": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "slot",
+    null
+   ],
+   [
+    "string",
+    "runeId",
+    null
+   ]
+  ]
+ },
+ "SaveLeaderResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ]
+  ]
+ },
+ "SavePetResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "petUID",
+    null
+   ],
+   [
+    "double",
+    "speedBase",
+    null
+   ],
+   [
+    "float",
+    "speedBonusEncantamento",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "SaveSlotsResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "int",
+    "used",
+    null
+   ],
+   [
+    "int",
+    "cap",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ]
+  ]
+ },
+ "SaveTeamFormationResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "List<TeamFormationEntry>",
+    "formation",
+    null
+   ],
+   [
+    "int",
+    "used",
+    null
+   ],
+   [
+    "int",
+    "cap",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ]
+  ]
+ },
+ "SearchPlayersResponse": {
+  "ns": "Game.API.Friends",
+  "kind": "class",
+  "fields": []
+ },
+ "SelectHomePetResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "SellBagData": {
+  "ns": "Assets.Script.API.Bag.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "silverAdded",
+    null
+   ],
+   [
+    "int",
+    "currentSilver",
+    null
+   ],
+   [
+    "List<SellBagSoldItem>",
+    "soldItems",
+    null
+   ]
+  ]
+ },
+ "SellBagItemRequest": {
+  "ns": "Assets.Script.API.Bag.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ]
+  ]
+ },
+ "SellBagResponse": {
+  "ns": "Assets.Script.API.Bag.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "SellBagData",
+    "data",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "SellBagSoldItem": {
+  "ns": "Assets.Script.API.Bag.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ]
+  ]
+ },
+ "SendAllGiftsResponse": {
+  "ns": "Game.API.Friends",
+  "kind": "class",
+  "fields": []
+ },
+ "ServerAccessResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "banType",
+    null
+   ],
+   [
+    "string",
+    "expiresAt",
+    null
+   ]
+  ]
+ },
+ "ServerEntryDto": {
+  "ns": "Script.API.Server",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "serverId",
+    null
+   ],
+   [
+    "string",
+    "nome",
+    null
+   ],
+   [
+    "int",
+    "capacidade",
+    null
+   ],
+   [
+    "int",
+    "jogadoresAtivos",
+    null
+   ],
+   [
+    "bool",
+    "ativo",
+    null
+   ],
+   [
+    "bool",
+    "manutencao",
+    null
+   ],
+   [
+    "bool",
+    "adminOnly",
+    null
+   ],
+   [
+    "long",
+    "criadoEmMs",
+    null
+   ]
+  ]
+ },
+ "ServerInitResponse": {
+  "ns": "Script.API.Server",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "serverId",
+    null
+   ],
+   [
+    "long",
+    "serverTimeMs",
+    null
+   ],
+   [
+    "string",
+    "nickColor",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "ServerListResponse": {
+  "ns": "Script.API.Server",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<ServerEntryDto>",
+    "servers",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "ServerStatusResponse": {
+  "ns": "Script.API.Server",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "serverId",
+    null
+   ],
+   [
+    "bool",
+    "maintenance",
+    null
+   ],
+   [
+    "string",
+    "message",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "ServerTimeResponse": {
+  "ns": "Script.API.Server",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "long",
+    "serverTimeMs",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "SetAutoAcceptChallengesResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "SetGuildWarAvailabilityResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "SetHomePetNameResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "SetPetNicknameResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "newGoldBalance",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "SetProfileShowcaseResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "SetProfileTitleResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "SevenDayConfigResponse": {
+  "ns": "Game.API.Rewards",
+  "kind": "class",
+  "fields": []
+ },
+ "ShareReplayResponse": {
+  "ns": "Game.API.Chat",
+  "kind": "class",
+  "fields": []
+ },
+ "ShowcaseCharacter": {
+  "ns": "Script.API.ShopApi",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "float",
+    "star",
+    null
+   ]
+  ]
+ },
+ "SilverClaimResponse": {
+  "ns": "Game.API.Silver",
+  "kind": "class",
+  "fields": []
+ },
+ "SkillLevelStateData": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "int",
+    "points",
+    null
+   ]
+  ]
+ },
+ "SkillLevelsData": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "SkillLevelStateData",
+    "MAIN",
+    null
+   ],
+   [
+    "SkillLevelStateData",
+    "SPECIAL",
+    null
+   ],
+   [
+    "SkillLevelStateData",
+    "PASSIVE",
+    null
+   ]
+  ]
+ },
+ "SkillTrainChanceData": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "float",
+    "multiplier",
+    null
+   ],
+   [
+    "float",
+    "chance",
+    null
+   ]
+  ]
+ },
+ "SkillUpgradeConfigData": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "maxLevel",
+    null
+   ],
+   [
+    "float",
+    "growthPerLevel",
+    null
+   ],
+   [
+    "Dictionary<string, float>",
+    "bonusPerLevel",
+    null
+   ],
+   [
+    "Dictionary<string, int>",
+    "pointsPerLevel",
+    null
+   ],
+   [
+    "SkillTrainChanceData[]",
+    "chances",
+    null
+   ],
+   [
+    "int",
+    "basePoints",
+    null
+   ],
+   [
+    "Dictionary<string, string>",
+    "itemsBySkill",
+    null
+   ],
+   [
+    "string",
+    "defaultItem",
+    null
+   ],
+   [
+    "Dictionary<string, string>",
+    "skillKinds",
+    null
+   ],
+   [
+    "Dictionary<string, float>",
+    "reviveBaseBySkill",
+    null
+   ],
+   [
+    "Dictionary<string, Dictionary<string, float>>",
+    "skillValues",
+    null
+   ],
+   [
+    "string[]",
+    "scaledSkillValues",
+    null
+   ],
+   [
+    "Dictionary<string, Dictionary<string, float>>",
+    "skillGrowthFactors",
+    null
+   ],
+   [
+    "Dictionary<string, Dictionary<string, Dictionary<string, float>>>",
+    "characterSkillValues",
+    null
+   ]
+  ]
+ },
+ "SkillUpgradeRequirementsResponse": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "SkillUpgradeConfigData",
+    "config",
+    null
+   ]
+  ]
+ },
+ "SkinsStateResponse": {
+  "ns": "Game.API.Profile",
+  "kind": "class",
+  "fields": []
+ },
+ "SlotEntry": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "uid",
+    null
+   ],
+   [
+    "int",
+    "equipedSlot",
+    null
+   ]
+  ]
+ },
+ "StarUpgradeItemDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "int",
+    "qty",
+    null
+   ]
+  ]
+ },
+ "StarUpgradeItemRequest": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ]
+  ]
+ },
+ "StarUpgradeRequirementsResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "Dictionary<string, StarUpgradeTierDto>",
+    "tiers",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "StarUpgradeSacrificeDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "star",
+    null
+   ],
+   [
+    "string",
+    "characterId",
+    null
+   ],
+   [
+    "int",
+    "qty",
+    null
+   ]
+  ]
+ },
+ "StarUpgradeTierDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "next",
+    null
+   ],
+   [
+    "int",
+    "silver",
+    null
+   ],
+   [
+    "string",
+    "mode",
+    null
+   ],
+   [
+    "List<StarUpgradeItemDto>",
+    "items",
+    null
+   ],
+   [
+    "StarUpgradeSacrificeDto",
+    "sacrifice",
+    null
+   ]
+  ]
+ },
+ "StartBattleResponse": {
+  "ns": "API.Battle",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "BattleDto",
+    "battle",
+    null
+   ],
+   [
+    "BattlePhaseDto",
+    "phase",
+    null
+   ],
+   [
+    "RankedRewardDto",
+    "rankedReward",
+    null
+   ],
+   [
+    "JourneyRewardWaveDto",
+    "journeyRewardWave",
+    null
+   ],
+   [
+    "JourneyCompletionDto",
+    "journeyCompletion",
+    null
+   ],
+   [
+    "JourneyStageRankDto",
+    "journeyStageRank",
+    null
+   ],
+   [
+    "JourneyRewardsAccumulatedDto",
+    "journeyRewardsAccumulated",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "energyBalance",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "eliteAttemptsUsed",
+    null
+   ],
+   [
+    "NinjaTowerBattleOutcomeDto",
+    "towerOutcome",
+    null
+   ]
+  ]
+ },
+ "StartDuel5Response": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "Duel5SessionViewDto",
+    "session",
+    null
+   ],
+   [
+    "int",
+    "launchTimeoutSeconds",
+    null
+   ],
+   [
+    "int",
+    "claimWindowSeconds",
+    null
+   ]
+  ]
+ },
+ "StoreCatalogItem": {
+  "ns": "Assets.Script.API.Store.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "string",
+    "itemType",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "description",
+    null
+   ],
+   [
+    "List<StoreCatalogItemCost>",
+    "costs",
+    null
+   ],
+   [
+    "bool",
+    "active",
+    null
+   ],
+   [
+    "int",
+    "limit",
+    null
+   ],
+   [
+    "int",
+    "rewardAmount",
+    null
+   ],
+   [
+    "int",
+    "unlockLevel",
+    null
+   ],
+   [
+    "int",
+    "currentUsage",
+    null
+   ],
+   [
+    "int",
+    "originalPrice",
+    null
+   ],
+   [
+    "int",
+    "star",
+    null
+   ]
+  ]
+ },
+ "StoreCatalogItemCost": {
+  "ns": "Assets.Script.API.Store.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "currency",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ]
+  ]
+ },
+ "StoreInventoryResponse": {
+  "ns": "Assets.Script.API.Store.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "Quantidade",
+    null
+   ],
+   [
+    "string",
+    "deliveredTo",
+    null
+   ]
+  ]
+ },
+ "StoreLimitState": {
+  "ns": "Assets.Script.API.Store.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "currentUsage",
+    null
+   ],
+   [
+    "int",
+    "limit",
+    null
+   ],
+   [
+    "int",
+    "remaining",
+    null
+   ]
+  ]
+ },
+ "StorePurchaseResponse": {
+  "ns": "Assets.Script.API.Store.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ],
+   [
+    "Dictionary<string, int>",
+    "consumed",
+    null
+   ],
+   [
+    "Dictionary<string, int>",
+    "newBalances",
+    null
+   ],
+   [
+    "StoreInventoryResponse",
+    "inventory",
+    null
+   ],
+   [
+    "StoreLimitState",
+    "limitState",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "contributionBalance",
+    null
+   ]
+  ]
+ },
+ "StoreRefreshResponse": {
+  "ns": "Assets.Script.API.Store.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "StoreStateResponse",
+    "state",
+    null
+   ],
+   [
+    "string",
+    "consumedCurrency",
+    null
+   ],
+   [
+    "int",
+    "consumedAmount",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "StoreStateResponse": {
+  "ns": "Assets.Script.API.Store.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "storeId",
+    null
+   ],
+   [
+    "List<StoreCatalogItem>",
+    "selectedItems",
+    null
+   ],
+   [
+    "List<string>",
+    "purchasedItems",
+    null
+   ],
+   [
+    "int",
+    "refreshCount",
+    null
+   ],
+   [
+    "int",
+    "refreshCost",
+    null
+   ],
+   [
+    "int",
+    "guildDiscountPercent",
+    null
+   ],
+   [
+    "int",
+    "vipDiscountPercent",
+    null
+   ],
+   [
+    "int",
+    "guildShopLevel",
+    null
+   ],
+   [
+    "int",
+    "contributionBalance",
+    null
+   ]
+  ]
+ },
+ "SupportAttachmentResponse": {
+  "ns": "Game.API.Support",
+  "kind": "class",
+  "fields": []
+ },
+ "SupportCategoriesResponse": {
+  "ns": "Game.API.Support",
+  "kind": "class",
+  "fields": []
+ },
+ "SupportMessagesResponse": {
+  "ns": "Game.API.Support",
+  "kind": "class",
+  "fields": []
+ },
+ "SupportTicketResponse": {
+  "ns": "Game.API.Support",
+  "kind": "class",
+  "fields": []
+ },
+ "SupportTicketsResponse": {
+  "ns": "Game.API.Support",
+  "kind": "class",
+  "fields": []
+ },
+ "SurvivalAutoFightResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "List<SurvivalAutoStepDto>",
+    "steps",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "currentStage",
+    null
+   ],
+   [
+    "Dictionary<string, float>",
+    "playerHpRatios",
+    null
+   ]
+  ]
+ },
+ "SurvivalAutoStepDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "stageNumber",
+    null
+   ],
+   [
+    "string",
+    "opponentNickname",
+    null
+   ],
+   [
+    "int",
+    "opponentPower",
+    null
+   ],
+   [
+    "bool",
+    "won",
+    null
+   ],
+   [
+    "string",
+    "battleId",
+    null
+   ],
+   [
+    "long",
+    "timeMs",
+    null
+   ]
+  ]
+ },
+ "SurvivalBattleEndRequest": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "stageNumber",
+    null
+   ],
+   [
+    "bool",
+    "won",
+    null
+   ],
+   [
+    "float",
+    "enemyHpRatio",
+    null
+   ],
+   [
+    "Dictionary<string, float>",
+    "playerHpRatios",
+    null
+   ],
+   [
+    "string",
+    "battleId",
+    null
+   ]
+  ]
+ },
+ "SurvivalConfigResponse": {
+  "ns": "Game.API.Rewards",
+  "kind": "class",
+  "fields": []
+ },
+ "SurvivalStageDTO": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "stageNumber",
+    null
+   ],
+   [
+    "string",
+    "opponentUserId",
+    null
+   ],
+   [
+    "string",
+    "opponentNickname",
+    null
+   ],
+   [
+    "bool",
+    "opponentIsKaguyaWin",
+    null
+   ],
+   [
+    "bool",
+    "opponentIsAdm",
+    null
+   ],
+   [
+    "string",
+    "opponentNickColor",
+    null
+   ],
+   [
+    "int",
+    "opponentPower",
+    null
+   ],
+   [
+    "string",
+    "leaderID",
+    null
+   ],
+   [
+    "string",
+    "leaderStar",
+    null
+   ],
+   [
+    "bool",
+    "isCompleted",
+    null
+   ],
+   [
+    "bool",
+    "rewardCollected",
+    null
+   ],
+   [
+    "float",
+    "enemyHpRatio",
+    null
+   ],
+   [
+    "Dictionary<string, float>",
+    "enemyTeamState",
+    null
+   ]
+  ]
+ },
+ "SurvivalStateResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "lastResetDate",
+    null
+   ],
+   [
+    "int",
+    "renovacoesRestantes",
+    null
+   ],
+   [
+    "List<SurvivalStageDTO>",
+    "stages",
+    null
+   ],
+   [
+    "Dictionary<string, float>",
+    "playerHpRatios",
+    null
+   ],
+   [
+    "List<string>",
+    "survivalTeamUIDs",
+    null
+   ],
+   [
+    "string",
+    "survivalLeaderUid",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "int",
+    "used",
+    null
+   ],
+   [
+    "int",
+    "cap",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ]
+  ]
+ },
+ "SynthesizeFragmentsRequest": {
+  "ns": "Script.API.Fragments",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "fragmentUid",
+    null
+   ],
+   [
+    "int",
+    "timesForSynthesis",
+    null
+   ],
+   [
+    "bool",
+    "useClone",
+    null
+   ]
+  ]
+ },
+ "SynthesizeFragmentsResponse": {
+  "ns": "Script.API.Fragments",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "fragmentUid",
+    null
+   ],
+   [
+    "int",
+    "timesSynthesized",
+    null
+   ],
+   [
+    "int",
+    "fragmentsConsumed",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "silverSpent",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "currentSilver",
+    null
+   ],
+   [
+    "UserCharacterResponse[]",
+    "characters",
+    null
+   ]
+  ]
+ },
+ "TeamBijuuEntry": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "uid",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "int",
+    "nivel",
+    null
+   ],
+   [
+    "List<WarScreamAttributeDto>",
+    "warScream",
+    null
+   ],
+   [
+    "List<AbsorbedBijuuDto>",
+    "absorbedBijuus",
+    null
+   ]
+  ]
+ },
+ "TeamCharacterEntry": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "uid",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "int",
+    "nivel",
+    null
+   ],
+   [
+    "int",
+    "exp",
+    null
+   ],
+   [
+    "string",
+    "estrelas",
+    null
+   ],
+   [
+    "int",
+    "equipedSlot",
+    null
+   ],
+   [
+    "string",
+    "petUID",
+    null
+   ],
+   [
+    "List<TeamEquipmentEntry>",
+    "equipments",
+    null
+   ],
+   [
+    "LeaderSkillDetail",
+    "leaderSkill",
+    null
+   ]
+  ]
+ },
+ "TeamEquipmentEntry": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "uid",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "int",
+    "exp",
+    null
+   ],
+   [
+    "string",
+    "star",
+    null
+   ],
+   [
+    "string",
+    "ownerUID",
+    null
+   ],
+   [
+    "List<TeamRuneEntry>",
+    "runes",
+    null
+   ]
+  ]
+ },
+ "TeamFormationEntry": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ]
+  ]
+ },
+ "TeamPetEntry": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "uid",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "float",
+    "speed",
+    null
+   ],
+   [
+    "float",
+    "bonusEncantamento",
+    null
+   ]
+  ]
+ },
+ "TeamPresetEntry": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "List<string>",
+    "slots",
+    null
+   ],
+   [
+    "string",
+    "leaderUid",
+    null
+   ]
+  ]
+ },
+ "TeamPresetsResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "active",
+    null
+   ],
+   [
+    "Dictionary<string, TeamPresetEntry>",
+    "teams",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "TeamResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "leaderUID",
+    null
+   ],
+   [
+    "List<TeamCharacterEntry>",
+    "characters",
+    null
+   ],
+   [
+    "List<TeamPetEntry>",
+    "pets",
+    null
+   ],
+   [
+    "TeamBijuuEntry",
+    "bijuu",
+    null
+   ]
+  ]
+ },
+ "TeamRuneEntry": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "slot",
+    null
+   ],
+   [
+    "string",
+    "runeId",
+    null
+   ]
+  ]
+ },
+ "TradeEventResponse": {
+  "ns": "Assets.Script.API.Store.DTO",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "title",
+    null
+   ],
+   [
+    "string",
+    "bannerUrl",
+    null
+   ],
+   [
+    "string",
+    "startsAt",
+    null
+   ],
+   [
+    "string",
+    "endsAt",
+    null
+   ],
+   [
+    "string",
+    "revisionId",
+    null
+   ]
+  ]
+ },
+ "TrainRollData": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "multiplier",
+    null
+   ],
+   [
+    "int",
+    "points",
+    null
+   ]
+  ]
+ },
+ "TrainSkillResponse": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "string",
+    "role",
+    null
+   ],
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "itemsConsumed",
+    null
+   ],
+   [
+    "int",
+    "remainingQuantity",
+    null
+   ],
+   [
+    "TrainRollData[]",
+    "rolls",
+    null
+   ],
+   [
+    "int",
+    "pointsAdded",
+    null
+   ],
+   [
+    "int",
+    "previousLevel",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "int",
+    "points",
+    null
+   ],
+   [
+    "int",
+    "pointsRequired",
+    null
+   ],
+   [
+    "bool",
+    "leveledUp",
+    null
+   ],
+   [
+    "int",
+    "maxLevel",
+    null
+   ]
+  ]
+ },
+ "TranslateMailResponse": {
+  "ns": "API.EmailBox",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "message",
+    null
+   ],
+   [
+    "string",
+    "subject",
+    null
+   ],
+   [
+    "string",
+    "description",
+    null
+   ],
+   [
+    "string",
+    "sourceLocale",
+    null
+   ],
+   [
+    "bool",
+    "sameLanguage",
+    null
+   ]
+  ]
+ },
+ "TranslateMessageResponse": {
+  "ns": "Game.API.Chat",
+  "kind": "class",
+  "fields": []
+ },
+ "TutorialFlagsResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "message",
+    null
+   ]
+  ]
+ },
+ "UnequipAllRunesRequest": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "string",
+    "equipmentUid",
+    null
+   ],
+   [
+    "string",
+    "txnId",
+    null
+   ]
+  ]
+ },
+ "UnequipPetResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "UnequipRuneRequest": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "string",
+    "equipmentUid",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ],
+   [
+    "string",
+    "txnId",
+    null
+   ]
+  ]
+ },
+ "UnequipRuneResponse": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "string",
+    "equipmentUid",
+    null
+   ],
+   [
+    "string",
+    "runeId",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ],
+   [
+    "CharacterStateResponse",
+    "character",
+    null
+   ]
+  ]
+ },
+ "UnlockRuneSlotRequest": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "string",
+    "equipmentUid",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ]
+  ]
+ },
+ "UnlockRuneSlotResponse": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "string",
+    "equipmentUid",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ],
+   [
+    "List<int>",
+    "unlockedRuneSlots",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "UpdatePowerResponse": {
+  "ns": "Game.API.Ranking",
+  "kind": "class",
+  "fields": []
+ },
+ "UpgradeCharacterStarResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "characterUid",
+    null
+   ],
+   [
+    "float",
+    "oldStar",
+    null
+   ],
+   [
+    "float",
+    "newStar",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "silverSpent",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "currentSilver",
+    null
+   ],
+   [
+    "List<string>",
+    "removedEquipmentIds",
+    null
+   ],
+   [
+    "List<CharacterSellReturnedRune>",
+    "returnedRunes",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "CharacterStateResponse",
+    "character",
+    null
+   ]
+  ]
+ },
+ "UpgradeEquipmentConsumedItem": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ]
+  ]
+ },
+ "UpgradeEquipmentResponse": {
+  "ns": "Script.API.Equipment",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "newStar",
+    null
+   ],
+   [
+    "string",
+    "message",
+    null
+   ],
+   [
+    "CharacterStateResponse",
+    "character",
+    null
+   ],
+   [
+    "List<UpgradeEquipmentConsumedItem>",
+    "consumed",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "currentSilver",
+    null
+   ]
+  ]
+ },
+ "UpgradePetSpeedAttributes": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "float",
+    "speedBonusEncantamento",
+    null
+   ]
+  ]
+ },
+ "UpgradePetSpeedCost": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ]
+  ]
+ },
+ "UpgradePetSpeedResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "petId",
+    null
+   ],
+   [
+    "float",
+    "oldSpeedLevel",
+    null
+   ],
+   [
+    "float",
+    "newSpeedLevel",
+    null
+   ],
+   [
+    "UpgradePetSpeedCost",
+    "cost",
+    null
+   ],
+   [
+    "UpgradePetSpeedAttributes",
+    "attributes",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "remainingQuantity",
+    null
+   ],
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "message",
+    null
+   ]
+  ]
+ },
+ "UpgradeRuneResponse": {
+  "ns": "API.Rune",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "newSilver",
+    null
+   ],
+   [
+    "string",
+    "consumedRuneId",
+    null
+   ],
+   [
+    "int",
+    "consumedQuantity",
+    null
+   ],
+   [
+    "string",
+    "nextRuneId",
+    null
+   ],
+   [
+    "int",
+    "quantitySynthesized",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "UseFriendLeaderResponse": {
+  "ns": "Game.API.Friends",
+  "kind": "class",
+  "fields": []
+ },
+ "UserBijuuEntry": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "uid",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "int",
+    "nivel",
+    null
+   ],
+   [
+    "int",
+    "exp",
+    null
+   ],
+   [
+    "bool",
+    "isEquiped",
+    null
+   ],
+   [
+    "bool",
+    "isLocked",
+    null
+   ],
+   [
+    "List<WarScreamAttributeDto>",
+    "warScream",
+    null
+   ],
+   [
+    "List<WarScreamAttributeDto>",
+    "warScreamProposal",
+    null
+   ],
+   [
+    "List<AbsorbedBijuuDto>",
+    "absorbedBijuus",
+    null
+   ]
+  ]
+ },
+ "UserBijuusResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "List<UserBijuuEntry>",
+    "bijuus",
+    null
+   ]
+  ]
+ },
+ "UserCharacterData": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "uid",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "elementType",
+    null
+   ],
+   [
+    "int",
+    "baseStar",
+    null
+   ],
+   [
+    "string",
+    "estrelas",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "int",
+    "exp",
+    null
+   ],
+   [
+    "CharacterStatsData",
+    "stats",
+    null
+   ],
+   [
+    "List<CharacterSuitBonusLine>",
+    "suitBonus",
+    null
+   ],
+   [
+    "int",
+    "affinityPoints",
+    null
+   ],
+   [
+    "CharacterEquipmentData",
+    "equipment",
+    null
+   ],
+   [
+    "CharacterValuesData",
+    "values",
+    null
+   ],
+   [
+    "bool",
+    "bloqueado",
+    null
+   ],
+   [
+    "int",
+    "equipedSlot",
+    null
+   ],
+   [
+    "string",
+    "petUid",
+    null
+   ],
+   [
+    "SkillLevelsData",
+    "skillLevels",
+    null
+   ]
+  ]
+ },
+ "UserCharacterResponse": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "UserCharacterData",
+    "character",
+    null
+   ],
+   [
+    "List<UserEquipmentResponse>",
+    "equipments",
+    null
+   ],
+   [
+    "CharacterStatsData",
+    "finalStats",
+    null
+   ],
+   [
+    "CharacterAttributeSetResponse",
+    "guildLab",
+    null
+   ],
+   [
+    "CharacterProgressionResponse",
+    "progression",
+    null
+   ],
+   [
+    "LeaderSkillDetail",
+    "leaderSkill",
+    null
+   ]
+  ]
+ },
+ "UserEquipmentResponse": {
+  "ns": "Script.API.Character",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "uid",
+    null
+   ],
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "name",
+    null
+   ],
+   [
+    "string",
+    "type",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "int",
+    "exp",
+    null
+   ],
+   [
+    "string",
+    "star",
+    null
+   ],
+   [
+    "string",
+    "ownerUID",
+    null
+   ],
+   [
+    "EquipmentAttributesResponse",
+    "attributes",
+    null
+   ],
+   [
+    "List<EquipmentRuneResponse>",
+    "runes",
+    null
+   ],
+   [
+    "List<int>",
+    "unlockedRuneSlots",
+    null
+   ]
+  ]
+ },
+ "UserPetResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "petID",
+    null
+   ],
+   [
+    "string",
+    "petUID",
+    null
+   ],
+   [
+    "int",
+    "nivel",
+    null
+   ],
+   [
+    "double",
+    "speedBase",
+    null
+   ],
+   [
+    "float",
+    "speedBonusEncantamento",
+    null
+   ],
+   [
+    "int",
+    "bkthLevel",
+    null
+   ],
+   [
+    "string",
+    "owner",
+    null
+   ],
+   [
+    "bool",
+    "isLocked",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "PetAttributesResponse",
+    "attributes",
+    null
+   ]
+  ]
+ },
+ "UserStateResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "bool",
+    "exists",
+    null
+   ],
+   [
+    "string",
+    "serverId",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "int",
+    "nivel",
+    null
+   ],
+   [
+    "int",
+    "exp",
+    null
+   ],
+   [
+    "int",
+    "gold",
+    null
+   ],
+   [
+    "int",
+    "silver",
+    null
+   ],
+   [
+    "int",
+    "energy",
+    null
+   ],
+   [
+    "string",
+    "guildId",
+    null
+   ],
+   [
+    "bool",
+    "autoAcceptChallenges",
+    null
+   ],
+   [
+    "bool",
+    "guildWarAvailable",
+    null
+   ],
+   [
+    "int",
+    "limitedChar",
+    null
+   ],
+   [
+    "string",
+    "vipExpiresAt",
+    null
+   ],
+   [
+    "bool",
+    "vipActive",
+    null
+   ],
+   [
+    "int",
+    "vipLevel",
+    null
+   ],
+   [
+    "long",
+    "vipGoldRecharged",
+    null
+   ],
+   [
+    "bool",
+    "vipBadgeHidden",
+    null
+   ],
+   [
+    "string",
+    "firstLoginDate",
+    null
+   ],
+   [
+    "UserTutorialState",
+    "tutorial",
+    null
+   ],
+   [
+    "List<string>",
+    "stickers",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "UserTutorialState": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "firstTime",
+    null
+   ],
+   [
+    "bool",
+    "dojoUnlock",
+    null
+   ],
+   [
+    "bool",
+    "bijuuUnlock",
+    null
+   ],
+   [
+    "bool",
+    "journeyRankRewards",
+    null
+   ],
+   [
+    "bool",
+    "equipmentUnlock",
+    null
+   ],
+   [
+    "bool",
+    "eliteUnlock",
+    null
+   ],
+   [
+    "List<string>",
+    "conv",
+    null
+   ]
+  ]
+ },
+ "VipClaimResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "bool",
+    "replay",
+    null
+   ],
+   [
+    "int",
+    "energy",
+    null
+   ],
+   [
+    "string",
+    "energyItemId",
+    null
+   ],
+   [
+    "List<VipItemAmount>",
+    "couponItems",
+    null
+   ],
+   [
+    "VipOverviewResponse",
+    "overview",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "VipItemAmount": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "quantity",
+    null
+   ]
+  ]
+ },
+ "VipLevelInfo": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "long",
+    "requiredGold",
+    null
+   ],
+   [
+    "int",
+    "dailyEnergy",
+    null
+   ],
+   [
+    "int",
+    "monthlyCoupons",
+    null
+   ],
+   [
+    "string",
+    "monthlyCouponItemId",
+    null
+   ],
+   [
+    "int",
+    "discountPercent",
+    null
+   ],
+   [
+    "int",
+    "maxBattleSpeed",
+    null
+   ],
+   [
+    "bool",
+    "skipsBattles",
+    null
+   ],
+   [
+    "bool",
+    "towerAuto",
+    null
+   ],
+   [
+    "bool",
+    "fronteiraAuto",
+    null
+   ],
+   [
+    "bool",
+    "survivalAuto",
+    null
+   ],
+   [
+    "int",
+    "silverBonusPercent",
+    null
+   ],
+   [
+    "int",
+    "expBonusPercent",
+    null
+   ],
+   [
+    "string",
+    "chatStyles",
+    null
+   ],
+   [
+    "string",
+    "podium",
+    null
+   ],
+   [
+    "string",
+    "auraName",
+    null
+   ]
+  ]
+ },
+ "VipOverviewResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "bool",
+    "enabled",
+    null
+   ],
+   [
+    "bool",
+    "active",
+    null
+   ],
+   [
+    "bool",
+    "permanent",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "long",
+    "goldRecharged",
+    null
+   ],
+   [
+    "string",
+    "expiresAt",
+    null
+   ],
+   [
+    "Nullable<long>",
+    "nextLevelGold",
+    null
+   ],
+   [
+    "string",
+    "serverTime",
+    null
+   ],
+   [
+    "List<VipLevelInfo>",
+    "levels",
+    null
+   ],
+   [
+    "VipRewardsInfo",
+    "rewards",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "VipRewardsInfo": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "energyItemId",
+    null
+   ],
+   [
+    "int",
+    "energy",
+    null
+   ],
+   [
+    "List<VipItemAmount>",
+    "couponItems",
+    null
+   ],
+   [
+    "bool",
+    "canClaim",
+    null
+   ],
+   [
+    "string",
+    "nextDailyAt",
+    null
+   ]
+  ]
+ },
+ "VipStatusResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "int",
+    "nivel",
+    null
+   ],
+   [
+    "bool",
+    "vipAtivo",
+    null
+   ],
+   [
+    "string",
+    "vipExpiresAt",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ]
+  ]
+ },
+ "WarScreamAttributeDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "type",
+    null
+   ],
+   [
+    "int",
+    "value",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedAttributesDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "long",
+    "hp",
+    null
+   ],
+   [
+    "long",
+    "attack",
+    null
+   ],
+   [
+    "long",
+    "defense",
+    null
+   ],
+   [
+    "float",
+    "speed",
+    null
+   ],
+   [
+    "float",
+    "armor",
+    null
+   ],
+   [
+    "float",
+    "armorBreak",
+    null
+   ],
+   [
+    "float",
+    "criticalChance",
+    null
+   ],
+   [
+    "float",
+    "evasion",
+    null
+   ],
+   [
+    "float",
+    "precision",
+    null
+   ],
+   [
+    "float",
+    "durability",
+    null
+   ],
+   [
+    "float",
+    "cured",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedBattleInfoDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "battleId",
+    null
+   ],
+   [
+    "string",
+    "battleType",
+    null
+   ],
+   [
+    "string",
+    "result",
+    null
+   ],
+   [
+    "string",
+    "createdAt",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedBondDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "List<string>",
+    "members",
+    null
+   ],
+   [
+    "string",
+    "bonusType",
+    null
+   ],
+   [
+    "float",
+    "value",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedLimitedGroupDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "string",
+    "label",
+    null
+   ],
+   [
+    "int",
+    "max",
+    null
+   ],
+   [
+    "List<string>",
+    "characterIds",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedMatchResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "WeekendRankedBattleInfoDto",
+    "battle",
+    null
+   ],
+   [
+    "BattlePhaseDto",
+    "phase",
+    null
+   ],
+   [
+    "int",
+    "pointsDelta",
+    null
+   ],
+   [
+    "int",
+    "points",
+    null
+   ],
+   [
+    "int",
+    "opponentPointsDelta",
+    null
+   ],
+   [
+    "int",
+    "opponentPoints",
+    null
+   ],
+   [
+    "List<string>",
+    "playerBonds",
+    null
+   ],
+   [
+    "List<string>",
+    "enemyBonds",
+    null
+   ],
+   [
+    "WeekendRankedPlayerDto",
+    "opponent",
+    null
+   ],
+   [
+    "WeekendRankedTeamResponse",
+    "opponentDefense",
+    null
+   ],
+   [
+    "int",
+    "revealSeconds",
+    null
+   ],
+   [
+    "WeekendRankedTierDto",
+    "tier",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedMeDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "points",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "position",
+    null
+   ],
+   [
+    "WeekendRankedTierDto",
+    "tier",
+    null
+   ],
+   [
+    "int",
+    "wins",
+    null
+   ],
+   [
+    "int",
+    "losses",
+    null
+   ],
+   [
+    "int",
+    "defenseWins",
+    null
+   ],
+   [
+    "int",
+    "defenseLosses",
+    null
+   ],
+   [
+    "bool",
+    "hasDefense",
+    null
+   ],
+   [
+    "bool",
+    "autoDefense",
+    null
+   ],
+   [
+    "long",
+    "defensePower",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "finalRank",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedPlayerDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "userId",
+    null
+   ],
+   [
+    "string",
+    "nickname",
+    null
+   ],
+   [
+    "int",
+    "nivel",
+    null
+   ],
+   [
+    "string",
+    "nickColor",
+    null
+   ],
+   [
+    "bool",
+    "isVip",
+    null
+   ],
+   [
+    "int",
+    "vipLevel",
+    null
+   ],
+   [
+    "bool",
+    "vipHidden",
+    null
+   ],
+   [
+    "bool",
+    "isAdm",
+    null
+   ],
+   [
+    "string",
+    "equippedFrameId",
+    null
+   ],
+   [
+    "string",
+    "equippedAvatarId",
+    null
+   ],
+   [
+    "string",
+    "equippedImageId",
+    null
+   ],
+   [
+    "string",
+    "guildName",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "likesCount",
+    null
+   ],
+   [
+    "bool",
+    "likedByMe",
+    null
+   ],
+   [
+    "int",
+    "points",
+    null
+   ],
+   [
+    "int",
+    "wins",
+    null
+   ],
+   [
+    "int",
+    "losses",
+    null
+   ],
+   [
+    "int",
+    "defenseWins",
+    null
+   ],
+   [
+    "int",
+    "defenseLosses",
+    null
+   ],
+   [
+    "long",
+    "defensePower",
+    null
+   ],
+   [
+    "int",
+    "position",
+    null
+   ],
+   [
+    "WeekendRankedTierDto",
+    "tier",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedPoolBijuuDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "long",
+    "attack",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedPoolCharacterDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "long",
+    "power",
+    null
+   ],
+   [
+    "WeekendRankedAttributesDto",
+    "attributes",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedPoolPetDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "float",
+    "speed",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedPoolResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "weekKey",
+    null
+   ],
+   [
+    "bool",
+    "preview",
+    null
+   ],
+   [
+    "string",
+    "star",
+    null
+   ],
+   [
+    "int",
+    "level",
+    null
+   ],
+   [
+    "long",
+    "exp",
+    null
+   ],
+   [
+    "int",
+    "teamSize",
+    null
+   ],
+   [
+    "List<WeekendRankedPoolCharacterDto>",
+    "characters",
+    null
+   ],
+   [
+    "List<WeekendRankedPoolPetDto>",
+    "pets",
+    null
+   ],
+   [
+    "List<WeekendRankedPoolBijuuDto>",
+    "bijuus",
+    null
+   ],
+   [
+    "List<WeekendRankedLimitedGroupDto>",
+    "limitedGroups",
+    null
+   ],
+   [
+    "List<WeekendRankedBondDto>",
+    "bonds",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedRankingResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "weekKey",
+    null
+   ],
+   [
+    "bool",
+    "active",
+    null
+   ],
+   [
+    "string",
+    "endsAt",
+    null
+   ],
+   [
+    "List<WeekendRankedPlayerDto>",
+    "top",
+    null
+   ],
+   [
+    "WeekendRankedPlayerDto",
+    "me",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedRewardItemDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "itemId",
+    null
+   ],
+   [
+    "int",
+    "amount",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedRewardTierDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "minPos",
+    null
+   ],
+   [
+    "int",
+    "maxPos",
+    null
+   ],
+   [
+    "List<WeekendRankedRewardItemDto>",
+    "rewards",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedSeasonDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "int",
+    "number",
+    null
+   ],
+   [
+    "int",
+    "weekInSeason",
+    null
+   ],
+   [
+    "int",
+    "weeks",
+    null
+   ],
+   [
+    "string",
+    "endsAt",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedStatusResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "bool",
+    "enabled",
+    null
+   ],
+   [
+    "bool",
+    "unlocked",
+    null
+   ],
+   [
+    "string",
+    "lockedMessage",
+    null
+   ],
+   [
+    "bool",
+    "active",
+    null
+   ],
+   [
+    "string",
+    "weekKey",
+    null
+   ],
+   [
+    "string",
+    "startsAt",
+    null
+   ],
+   [
+    "string",
+    "endsAt",
+    null
+   ],
+   [
+    "string",
+    "nextStartsAt",
+    null
+   ],
+   [
+    "int",
+    "startingPoints",
+    null
+   ],
+   [
+    "WeekendRankedSeasonDto",
+    "season",
+    null
+   ],
+   [
+    "WeekendRankedTierRulesDto",
+    "tierRules",
+    null
+   ],
+   [
+    "WeekendRankedWeeklyRewardsDto",
+    "weeklyRewards",
+    null
+   ],
+   [
+    "WeekendRankedPlayerDto",
+    "player",
+    null
+   ],
+   [
+    "WeekendRankedMeDto",
+    "me",
+    null
+   ],
+   [
+    "PanelSummaryResponse",
+    "attempts",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedTeamResponse": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "bool",
+    "success",
+    null
+   ],
+   [
+    "string",
+    "code",
+    null
+   ],
+   [
+    "string",
+    "error",
+    null
+   ],
+   [
+    "string",
+    "weekKey",
+    null
+   ],
+   [
+    "bool",
+    "autoDefense",
+    null
+   ],
+   [
+    "List<WeekendRankedTeamSlot>",
+    "team",
+    null
+   ],
+   [
+    "string",
+    "bijuuId",
+    null
+   ],
+   [
+    "long",
+    "power",
+    null
+   ],
+   [
+    "List<string>",
+    "bonds",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedTeamSlot": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "characterId",
+    null
+   ],
+   [
+    "string",
+    "petId",
+    null
+   ],
+   [
+    "int",
+    "slot",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedTierDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "int",
+    "division",
+    null
+   ],
+   [
+    "int",
+    "minPoints",
+    null
+   ],
+   [
+    "Nullable<int>",
+    "nextPoints",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedTierRulesDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "List<WeekendRankedTierStepDto>",
+    "tiers",
+    null
+   ],
+   [
+    "WeekendRankedTopTierDto",
+    "topTier",
+    null
+   ],
+   [
+    "int",
+    "winPoints",
+    null
+   ],
+   [
+    "int",
+    "attackLossPoints",
+    null
+   ],
+   [
+    "int",
+    "defenderLossMin",
+    null
+   ],
+   [
+    "int",
+    "defenderLossMax",
+    null
+   ],
+   [
+    "float",
+    "seasonCarryFactor",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedTierStepDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "List<int>",
+    "divisions",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedTopTierDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "string",
+    "id",
+    null
+   ],
+   [
+    "int",
+    "minPoints",
+    null
+   ],
+   [
+    "int",
+    "maxPosition",
+    null
+   ]
+  ]
+ },
+ "WeekendRankedWeeklyRewardsDto": {
+  "ns": "",
+  "kind": "class",
+  "fields": [
+   [
+    "List<WeekendRankedRewardTierDto>",
+    "tiers",
+    null
+   ],
+   [
+    "int",
+    "minAttacks",
+    null
+   ]
+  ]
+ }
+}

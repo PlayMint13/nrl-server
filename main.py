@@ -154,9 +154,6 @@ def user_state(request: Request):
             "firstLoginDate": None, "tutorial": {"firstTime": True, "dojoUnlock": False, "bijuuUnlock": False, "journeyRankRewards": False, "equipmentUnlock": False, "eliteUnlock": False, "conv": []}, "stickers": [], "error": None}
 
 
-# ---- tudo o mais: registra para guiar a proxima iteracao ---------------------------------
-@app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
-async def fallback(path: str, request: Request):
-    with open(BASE / "unimplemented.log", "a") as f:
-        f.write(f"{request.method} /{path} {'(conhecida)' if any(path.startswith(k.rstrip('/')) for k in KNOWN) else '(DESCONHECIDA)'}\n")
-    return JSONResponse({"success": False, "error": "NOT_IMPLEMENTED", "message": f"{request.method} /{path}"}, status_code=200)
+# ---- rotas conhecidas sem handler dedicado: stub bem-formado a partir dos DTOs ----------
+import autostub
+app.include_router(autostub.router)
