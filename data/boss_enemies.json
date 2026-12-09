@@ -1,0 +1,13 @@
+{
+ "_comment": "Inimigos por bossClaimName (vem do campaignconfig: bosses[].bossClaimName). O cliente pede os inimigos de cada boss via JourneyEnemyTeamBuilder.ConstruirAsync(claimName) -> EncontrarJornada casa contra Id/Name da jornada. Cada 'wave' vira um stage da jornada-claim. characterId tem que resolver p/ PersonagemData (char com bundle no CDN).",
+ "BossData_Anbu[1-1]": {
+  "name": "Sempre no último lugar",
+  "waves": [
+   [
+    {"characterId": "6012", "star": 1.0, "slot": 0},
+    {"characterId": "6018", "star": 1.0, "slot": 1},
+    {"characterId": "6020", "star": 1.0, "slot": 2}
+   ]
+  ]
+ }
+}
