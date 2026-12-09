@@ -206,5 +206,8 @@ import battles
 app.include_router(battles.router)
 
 # ---- rotas conhecidas sem handler dedicado: stub bem-formado a partir dos DTOs ----------
+import catalogs
+app.include_router(catalogs.router)   # TESTE: catalogos nao-vazios, ANTES do autostub
+
 import autostub
 app.include_router(autostub.router)
