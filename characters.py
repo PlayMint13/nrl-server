@@ -48,6 +48,21 @@ def grant(user, char_id):
     return ch
 
 
+# Starters mostrados na tela de escolha: Shikamaru, Choji, Hinata.
+STARTERS = ["6012", "6018", "6020"]
+
+
+def ensure_team(user):
+    """Garante que a conta tenha um time inicial (Meu Grupo nao vazio). Concede os
+    3 starters nos slots 0-2 e define o lider. Idempotente: so age se nao houver time."""
+    if not user.get("characters"):
+        for i, cid in enumerate(STARTERS):
+            ch = grant(user, cid)
+            ch["slot"] = i
+        user["leaderUID"] = user["characters"][0]["uid"]
+    return user
+
+
 def _stats(entry):
     s = (entry or {}).get("stats", {})
     keys = ["hp", "attack", "defense", "speed", "armor", "armorBreak", "criticalChance", "criticalDamage",
@@ -80,7 +95,10 @@ def get_catalog():
 
 @router.get("/team/all")              # GetAllUserCharactersResponse
 def team_all(request: Request):
-    db = _db(); u = user_of(db, request); chars = (u or {}).get("characters", [])
+    db = _db(); u = user_of(db, request)
+    if u is not None and not u.get("characters"):
+        ensure_team(u); _save(db)          # conta sem time -> concede os starters
+    chars = (u or {}).get("characters", [])
     return {"success": True, "total": len(chars), "leaderUID": (u or {}).get("leaderUID"),
             "data": [_user_character(c) for c in chars]}
 
