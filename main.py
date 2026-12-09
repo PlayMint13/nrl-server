@@ -37,6 +37,20 @@ def uid_from(request: Request):
     return request.headers.get("x-user-id")
 
 
+def find_user(db, request: Request):
+    """Acha o usuario de forma robusta: por userId, por accountUserId, e (conta
+    privada de 1 jogador) cai pro unico usuario se o id do header nao casar."""
+    uid = request.headers.get("x-user-id") or ""
+    u = db["users"].get(uid)
+    if u:
+        return u
+    u = next((x for x in db["users"].values() if x.get("accountUserId") == uid), None)
+    if u:
+        return u
+    users = list(db["users"].values())
+    return users[-1] if len(users) == 1 else None
+
+
 from collections import deque
 RECENT = deque(maxlen=120)
 
@@ -106,11 +120,16 @@ def runtime_config():
 # ---- conta / sessao ---------------------------------------------------------------
 @app.get("/api/account/servers")      # AccountServersResponse
 def account_servers(request: Request):
-    db = load(); uid = uid_from(request)
-    mine = [u for u in db["users"].values() if u["accountUserId"] == uid]
-    return {"success": True, "activeServerId": SERVER_ID if mine else None,
-            "servers": [{"serverId": SERVER_ID, "userId": u["userId"], "nickname": u["nickname"], "nivel": u["nivel"], "lastPlayed": u["createdMs"]} for u in mine],
-            "starterPendingUserId": None, "starterPendingServerId": None}
+    db = load(); u = find_user(db, request)
+    if not u:
+        return {"success": True, "activeServerId": None, "servers": [],
+                "starterPendingUserId": None, "starterPendingServerId": None}
+    pending = not u.get("characters")   # conta criada mas starter ainda nao escolhido
+    return {"success": True, "activeServerId": SERVER_ID,
+            "servers": [{"serverId": SERVER_ID, "userId": u["userId"], "nickname": u["nickname"],
+                         "nivel": u["nivel"], "lastPlayed": u["createdMs"]}],
+            "starterPendingUserId": u["userId"] if pending else None,
+            "starterPendingServerId": SERVER_ID if pending else None}
 
 
 @app.post("/api/account/session/activate")   # ActivateSessionResponse
@@ -172,8 +191,7 @@ async def user_starter(request: Request):
 
 @app.get("/api/user/state")                   # UserStateResponse
 def user_state(request: Request):
-    db = load(); uid = uid_from(request)
-    u = db["users"].get(uid or "") or next((x for x in db["users"].values() if x["accountUserId"] == uid), None)
+    db = load(); u = find_user(db, request)
     if not u:
         return {"success": True, "exists": False, "error": None}
     return {"success": True, "exists": True, "serverId": SERVER_ID, "nickname": u["nickname"], "nivel": u["nivel"],
