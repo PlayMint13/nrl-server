@@ -1,0 +1,1520 @@
+[
+ {
+  "id": "6000",
+  "name": "Ino Yamanaka",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6001",
+  "name": "Tenten",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6006",
+  "name": "Lee",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6007",
+  "name": "Shino Aburame",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6012",
+  "name": "Shikamaru Nara",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6013",
+  "name": "Naruto Uzumaki",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6014",
+  "name": "Sasuke Uchiha",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6015",
+  "name": "Sakura Haruno",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6016",
+  "name": "Temari",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6018",
+  "name": "Choji",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6019",
+  "name": "Gaara",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6020",
+  "name": "Hinata",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6021",
+  "name": "Jirobo",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6022",
+  "name": "Kiba Inuzuka",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6023",
+  "name": "Kidomaru",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6024",
+  "name": "Neji Hyuga",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6028",
+  "name": "Chiyo",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6029",
+  "name": "Danzo",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6030",
+  "name": "Haku",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6031",
+  "name": "Hidan",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6032",
+  "name": "Hiruzen",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6033",
+  "name": "Jugo",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6034",
+  "name": "Kabuto",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6035",
+  "name": "Kakashi",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6036",
+  "name": "Kakuzu",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6037",
+  "name": "Kankuro",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6038",
+  "name": "Kimimaro",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6039",
+  "name": "Obito Uchiha",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6040",
+  "name": "Orochimaru",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6041",
+  "name": "Sakon",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6042",
+  "name": "Sasori",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6043",
+  "name": "Shizune",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6044",
+  "name": "Suigetsu",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6045",
+  "name": "Tayuya",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6046",
+  "name": "Tsunade",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6070",
+  "name": "Asuma",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6071",
+  "name": "Deidara",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6072",
+  "name": "Gaara Defesa",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6073",
+  "name": "Hagoromo",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6074",
+  "name": "Hashirama",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6075",
+  "name": "Ino",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6076",
+  "name": "Itachi Edo",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6077",
+  "name": "Itachi Uchiha",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6078",
+  "name": "Kabuto (Modo Sennin)",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6079",
+  "name": "Karin Uzumaki",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6080",
+  "name": "Kimimaro Halloween",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6081",
+  "name": "Kisame",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6082",
+  "name": "Konan",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6083",
+  "name": "Kushina Uzumaki",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6084",
+  "name": "Madara Uchiha",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6085",
+  "name": "Mei Terumi",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6087",
+  "name": "Minato Hiraishin",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6088",
+  "name": "Naruto Bijuu",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6089",
+  "name": "Pain",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6090",
+  "name": "Raikage",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6091",
+  "name": "Roshi",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6092",
+  "name": "Sakura Cangaceira",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6093",
+  "name": "Sasuke Cangaceiro",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6094",
+  "name": "Sasuke Feiticeiro",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6096",
+  "name": "Shikamaru (Investigação)",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6097",
+  "name": "Tobirama Senju",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6098",
+  "name": "Tsunade Byakugou",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6099",
+  "name": "Utakata",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6100",
+  "name": "Zabuza",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6101",
+  "name": "Jiraya Sábio",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6102",
+  "name": "Torune Aburame",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6116",
+  "name": "Udon",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6119",
+  "name": "Moegi",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ },
+ {
+  "id": "6126",
+  "name": "Konohamaru",
+  "stats": {
+   "hp": 1000,
+   "attack": 100,
+   "defense": 100,
+   "speed": 100,
+   "armor": 0,
+   "armorBreak": 0,
+   "criticalChance": 0,
+   "criticalDamage": 0,
+   "durabilityChance": 0,
+   "evasionChance": 0,
+   "precisionChance": 0,
+   "cured": 0
+  },
+  "values": {
+   "silver": 0,
+   "exp": 0
+  }
+ }
+]
