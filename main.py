@@ -43,18 +43,35 @@ RECENT = deque(maxlen=120)
 
 @app.middleware("http")
 async def audit(request: Request, call_next):
-    body_preview = ""
+    from starlette.responses import Response as _Resp
+    t0 = time.time()
     resp = await call_next(request)
+    # captura o corpo (reconstroi a resposta pra nao consumir o stream)
+    chunks = [c async for c in resp.body_iterator]
+    body = b"".join(chunks)
+    dur_ms = int((time.time() - t0) * 1000)
+    txt = body.decode("utf-8", "replace")
+    flag = None
+    if "NOT_IMPLEMENTED" in txt: flag = "NOT_IMPL"
+    elif '"success":false' in txt.replace(" ", ""): flag = "SUCCESS_FALSE"
     RECENT.append({"t": now_ms(), "m": request.method, "p": request.url.path,
-                   "s": resp.status_code, "auth": bool(request.headers.get("authorization"))})
-    print(request.method, request.url.path, resp.status_code,
-          "auth" if request.headers.get("authorization") else "no-auth", request.headers.get("x-user-id"))
-    return resp
+                   "s": resp.status_code, "ms": dur_ms, "flag": flag,
+                   "b": txt[:220]})
+    print(request.method, request.url.path, resp.status_code, f"{dur_ms}ms", flag or "")
+    return _Resp(content=body, status_code=resp.status_code,
+                 headers=dict(resp.headers), media_type=resp.media_type)
 
 
 @app.get("/api/_debug/recent")
 def debug_recent():
     return {"count": len(RECENT), "recent": list(RECENT)}
+
+
+@app.get("/api/_debug/bad")
+def debug_bad():
+    """So as respostas problematicas: NOT_IMPLEMENTED, success:false, ou lentas (>5s)."""
+    bad = [r for r in RECENT if r.get("flag") or (r.get("ms", 0) > 5000)]
+    return {"count": len(bad), "bad": bad}
 
 
 # ---- servidor ----------------------------------------------------------------
