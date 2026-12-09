@@ -52,15 +52,23 @@ def find_user(db, request: Request):
 
 
 from collections import deque
-RECENT = deque(maxlen=120)
+RECENT = deque(maxlen=400)
 
 
 @app.middleware("http")
 async def audit(request: Request, call_next):
     from starlette.responses import Response as _Resp
+    # captura o corpo da REQUISICAO (so POST/PUT) antes de processar; Starlette cacheia,
+    # entao o handler ainda consegue ler via request.json()
+    rb = ""
+    if request.method in ("POST", "PUT", "PATCH"):
+        try:
+            raw = await request.body()
+            rb = raw.decode("utf-8", "replace")[:400]
+        except Exception:
+            rb = ""
     t0 = time.time()
     resp = await call_next(request)
-    # captura o corpo (reconstroi a resposta pra nao consumir o stream)
     chunks = [c async for c in resp.body_iterator]
     body = b"".join(chunks)
     dur_ms = int((time.time() - t0) * 1000)
@@ -68,9 +76,11 @@ async def audit(request: Request, call_next):
     flag = None
     if "NOT_IMPLEMENTED" in txt: flag = "NOT_IMPL"
     elif '"success":false' in txt.replace(" ", ""): flag = "SUCCESS_FALSE"
-    RECENT.append({"t": now_ms(), "m": request.method, "p": request.url.path,
-                   "s": resp.status_code, "ms": dur_ms, "flag": flag,
-                   "b": txt[:220]})
+    entry = {"t": now_ms(), "m": request.method, "p": request.url.path,
+             "s": resp.status_code, "ms": dur_ms, "flag": flag, "b": txt[:260]}
+    if rb:
+        entry["rb"] = rb
+    RECENT.append(entry)
     print(request.method, request.url.path, resp.status_code, f"{dur_ms}ms", flag or "")
     return _Resp(content=body, status_code=resp.status_code,
                  headers=dict(resp.headers), media_type=resp.media_type)
@@ -86,6 +96,14 @@ def debug_bad():
     """So as respostas problematicas: NOT_IMPLEMENTED, success:false, ou lentas (>5s)."""
     bad = [r for r in RECENT if r.get("flag") or (r.get("ms", 0) > 5000)]
     return {"count": len(bad), "bad": bad}
+
+
+@app.get("/api/_debug/battles")
+def debug_battles():
+    """So rotas de batalha/journey (com body da requisicao quando POST)."""
+    want = ("battle", "journey", "stage", "pve", "campaign")
+    out = [r for r in RECENT if any(w in r.get("p", "").lower() for w in want)]
+    return {"count": len(out), "battles": out}
 
 
 # ---- servidor ----------------------------------------------------------------
@@ -173,7 +191,9 @@ async def user_create(request: Request):
                             "starterId": body.get("starterId"), "nivel": 1, "exp": 0, "gold": 0, "silver": 0,
                             "energy": 100, "createdMs": now_ms(), "characters": []}
     if body.get("starterId") and not body.get("deferStarter"):
-        characters.grant(db["users"][user_id], body["starterId"])
+        ch = characters.grant(db["users"][user_id], body["starterId"]); ch["slot"] = 0
+        db["users"][user_id]["leaderUID"] = ch["uid"]
+    characters.ensure_team(db["users"][user_id])   # garante time inicial se nenhum starter veio
     save(db)
     return {"success": True, "userId": user_id, "nickname": db["users"][user_id]["nickname"],
             "alreadyExists": False, "error": None, "message": None}
@@ -184,7 +204,8 @@ async def user_starter(request: Request):
     body = await request.json(); db = load(); u = db["users"].get(uid_from(request) or "")
     if u:
         u["starterId"] = body.get("starterId")
-        if body.get("starterId") and not u.get("characters"): characters.grant(u, body["starterId"])
+        if body.get("starterId") and not u.get("characters"):
+            ch = characters.grant(u, body["starterId"]); ch["slot"] = 0; u["leaderUID"] = ch["uid"]
         save(db)
     return {"success": True, "leaderUID": body.get("starterId"), "error": None, "message": None}
 
