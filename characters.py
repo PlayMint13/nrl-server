@@ -12,6 +12,7 @@ Nao implementado (formulas desconhecidas): exp/add, star/upgrade, skill/train, d
 import json, uuid
 from pathlib import Path
 from fastapi import APIRouter, Request
+import stats as statlib
 
 BASE = Path(__file__).parent
 router = APIRouter(prefix="/api/characters")
@@ -63,28 +64,38 @@ def ensure_team(user):
     return user
 
 
-def _stats(entry):
-    s = (entry or {}).get("stats", {})
-    keys = ["hp", "attack", "defense", "speed", "armor", "armorBreak", "criticalChance", "criticalDamage",
-            "durabilityChance", "evasionChance", "precisionChance", "cured"]
-    out = {k: s.get(k, 0) for k in keys}
-    out["damageReduction"] = 0
-    return out
+def _base_stats(entry):
+    """Stats base crus do catalogo (CharacterStats shape), sem crescimento."""
+    return statlib.as_character_stats((entry or {}).get("stats", {}))
+
+
+def char_star(ch, entry):
+    """Estrela atual do personagem: usa a salva na instancia, senao a baseStar do catalogo."""
+    return ch.get("star") if ch.get("star") is not None else (entry or {}).get("baseStar")
+
+
+def final_stats(entry, star, level):
+    """Atributos finais no (estrela, nivel) via a conta fixa do binario (stats.py).
+    Ainda sem equip/pet/suit/leader (TODO)."""
+    return statlib.as_character_stats(statlib.compute_base_stats((entry or {}).get("stats", {}), star, level))
 
 
 def _user_character(ch):
-    e = find_entry(ch["id"]) or {"name": ch["id"], "values": {}}
-    st = _stats(e)
+    e = find_entry(ch["id"]) or {"name": ch["id"], "values": {}, "stats": {}}
+    star = char_star(ch, e)
+    st = final_stats(e, star, ch["level"])
     return {
-        "character": {"uid": ch["uid"], "id": ch["id"], "name": e.get("name", ch["id"]), "elementType": None,
-                      "baseStar": 0, "estrelas": None, "level": ch["level"], "exp": ch["exp"], "stats": st,
-                      "suitBonus": [], "affinityPoints": 0,
-                      "equipment": {"armorId": None, "weaponId": None, "bandanaId": None},
+        "character": {"uid": ch["uid"], "id": ch["id"], "name": e.get("name", ch["id"]),
+                      "elementType": e.get("elementType"),
+                      "baseStar": e.get("baseStar"), "estrelas": star, "level": ch["level"], "exp": ch["exp"], "stats": st,
+                      "suitBonus": e.get("suitBonus", []), "affinityPoints": 0,
+                      "equipment": e.get("equipment", {"armorId": None, "weaponId": None, "bandanaId": None}),
                       "values": e.get("values", {"silver": 0, "exp": 0}), "bloqueado": ch["locked"],
                       "equipedSlot": ch["slot"] if ch["slot"] is not None else -1, "petUid": None,
                       "skillLevels": {"MAIN": {"level": 1, "points": 0}, "SPECIAL": {"level": 1, "points": 0},
                                       "PASSIVE": {"level": 1, "points": 0}}},
-        "equipments": [], "finalStats": st, "guildLab": None, "progression": {"combatPower": 0, "sellValue": 0, "weightByStar": 0},
+        "equipments": [], "finalStats": st, "guildLab": None,
+        "progression": {"combatPower": 0, "sellValue": 0, "weightByStar": 0},
         "leaderSkill": None}
 
 
