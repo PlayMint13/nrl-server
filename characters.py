@@ -140,9 +140,15 @@ def paths():
     return {"success": True, "paths": {}, "error": None}
 
 
-@router.get("/stat-rules")            # CharacterStatRulesResponse (vazio: formulas desconhecidas)
+@router.get("/stat-rules")            # CharacterStatRulesResponse — REGRAS REAIS do servidor original
 def stat_rules():
-    return {"stars": [], "growth": [], "characters": []}
+    import json
+    from pathlib import Path
+    p = Path(__file__).parent / "data" / "stat_rules.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {"stars": [], "growth": [], "characters": []}
 
 
 @router.get("/likes/counts")
