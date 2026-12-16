@@ -6,7 +6,7 @@ do corpo das requisicoes (lido de forma tolerante), validacao de token (nao ha),
 casing do JSON (assumido camelCase). Rotas sem handler respondem NOT_IMPLEMENTED
 e sao registradas em unimplemented.log para guiar a proxima iteracao.
 """
-import json, time, uuid
+import json, os, time, uuid
 from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -14,6 +14,110 @@ from fastapi.responses import JSONResponse
 BASE = Path(__file__).parent
 DB_FILE = BASE / "db.json"
 SERVER_ID = "local-1"
+
+# ---- Persistencia -------------------------------------------------------------
+# Ordem de preferencia: Cloudflare R2 (S3) -> Postgres (Neon) -> arquivo local.
+# O db inteiro ({users, sessions, ...}) e um unico blob JSON.
+# Cache em memoria: carrega 1x da origem e serve da RAM; save() grava (write-through).
+# Render free e instancia unica, entao o cache fica consistente; ao reiniciar,
+# recarrega da origem (por isso os dados sobrevivem a deploy/hibernacao).
+_DEFAULT_DB = {"users": {}, "sessions": {}}
+_DB_CACHE = None
+
+# R2 (Cloudflare): defina estas envs no Render (nao no codigo):
+#   R2_ENDPOINT        https://<accountid>.r2.cloudflarestorage.com
+#   R2_ACCESS_KEY_ID   (token S3 do R2)
+#   R2_SECRET_ACCESS_KEY
+#   R2_BUCKET          nome do bucket
+#   R2_DB_KEY          opcional, default "db.json"
+R2_ENDPOINT = os.environ.get("R2_ENDPOINT")
+R2_ACCESS_KEY_ID = os.environ.get("R2_ACCESS_KEY_ID")
+R2_SECRET_ACCESS_KEY = os.environ.get("R2_SECRET_ACCESS_KEY")
+R2_BUCKET = os.environ.get("R2_BUCKET")
+R2_DB_KEY = os.environ.get("R2_DB_KEY", "db.json")
+USE_R2 = bool(R2_ENDPOINT and R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY and R2_BUCKET)
+
+DATABASE_URL = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+_pg_ready = False
+
+
+def _r2_client():
+    import boto3
+    return boto3.client(
+        "s3", endpoint_url=R2_ENDPOINT,
+        aws_access_key_id=R2_ACCESS_KEY_ID,
+        aws_secret_access_key=R2_SECRET_ACCESS_KEY,
+        region_name="auto",
+    )
+
+
+def _pg_conn():
+    import psycopg
+    return psycopg.connect(DATABASE_URL, autocommit=True)
+
+
+def _pg_init():
+    global _pg_ready
+    if _pg_ready:
+        return
+    with _pg_conn() as c:
+        c.execute("CREATE TABLE IF NOT EXISTS kv (k text PRIMARY KEY, v jsonb)")
+    _pg_ready = True
+
+
+def _db_from_origin():
+    """Le o db da origem persistente (R2 -> Postgres -> arquivo)."""
+    if USE_R2:
+        try:
+            obj = _r2_client().get_object(Bucket=R2_BUCKET, Key=R2_DB_KEY)
+            db = json.loads(obj["Body"].read().decode("utf-8"))
+            db.setdefault("users", {}); db.setdefault("sessions", {})
+            return db
+        except Exception as e:
+            msg = str(e)
+            if "NoSuchKey" in msg or "Not Found" in msg or "404" in msg:
+                return dict(_DEFAULT_DB)  # primeiro uso: bucket vazio
+            print(f"[DB] load R2 falhou: {e}", flush=True)
+    if DATABASE_URL:
+        try:
+            _pg_init()
+            with _pg_conn() as c:
+                row = c.execute("SELECT v FROM kv WHERE k='db'").fetchone()
+            if row and row[0]:
+                db = row[0] if isinstance(row[0], dict) else json.loads(row[0])
+                db.setdefault("users", {}); db.setdefault("sessions", {})
+                return db
+            return dict(_DEFAULT_DB)
+        except Exception as e:
+            print(f"[DB] load Postgres falhou: {e}", flush=True)
+    return json.loads(DB_FILE.read_text()) if DB_FILE.exists() else dict(_DEFAULT_DB)
+
+
+def _db_to_origin(db):
+    """Grava o db na origem persistente (write-through)."""
+    if USE_R2:
+        try:
+            _r2_client().put_object(
+                Bucket=R2_BUCKET, Key=R2_DB_KEY,
+                Body=json.dumps(db).encode("utf-8"),
+                ContentType="application/json",
+            )
+            return
+        except Exception as e:
+            print(f"[DB] save R2 falhou: {e}", flush=True)
+    if DATABASE_URL:
+        try:
+            _pg_init()
+            with _pg_conn() as c:
+                c.execute(
+                    "INSERT INTO kv (k, v) VALUES ('db', %s) "
+                    "ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v",
+                    (json.dumps(db),),
+                )
+            return
+        except Exception as e:
+            print(f"[DB] save Postgres falhou: {e}", flush=True)
+    DB_FILE.write_text(json.dumps(db, indent=1))
 KNOWN = {r["routes"][0] for r in json.loads((BASE / "route_map.json").read_text())} if (BASE / "route_map.json").exists() else set()
 
 app = FastAPI(title="NRL private server")
@@ -22,11 +126,16 @@ app.include_router(characters.router)
 
 
 def load():
-    return json.loads(DB_FILE.read_text()) if DB_FILE.exists() else {"users": {}, "sessions": {}}
+    global _DB_CACHE
+    if _DB_CACHE is None:
+        _DB_CACHE = _db_from_origin()
+    return _DB_CACHE
 
 
 def save(db):
-    DB_FILE.write_text(json.dumps(db, indent=1))
+    global _DB_CACHE
+    _DB_CACHE = db
+    _db_to_origin(db)
 
 
 def now_ms():
