@@ -1,0 +1,168 @@
+# home.py — endpoints da carga da tela inicial (home/formacao) com shapes MEDIDOS do 3.3.2.
+# Motivo: o autostub (route_map 3.2.5) mapeava varios desses pro DTO errado
+# (ex.: /pets/user -> SavePetResponse em vez de GetUserPetsResponse) -> o cliente
+# desserializa estrutura errada -> NRE -> "Falha ao carregar dados".
+#
+# Shapes (Il2CppDumper no binario 3.3.2):
+#  TeamApi.GetTeamAsync(userId)   GET  team/{userId}        -> TeamResponse
+#  TeamApi.GetPresetsAsync()      GET  team/presets         -> TeamPresetsResponse
+#  TeamApi.SaveLeaderAsync        POST team/leader          -> SaveLeaderResponse {success}
+#  TeamApi.SaveSlotsAsync         POST team/slots           -> SaveSlotsResponse
+#  TeamApi.ActivatePresetAsync    POST team/presets/activate-> ActivateTeamPresetResponse
+#  PetApi.GetUserPetsAsync()      GET  pets/user            -> GetUserPetsResponse {success,pets:[],error}
+#  PetApi.GetPromoteConfigAsync() GET  pets/promote/config  -> MountPromoteConfigResponse {success,config,error}
+#  BagApi.GetBagAsync()           GET  bag                  -> GetBagResponse {success,items:[],slotsBag,maxSlots}
+#  PartnersApi                    GET  partners/config      -> PartnersConfigResponse {success,config,error}
+#  EnergyApi                      POST energy/recover       -> EnergyRecoverResponse
+#  ClientVersion.FetchAsync()     GET  client-version       -> ClientVersionCheck
+#
+# TeamResponse { success, leaderUID, characters:[TeamCharacterEntry], pets:[TeamPetEntry], spirit:TeamSpiritEntry }
+# TeamCharacterEntry { uid, id, nivel, exp, estrelas(STRING), equipedSlot, petUID, equipments:[], leaderSkill }
+import characters
+from fastapi import APIRouter, Request
+
+router = APIRouter()
+
+
+def _team_char_entry(ch):
+    """Mapeia o char guardado (uid,id,level,exp,slot,star) p/ TeamCharacterEntry 3.3.2."""
+    entry = characters.find_entry(ch["id"]) or {}
+    star = characters.char_star(ch, entry)
+    return {
+        "uid": ch["uid"],
+        "id": ch["id"],
+        "nivel": ch.get("level", 1),
+        "exp": ch.get("exp", 0),
+        "estrelas": ("" if star is None else str(star)),  # 3.3.2: string
+        "equipedSlot": ch["slot"] if ch.get("slot") is not None else -1,
+        "petUID": None,
+        "equipments": [],
+        "leaderSkill": None,
+    }
+
+
+# ---- TEAM ---------------------------------------------------------------------
+# rotas especificas ANTES de /team/{user_id} (ordem de match do FastAPI)
+
+@router.get("/api/team/presets")           # TeamPresetsResponse
+def team_presets():
+    return {"success": True, "active": 0, "teams": {}, "error": None}
+
+
+@router.post("/api/team/presets/activate")  # ActivateTeamPresetResponse
+def team_presets_activate():
+    return {"success": True, "active": 0, "slots": [], "leaderUid": None,
+            "removed": [], "error": None, "used": 0, "cap": 0, "level": 0}
+
+
+@router.post("/api/team/leader")           # SaveLeaderResponse
+async def team_leader(request: Request):
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    db = load()
+    u = _find_user_path(db, request, None)
+    if u and body.get("leaderUID"):
+        u["leaderUID"] = body["leaderUID"]
+        save(db)
+    return {"success": True}
+
+
+@router.post("/api/team/slots")            # SaveSlotsResponse
+def team_slots():
+    return {"success": True, "error": None, "used": 0, "cap": 0, "level": 0}
+
+
+@router.get("/api/team/{user_id}")         # TeamResponse (time real do DB)
+def team_get(user_id: str, request: Request):
+    from main import load, save
+    db = load()
+    u = _find_user_path(db, request, user_id)
+    if not u:
+        # sem usuario: time vazio valido (nao quebra desserializacao)
+        return {"success": True, "leaderUID": None, "characters": [],
+                "pets": [], "spirit": None}
+    # garante time inicial (idempotente)
+    if not u.get("characters"):
+        characters.ensure_team(u)
+        save(db)
+    chars = [c for c in u.get("characters", []) if c.get("slot") is not None]
+    if not chars:
+        chars = u.get("characters", [])
+    return {
+        "success": True,
+        "leaderUID": u.get("leaderUID"),
+        "characters": [_team_char_entry(c) for c in chars],
+        "pets": [],
+        "spirit": None,
+    }
+
+
+def _find_user_path(db, request, user_id):
+    """Acha o usuario por userId do path, senao pelos headers/unico usuario."""
+    if user_id and "-" in user_id:  # uuid
+        u = db["users"].get(user_id)
+        if u:
+            return u
+    uid = request.headers.get("x-user-id") or ""
+    u = db["users"].get(uid)
+    if u:
+        return u
+    u = next((x for x in db["users"].values() if x.get("accountUserId") == uid), None)
+    if u:
+        return u
+    users = list(db["users"].values())
+    return users[-1] if len(users) == 1 else None
+
+
+# ---- PETS ---------------------------------------------------------------------
+
+@router.get("/api/pets/user")              # GetUserPetsResponse
+def pets_user():
+    return {"success": True, "pets": [], "error": None}
+
+
+@router.get("/api/pets/promote/config")    # MountPromoteConfigResponse
+def pets_promote_config():
+    return {"success": True, "error": None, "config": {
+        "promoteQuality": 0.0, "requiredStar": 0,
+        "starSpeed3": 0.0, "starSpeed4": 0.0, "starSpeed5": 0.0,
+        "standardTalent": [], "precisionScale": 0.0, "durabilityScale": 0.0,
+        "maxDamageReduction": 0.0, "maxBuff": 0.0, "maxLevel": 0, "levels": [],
+    }}
+
+
+# ---- BAG ----------------------------------------------------------------------
+
+@router.get("/api/bag")                    # GetBagResponse
+def bag_get():
+    return {"success": True, "items": [], "slotsBag": 0, "maxSlots": 200}
+
+
+# ---- PARTNERS -----------------------------------------------------------------
+
+@router.get("/api/partners/config")        # PartnersConfigResponse
+def partners_config():
+    return {"success": True, "error": None,
+            "config": {"partners": [], "maxMembers": 0, "bonusTypes": {}}}
+
+
+# ---- ENERGY -------------------------------------------------------------------
+
+@router.post("/api/energy/recover")        # EnergyRecoverResponse
+def energy_recover():
+    return {"success": True, "energy": 100, "added": 0, "full": True,
+            "lastEnergyRegen": None, "maxEnergy": 100, "regenIntervalSeconds": 300}
+
+
+# ---- CLIENT VERSION -----------------------------------------------------------
+
+@router.get("/api/client-version")         # ClientVersionCheck
+def client_version():
+    return {
+        "UpdateRequired": False, "UpdateAvailable": False, "UpdateUrl": None,
+        "Message": None, "GlobalMaintenance": False, "MaintenanceMessage": None,
+        "KnowsContentRelease": False, "ContentCatalogUrl": None,
+    }

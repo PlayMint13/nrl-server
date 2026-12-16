@@ -236,5 +236,8 @@ app.include_router(journeys.router)   # campanha real (campaignconfig), ANTES do
 import spirits
 app.include_router(spirits.router)    # sistema Spirits (3.3.2): shapes medidos, ANTES do autostub
 
+import home
+app.include_router(home.router)       # carga da home/formacao (3.3.2): team, pets/user, bag, energy, configs
+
 import autostub
 app.include_router(autostub.router)
