@@ -303,10 +303,10 @@ async def user_create(request: Request):
     db["users"][user_id] = {"userId": user_id, "accountUserId": acc, "nickname": body.get("nickname") or "Ninja",
                             "starterId": body.get("starterId"), "nivel": 1, "exp": 0, "gold": 0, "silver": 0,
                             "energy": 100, "createdMs": now_ms(), "characters": []}
+    # Se o starter ja veio na criacao (fluxo direto), aplica a escolha agora.
+    # No fluxo newbie vem deferStarter=true -> NAO monta time fixo; espera user/starter.
     if body.get("starterId") and not body.get("deferStarter"):
-        ch = characters.grant(db["users"][user_id], body["starterId"]); ch["slot"] = 0
-        db["users"][user_id]["leaderUID"] = ch["uid"]
-    characters.ensure_team(db["users"][user_id])   # garante time inicial se nenhum starter veio
+        characters.set_starter(db["users"][user_id], body["starterId"])
     save(db)
     return {"success": True, "userId": user_id, "nickname": db["users"][user_id]["nickname"],
             "alreadyExists": False, "error": None, "message": None}
@@ -314,13 +314,18 @@ async def user_create(request: Request):
 
 @app.post("/api/user/starter")                # ChooseStarterResponse
 async def user_starter(request: Request):
-    body = await request.json(); db = load(); u = db["users"].get(uid_from(request) or "")
-    if u:
-        u["starterId"] = body.get("starterId")
-        if body.get("starterId") and not u.get("characters"):
-            ch = characters.grant(u, body["starterId"]); ch["slot"] = 0; u["leaderUID"] = ch["uid"]
+    body = await request.json(); db = load()
+    # acha a conta: por header; senao a mais recente (onboarding acabou de cria-la)
+    u = find_user(db, request)
+    if u is None and db["users"]:
+        u = max(db["users"].values(), key=lambda x: x.get("createdMs", 0))
+    chosen = body.get("starterId")
+    leader_uid = None
+    if u and chosen:
+        characters.set_starter(u, chosen)      # ESCOLHIDO vira lider (slot 0)
+        leader_uid = u["leaderUID"]
         save(db)
-    return {"success": True, "leaderUID": body.get("starterId"), "error": None, "message": None}
+    return {"success": True, "leaderUID": leader_uid or chosen, "error": None, "message": None}
 
 
 @app.get("/api/user/state")                   # UserStateResponse
@@ -332,7 +337,7 @@ def user_state(request: Request):
             "exp": u["exp"], "gold": u["gold"], "silver": u["silver"], "energy": u["energy"], "guildId": None,
             "autoAcceptChallenges": False, "guildWarAvailable": False, "limitedChar": 0, "vipExpiresAt": None,
             "vipActive": False, "vipLevel": 0, "vipGoldRecharged": 0, "vipBadgeHidden": False,
-            "firstLoginDate": None, "tutorial": {"firstTime": True, "dojoUnlock": False, "bijuuUnlock": False, "journeyRankRewards": False, "equipmentUnlock": False, "eliteUnlock": False, "conv": []}, "stickers": [], "error": None}
+            "firstLoginDate": None, "tutorial": tutorial.tutorial_state(u), "stickers": [], "error": None}
 
 
 # ---- batalha forjada (tutorial): vitoria montada a partir do time enviado ----------
@@ -351,6 +356,9 @@ app.include_router(spirits.router)    # sistema Spirits (3.3.2): shapes medidos,
 
 import home
 app.include_router(home.router)       # carga da home/formacao (3.3.2): team, pets/user, bag, energy, configs
+
+import tutorial
+app.include_router(tutorial.router)   # tutorial/flags: persiste progresso do onboarding (newbie.*)
 
 import autostub
 app.include_router(autostub.router)
