@@ -233,5 +233,8 @@ app.include_router(catalogs.router)   # catalogos nao-vazios, ANTES do autostub
 import journeys
 app.include_router(journeys.router)   # campanha real (campaignconfig), ANTES do autostub
 
+import spirits
+app.include_router(spirits.router)    # sistema Spirits (3.3.2): shapes medidos, ANTES do autostub
+
 import autostub
 app.include_router(autostub.router)
