@@ -147,9 +147,13 @@ def uid_from(request: Request):
 
 
 def find_user(db, request: Request):
-    """Acha o usuario de forma robusta: por userId, por accountUserId, e (conta
-    privada de 1 jogador) cai pro unico usuario se o id do header nao casar."""
+    """Acha o usuario por userId/accountUserId. Se NENHUM id foi enviado (aparelho
+    novo, apos limpar dados), retorna None -> exists:false -> o cliente roda o
+    onboarding/tutorial. O fallback para 'unico usuario' so vale quando um id FOI
+    enviado mas nao casou (reconexao de conta privada), nunca com header vazio."""
     uid = request.headers.get("x-user-id") or ""
+    if not uid:
+        return None
     u = db["users"].get(uid)
     if u:
         return u
