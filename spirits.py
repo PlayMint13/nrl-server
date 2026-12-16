@@ -24,20 +24,26 @@ DATA = Path(__file__).parent / "data"
 
 
 def _load_catalog():
-    p = DATA / "spirits_catalog.json"
-    if p.exists():
+    # 3.3.2: o sistema "Spirits" e o antigo "Bijuu" renomeado. O catalogo real
+    # capturado (bijuus_catalog.json) ja esta no shape exato de SpiritCatalogEntry
+    # (id, name, mainAttribute, baseStar, levelMax, path, stats{...}, fury{...},
+    #  attackSkillId, absorbAtk). O cliente REJEITA catalogo vazio
+    # ("[SpiritsCatalog] Falha ao carregar catalogo: resposta vazia"), entao
+    # servimos o catalogo real nao-vazio. Preferencia: spirits_catalog.json, senao bijuus.
+    for fname in ("spirits_catalog.json", "bijuus_catalog.json"):
+        p = DATA / fname
+        if not p.exists():
+            continue
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
-            # aceita tanto um array puro quanto {"spirits":[...]} ou {"data":[...]}
-            if isinstance(d, list):
-                return d
-            if isinstance(d, dict):
-                for k in ("spirits", "data", "catalog", "entries"):
-                    if isinstance(d.get(k), list):
-                        return d[k]
-            return []
         except Exception:
-            return []
+            continue
+        if isinstance(d, list):
+            return d
+        if isinstance(d, dict):
+            for k in ("spirits", "bijuus", "data", "catalog", "entries"):
+                if isinstance(d.get(k), list):
+                    return d[k]
     return []
 
 
