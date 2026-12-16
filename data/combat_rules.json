@@ -1,0 +1,225 @@
+{
+ "_fonte": "NRLegends_combate.json (analise empirica de 8 replays FAQ, 5* nv110 PvP) + constantes IL2CPP. Medido salvo hipoteses marcadas.",
+ "constants": {
+  "critMultiplier": 1.7,
+  "armorScale": 5820,
+  "armorMaxReduction": 0.9,
+  "defenseCap": 0.6,
+  "defenseK": 5820,
+  "armorBreakScale": 5820,
+  "pvpRound": 15,
+  "pvpMultiplier": 2.0,
+  "duel5Round": 10,
+  "duel5Multiplier": 1.5,
+  "maxRounds": 30,
+  "specialEvery": 3,
+  "defaultBasic": 0.73,
+  "defaultSpecial": 1.04
+ },
+ "skillMultiplier": {
+  "Action_JirayaHeroi": {
+   "mult": 1.0929,
+   "kind": "SPECIAL",
+   "target": "AOE",
+   "n": 33,
+   "calibrado": true
+  },
+  "ActionData_Investigation": {
+   "mult": 1.1457,
+   "kind": "SPECIAL",
+   "target": "SINGLE",
+   "n": 24,
+   "calibrado": true
+  },
+  "Action_Folha": {
+   "mult": 0.7455,
+   "kind": "BASIC",
+   "target": "SINGLE",
+   "n": 22,
+   "calibrado": true
+  },
+  "Action_Water": {
+   "mult": 0.7491,
+   "kind": "BASIC",
+   "target": "SINGLE",
+   "n": 22,
+   "calibrado": true
+  },
+  "DashDirectStrike_": {
+   "mult": 0.7514,
+   "kind": "BASIC",
+   "target": "SINGLE",
+   "n": 22,
+   "calibrado": true
+  },
+  "Action_Hot": {
+   "mult": 0.7029,
+   "kind": "BASIC",
+   "target": "SINGLE",
+   "n": 18,
+   "calibrado": true
+  },
+  "Action_TemariSpecial": {
+   "mult": 0.8221,
+   "kind": "SPECIAL",
+   "target": "AOE",
+   "n": 18,
+   "calibrado": true
+  },
+  "ActionData_NarutoSennin": {
+   "mult": 1.069,
+   "kind": "SPECIAL",
+   "target": "AOE",
+   "n": 15,
+   "calibrado": true
+  },
+  "Action_Hashirama": {
+   "mult": 1.0273,
+   "kind": "SPECIAL",
+   "target": "SINGLE",
+   "n": 15,
+   "calibrado": true
+  },
+  "Action_ItachiSusanooShuriken": {
+   "mult": 0.777,
+   "kind": "SPECIAL",
+   "target": "SINGLE",
+   "n": 15,
+   "calibrado": true
+  },
+  "ActionData_ShinraTensei": {
+   "mult": 0.8168,
+   "kind": "SPECIAL",
+   "target": "AOE",
+   "n": 14,
+   "calibrado": true
+  },
+  "Action_GaaraShuriken": {
+   "mult": 0.6802,
+   "kind": "BASIC",
+   "target": "SINGLE",
+   "n": 14,
+   "calibrado": true
+  },
+  "Action_Kunai": {
+   "mult": 0.7599,
+   "kind": "BASIC",
+   "target": "SINGLE",
+   "n": 11,
+   "calibrado": true
+  },
+  "Action_Tigre": {
+   "mult": 1.6911,
+   "kind": "SPECIAL",
+   "target": "SINGLE",
+   "n": 11,
+   "calibrado": true
+  },
+  "ActionData_Kakashi": {
+   "mult": 0.9724,
+   "kind": "SPECIAL",
+   "target": "SINGLE",
+   "n": 10,
+   "calibrado": true
+  },
+  "ActionData_SusanooArrow": {
+   "mult": 1.3689,
+   "kind": "SPECIAL",
+   "target": "SINGLE",
+   "n": 7,
+   "calibrado": true
+  },
+  "Action_InoConfusion": {
+   "mult": 1.0116,
+   "kind": "SPECIAL",
+   "target": "SINGLE",
+   "n": 5,
+   "calibrado": true
+  },
+  "Action_ShisuiSpecial": {
+   "mult": 1.0552,
+   "kind": "SPECIAL",
+   "target": "AOE",
+   "n": 5,
+   "calibrado": true
+  },
+  "Action_Kushina": {
+   "mult": 1.2488,
+   "kind": "SPECIAL",
+   "target": "SINGLE",
+   "n": 4,
+   "calibrado": false
+  },
+  "ActionData_Konan": {
+   "mult": 1.0027,
+   "kind": "SPECIAL",
+   "target": "SINGLE",
+   "n": 3,
+   "calibrado": false
+  },
+  "Action_ShisuiBasic": {
+   "mult": 0.77,
+   "kind": "BASIC",
+   "target": "SINGLE",
+   "n": 1,
+   "calibrado": false
+  },
+  "New_MinatoActionData": {
+   "mult": 1.5487,
+   "kind": "BASIC",
+   "target": "SINGLE",
+   "n": 1,
+   "calibrado": false
+  },
+  "Action_MeiGata": {
+   "mult": 0.78,
+   "kind": "SPECIAL",
+   "target": "AOE",
+   "n": 17,
+   "calibrado": true,
+   "fonte": "pve_capture"
+  },
+  "Action_OnokiJinton": {
+   "mult": 0.959,
+   "kind": "SPECIAL",
+   "target": "SINGLE",
+   "n": 6,
+   "calibrado": true,
+   "fonte": "pve_capture"
+  },
+  "Action_ShikamaruKagemane": {
+   "mult": 0.973,
+   "kind": "SPECIAL",
+   "target": "SINGLE",
+   "n": 3,
+   "calibrado": false,
+   "fonte": "pve_capture"
+  },
+  "DashDirectStrike_Rasengan": {
+   "mult": 0.697,
+   "kind": "SPECIAL",
+   "target": "SINGLE",
+   "n": 2,
+   "calibrado": false,
+   "fonte": "pve_capture"
+  }
+ },
+ "healMultiplier": {
+  "ActionData_AllHeal": {
+   "mult": 0.4982,
+   "n": 114
+  },
+  "ActionData_CureBasic": {
+   "mult": 0.8867,
+   "n": 51
+  },
+  "Tsunade_Byakugou_Action": {
+   "mult": 1.2719,
+   "n": 28
+  },
+  "ActionData_Cure": {
+   "mult": 1.1042,
+   "n": 13
+  }
+ }
+}

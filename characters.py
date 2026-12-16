@@ -75,9 +75,12 @@ def char_star(ch, entry):
 
 
 def final_stats(entry, star, level):
-    """Atributos finais no (estrela, nivel) via a conta fixa do binario (stats.py).
-    Ainda sem equip/pet/suit/leader (TODO)."""
-    return statlib.as_character_stats(statlib.compute_base_stats((entry or {}).get("stats", {}), star, level))
+    """Atributos finais no (estrela, nivel) pela regra REAL do servidor (stats.py).
+    Base vem do stat_rules por id; p/ cartas novas sem base la, usa o stat do catalogo
+    como fallback (marcado nao-exato). Ainda sem equip/pet/suit/leader (TODO)."""
+    cid = (entry or {}).get("id")
+    out, _exato = statlib.compute_final(cid, star, level, fallback_base=(entry or {}).get("stats", {}))
+    return statlib.as_character_stats(out)
 
 
 def _user_character(ch):

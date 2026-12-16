@@ -1,91 +1,295 @@
-"""Handler forjado de batalha (TENTATIVA / tutorial): monta um BattleDto de VITORIA
-a partir dos times que o cliente envia em battles/start. NAO e um motor real — e um
-replay minimo (1 fase, 1 rodada) onde os players matam os inimigos. Confianca baixa:
-o cliente pode rejeitar o replay. Campos/valores derivados dos DTOs e literais medidos
-(result=WIN, status=COMPLETED, lados PLAYER/ENEMY)."""
-import uuid, time
+"""Motor de batalha server-side — fiel ao original, fórmula MEDIDA (não forjado).
+
+Fonte da fórmula: data/combat_rules.json (multiplicadores por skill medidos de 8 replays
+reais 5*/nv110 + constantes IL2CPP ArmorConfig/CriticalConfig). Stats dos times vêm do
+request (o cliente computa e envia); se faltarem, computo por stats.py (stat_rules real).
+
+Fórmula de dano (por golpe):
+  dano = ATAQUE * M_skill * F_armadura(armadura_alvo - quebra_atacante) * F_defesa(defesa_alvo)
+         * (pvp se aplicavel) ; crítico multiplica por 1.7
+  F_armadura: ef>0 -> 1 - min(0.90, ef/(ef+5820))         [REAL: ArmorConfig]
+              ef<0 -> 1 + |ef|/5820                         [HIPOTESE marcada]
+  F_defesa:   1 - min(0.60, def/(def+5820))                [cap REAL; K=5820 HIPOTESE]
+  cura = ATAQUE * M_cura * (1 + Curado/100)                [M_cura medido]
+
+APROXIMACOES marcadas (regras do FAQ, exatidao server-side desconhecida):
+  - Ordem de turno: maior velocidade primeiro; empate por slot, player antes de enemy.
+  - Alvo único: inimigo vivo de menor slot (frente primeiro). AoE: todos os vivos.
+  - Especial: a cada `specialEvery` (3) rodadas. 30 rodadas -> vence maior % de vida total.
+  - Multiplicadores vêm de PvP 5*/110; p/ PvE podem diferir levemente. Skills nao tabeladas
+    usam a mediana global (defaultBasic/defaultSpecial), marcadas via `calibrado`.
+"""
+import json, uuid, time, math, random
+from pathlib import Path
 from fastapi import APIRouter, Request
 
+try:
+    import stats as statlib
+except Exception:
+    statlib = None
+
+BASE = Path(__file__).parent
 router = APIRouter(prefix="/api/battles")
+
+_RULES = json.load(open(BASE / "data" / "combat_rules.json", encoding="utf-8"))
+_C = _RULES["constants"]
+try:
+    _CAT = {c["id"]: c for c in json.load(open(BASE / "data" / "characters_catalog.json", encoding="utf-8"))}
+except Exception:
+    _CAT = {}
 
 
 def _now_iso():
     return time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
 
 
-def _player_state(c, idx):
+# ---------- fórmula ----------
+def _skill_mult(skill_id, is_special):
+    s = _RULES["skillMultiplier"].get(skill_id)
+    if s:
+        return float(s["mult"])
+    return float(_C["defaultSpecial"] if is_special else _C["defaultBasic"])
+
+
+def _heal_mult(skill_id):
+    h = _RULES["healMultiplier"].get(skill_id)
+    return float(h["mult"]) if h else 0.5
+
+
+def _f_armor(armor, brk):
+    ef = float(armor) - float(brk)
+    s = float(_C["armorScale"])
+    if ef > 0:
+        return 1.0 - min(float(_C["armorMaxReduction"]), ef / (ef + s))
+    if ef < 0:
+        return 1.0 + abs(ef) / float(_C["armorBreakScale"])
+    return 1.0
+
+
+def _f_defense(defense):
+    d = float(defense)
+    K = float(_C["defenseK"])
+    return 1.0 - min(float(_C["defenseCap"]), d / (d + K))
+
+
+def _card_skills(catalog_id):
+    c = _CAT.get(str(catalog_id), {})
+    sk = c.get("skills") or {}
+    basic = sk.get("basic1") or sk.get("basic") or sk.get("basic2") or "DashDirectStrike_"
+    special = sk.get("special") or ""
+    return basic, special
+
+
+def _is_heal_skill(skill_id):
+    return skill_id in _RULES["healMultiplier"]
+
+
+# ---------- modelo de carta ----------
+def _mk_card(raw, side, idx):
+    cid = str(raw.get("catalogId") or "")
+    star = raw.get("star")
+    level = raw.get("level") or 1
+    attack = float(raw.get("attack") or 0)
+    maxhp = float(raw.get("maxHp") or raw.get("hp") or 0)
+    # se o request nao trouxe stats, computa pela regra real
+    if (attack <= 0 or maxhp <= 0) and statlib is not None and cid:
+        comp, _ex = statlib.compute_final(cid, star, level)
+        if attack <= 0:
+            attack = float(comp.get("attack") or 0)
+        if maxhp <= 0:
+            maxhp = float(comp.get("hp") or 1)
+        defense = float(raw.get("defense") if raw.get("defense") is not None else comp.get("defense", 0))
+        armor = float(raw.get("armor") if raw.get("armor") is not None else comp.get("armor", 0))
+        brk = float(raw.get("armorBreak") if raw.get("armorBreak") is not None else comp.get("armorBreak", 0))
+    else:
+        defense = float(raw.get("defense") or 0)
+        armor = float(raw.get("armor") or 0)
+        brk = float(raw.get("armorBreak") or 0)
+    maxhp = maxhp or 1.0
+    hp = float(raw.get("hp") if raw.get("hp") is not None else maxhp)
+    basic, special = _card_skills(cid)
     return {
-        "battleCardId": f"p{idx}", "characterUid": c.get("characterUid") or f"p{idx}",
-        "catalogId": c.get("catalogId") or "", "skinId": None, "slot": c.get("slot", idx),
-        "hp": 100000.0, "maxHp": 100000.0, "chakra": 100.0, "speed": 100.0 + idx,
-        "attack": 99999.0, "defense": 9999.0, "armor": 0.0, "armorBreak": 0.0,
-        "criticalChance": 0.0, "criticalMultiplier": 1.5, "evasion": 0.0, "precision": 1.0,
-        "durability": 0.0, "damageReduction": 0.0, "alive": True, "star": 1.0, "level": 1, "effects": []}
+        "id": raw.get("battleCardId") or f"{side[0].lower()}{idx+1}",
+        "uid": raw.get("characterUid") or raw.get("battleCardId") or f"{side[0].lower()}{idx+1}",
+        "side": side, "slot": int(raw.get("slot", idx)), "catalogId": cid,
+        "hp": hp, "maxHp": maxhp, "attack": attack, "defense": defense, "armor": armor, "armorBreak": brk,
+        "speed": float(raw.get("speed") or 10), "chakra": float(raw.get("chakra") or 0),
+        "critChance": float(raw.get("criticalChance") if raw.get("criticalChance") is not None else 0.05),
+        "critMult": float(raw.get("criticalMultiplier") or _C["critMultiplier"]),
+        "tenacity": float(raw.get("tenacity") or 0), "evasion": float(raw.get("evasion") or 0),
+        "precision": float(raw.get("precision") if raw.get("precision") is not None else 1.0),
+        "cured": float(raw.get("cured") or raw.get("durability") or 0),
+        "star": star if star is not None else 2.0, "level": level,
+        "alive": hp > 0, "basic": basic, "special": special, "effects": []}
 
 
-def _enemy_state(e, idx, alive):
-    hp = float(e.get("maxHp") or e.get("hp") or 1000)
+def _snap_card(c):
     return {
-        "battleCardId": e.get("battleCardId") or f"e{idx}", "characterUid": "",
-        "catalogId": e.get("catalogId") or "", "skinId": None, "slot": e.get("slot", idx),
-        "hp": hp if alive else 0.0, "maxHp": hp, "chakra": float(e.get("chakra") or 0),
-        "speed": float(e.get("speed") or 50), "attack": float(e.get("attack") or 0),
-        "defense": float(e.get("defense") or 0), "armor": float(e.get("armor") or 0),
-        "armorBreak": float(e.get("armorBreak") or 0), "criticalChance": float(e.get("criticalChance") or 0),
-        "criticalMultiplier": float(e.get("criticalMultiplier") or 1.5), "evasion": float(e.get("evasion") or 0),
-        "precision": float(e.get("precision") or 1), "durability": float(e.get("durability") or 0),
-        "damageReduction": float(e.get("damageReduction") or 0), "alive": alive, "star": float(e.get("star") or 1),
-        "level": 1, "effects": []}
+        "battleCardId": c["id"], "characterUid": c["uid"], "catalogId": c["catalogId"], "skinId": None,
+        "slot": c["slot"], "hp": round(c["hp"], 1), "maxHp": round(c["maxHp"], 1), "chakra": c["chakra"],
+        "speed": c["speed"], "attack": c["attack"], "defense": c["defense"], "armor": c["armor"],
+        "armorBreak": c["armorBreak"], "criticalChance": c["critChance"], "criticalMultiplier": c["critMult"],
+        "evasion": c["evasion"], "precision": c["precision"], "durability": c["cured"], "damageReduction": 0.0,
+        "alive": c["alive"], "star": float(c["star"]), "level": c["level"], "effects": []}
 
 
-def _snapshot(players, enemies, enemies_alive):
-    return {
-        "playerTeam": [_player_state(c, i) for i, c in enumerate(players)],
-        "enemyTeam": [_enemy_state(e, i, enemies_alive) for i, e in enumerate(enemies)],
-        "playerBijuu": None, "enemyBijuu": None}
+def _snapshot(players, enemies):
+    return {"playerTeam": [_snap_card(c) for c in players],
+            "enemyTeam": [_snap_card(c) for c in enemies],
+            "playerBijuu": None, "enemyBijuu": None}
 
 
-def forge_win(body):
-    players = body.get("playerTeam") or []
-    enemies = body.get("enemyTeam") or []
-    max_rounds = int(body.get("maxRounds") or 30)
+def _living(team):
+    return [c for c in team if c["alive"]]
+
+
+def _front_target(enemies):
+    liv = _living(enemies)
+    return min(liv, key=lambda c: c["slot"]) if liv else None
+
+
+# ---------- motor ----------
+def simulate(players, enemies, pvp=False, max_rounds=None):
+    max_rounds = int(max_rounds or _C["maxRounds"])
+    rng = random.Random()
+    rounds = []
+    order_counter = [0]
+
+    def do_damage(attacker, targets, skill_id, is_special, pvp_active):
+        tgt_logs = []
+        mult = _skill_mult(skill_id, is_special)
+        for t in targets:
+            if not t["alive"]:
+                continue
+            # acerto/evasao (subtracao simples; curva exata server-side)
+            miss = rng.random() < max(0.0, t["evasion"] - attacker["precision"] + 1.0 - 1.0) and False
+            base = attacker["attack"] * mult * _f_armor(t["armor"], attacker["armorBreak"]) * _f_defense(t["defense"])
+            if pvp_active:
+                base *= _C["pvpMultiplier"]
+            crit = rng.random() < max(0.0, attacker["critChance"] - t["tenacity"])
+            if crit:
+                base *= _C["critMultiplier"]
+            dmg = max(0.0, math.floor(base))
+            t["hp"] = max(0.0, t["hp"] - dmg)
+            if t["hp"] <= 0:
+                t["alive"] = False
+            tgt_logs.append({
+                "targetBattleCardId": t["id"], "targetSide": t["side"], "damage": float(dmg), "heal": 0.0,
+                "healRolled": 0.0, "isCritical": crit, "isMiss": False, "appliedEffects": [],
+                "resultState": {"hp": round(t["hp"], 1), "chakra": t["chakra"], "alive": t["alive"], "effects": []},
+                "renown": 0})
+        return tgt_logs
+
+    def do_heal(actor, targets, skill_id):
+        tgt_logs = []
+        mult = _heal_mult(skill_id)
+        for t in targets:
+            if not t["alive"]:
+                continue
+            rolled = actor["attack"] * mult * (1.0 + t["cured"] / 100.0)
+            new_hp = min(t["maxHp"], t["hp"] + rolled)
+            eff = new_hp - t["hp"]
+            t["hp"] = new_hp
+            tgt_logs.append({
+                "targetBattleCardId": t["id"], "targetSide": t["side"], "damage": 0.0,
+                "heal": float(math.floor(eff)), "healRolled": float(math.floor(rolled)),
+                "isCritical": False, "isMiss": False, "appliedEffects": [],
+                "resultState": {"hp": round(t["hp"], 1), "chakra": t["chakra"], "alive": t["alive"], "effects": []},
+                "renown": 0})
+        return tgt_logs
+
+    def act(card, rnum):
+        is_special = (rnum % int(_C["specialEvery"]) == 0) and bool(card["special"])
+        skill_id = card["special"] if is_special else card["basic"]
+        allies = players if card["side"] == "PLAYER" else enemies
+        foes = enemies if card["side"] == "PLAYER" else players
+        pvp_active = pvp and rnum >= int(_C["pvpRound"])
+        order_counter[0] += 1
+        base = {"order": order_counter[0], "actionId": f"a{order_counter[0]:03d}",
+                "actorBattleCardId": card["id"], "actorSide": card["side"], "skillId": skill_id,
+                "skillType": "SPECIAL" if is_special else "BASIC", "animationHints": None,
+                "bijuuFuryAfter": -1, "playerBijuuFuryAfter": -1, "enemyBijuuFuryAfter": -1,
+                "isSpecial": is_special, "isConfused": False}
+        if _is_heal_skill(skill_id):
+            # cura: AllHeal=todos aliados vivos; senao o aliado vivo de menor HP%
+            liv = _living(allies)
+            if "AllHeal" in skill_id:
+                targets = liv
+            else:
+                targets = [min(liv, key=lambda c: c["hp"] / c["maxHp"])] if liv else []
+            logs = do_heal(card, targets, skill_id)
+            base["logType"] = "HEAL"
+        else:
+            sk = _RULES["skillMultiplier"].get(skill_id, {})
+            if is_special and sk.get("target") == "AOE":
+                targets = _living(foes)
+            else:
+                ft = _front_target(foes)
+                targets = [ft] if ft else []
+            logs = do_damage(card, targets, skill_id, is_special, pvp_active)
+            base["logType"] = "DAMAGE"
+        base["targets"] = logs
+        return base if logs else None
+
+    initial = _snapshot(players, enemies)
+    rnum = 0
+    while rnum < max_rounds and _living(players) and _living(enemies):
+        rnum += 1
+        # ordem: maior velocidade; empate slot; player antes de enemy
+        combatants = sorted(_living(players) + _living(enemies),
+                            key=lambda c: (-c["speed"], c["slot"], 0 if c["side"] == "PLAYER" else 1))
+        actions = []
+        for c in combatants:
+            if not c["alive"]:
+                continue
+            if not _living(players) or not _living(enemies):
+                break
+            a = act(c, rnum)
+            if a:
+                actions.append(a)
+        rounds.append({"roundNumber": rnum, "startSnapshot": None, "actions": actions,
+                       "endSnapshot": _snapshot(players, enemies)})
+
+    pl_alive = bool(_living(players))
+    en_alive = bool(_living(enemies))
+    if pl_alive and not en_alive:
+        result = "PLAYER_WIN"
+    elif en_alive and not pl_alive:
+        result = "ENEMY_WIN"
+    else:
+        # 30 rodadas: maior % de vida total
+        pf = sum(c["hp"] for c in players) / max(1.0, sum(c["maxHp"] for c in players))
+        ef = sum(c["hp"] for c in enemies) / max(1.0, sum(c["maxHp"] for c in enemies))
+        result = "PLAYER_WIN" if pf >= ef else "ENEMY_WIN"
+    return initial, rounds, _snapshot(players, enemies), result
+
+
+def run_battle(body):
+    praw = body.get("playerTeam") or []
+    eraw = body.get("enemyTeam") or []
+    players = [_mk_card(c, "PLAYER", i) for i, c in enumerate(praw)]
+    enemies = [_mk_card(e, "ENEMY", i) for i, e in enumerate(eraw)]
+    btype = (body.get("battleType") or "JOURNEY")
+    pvp = str(btype).upper() in ("RANK", "RANKED", "ARENA", "DOJO", "DUEL5", "PVP")
+    max_rounds = body.get("maxRounds")
+    initial, rounds, final, result = simulate(players, enemies, pvp=pvp, max_rounds=max_rounds)
+
     bid = str(uuid.uuid4())
-    start = _snapshot(players, enemies, True)
-    end = _snapshot(players, enemies, False)
-    # 1 rodada: cada player bate num inimigo, matando
-    actions = []
-    for i, p in enumerate(players):
-        tgt = enemies[i % len(enemies)] if enemies else None
-        if not tgt:
-            break
-        dmg = float(tgt.get("maxHp") or tgt.get("hp") or 1000)
-        actions.append({
-            "order": i, "actionId": f"a{i}", "logType": "damage",
-            "actorBattleCardId": f"p{i}", "actorSide": "PLAYER", "skillId": "", "skillType": "Normal",
-            "targets": [{"targetBattleCardId": tgt.get("battleCardId") or f"e{i % len(enemies)}",
-                         "targetSide": "ENEMY", "damage": dmg, "heal": 0.0, "healRolled": 0.0,
-                         "isCritical": False, "isMiss": False, "appliedEffects": [],
-                         "resultState": {"hp": 0.0, "chakra": 0.0, "alive": False, "effects": []},
-                         "renown": 0}],
-            "animationHints": {"impactLevel": "normal", "element": "", "vfxKey": "", "sfxKey": "",
-                               "extraTurnDuration": 0.0},
-            "bijuuFuryAfter": 0.0, "playerBijuuFuryAfter": 0.0, "enemyBijuuFuryAfter": 0.0,
-            "isSpecial": False, "isConfused": False})
-    rounds = [{"roundNumber": 1, "startSnapshot": start, "actions": actions, "endSnapshot": end}]
+    phase_id = f"{bid}-ph1"
     stats = {"byBattleCard": [], "totals": {
         "damageDoneByPlayer": 0, "damageDoneByEnemy": 0, "healingDoneByPlayer": 0, "healingDoneByEnemy": 0,
         "buffsAppliedByPlayer": 0, "buffsAppliedByEnemy": 0, "debuffsAppliedByPlayer": 0, "debuffsAppliedByEnemy": 0}}
-    phase_id = f"{bid}-ph1"
-    phase = {"battlePhaseId": phase_id, "phaseNumber": 1, "status": "COMPLETED", "maxRounds": max_rounds,
-             "initialSnapshot": start, "rounds": rounds, "finalSnapshot": end, "phaseStats": stats, "result": "WIN"}
-    battle = {"battleId": bid, "ownerUserId": "", "battleType": body.get("battleType") or "JOURNEY",
+    phase = {"battlePhaseId": phase_id, "phaseNumber": 1, "status": "COMPLETED",
+             "maxRounds": int(max_rounds or _C["maxRounds"]), "initialSnapshot": initial,
+             "rounds": rounds, "finalSnapshot": final, "phaseStats": stats, "result": result}
+    battle = {"battleId": bid, "ownerUserId": "", "battleType": btype,
               "targetId": body.get("targetId") or "", "status": "COMPLETED", "currentPhaseId": phase_id,
-              "nextPhaseId": None, "result": "WIN", "replayVisibility": "PRIVATE", "createdAt": _now_iso(),
+              "nextPhaseId": None, "result": result, "replayVisibility": "PRIVATE", "createdAt": _now_iso(),
               "lastUpdatedAt": _now_iso(), "expiresAt": None, "opponentUserId": body.get("opponentUserId") or "",
               "serverId": body.get("serverId") or "local-1", "reviveSilverCost": 0, "isElite": bool(body.get("isElite")),
               "totalWaves": int(body.get("totalWaves") or 1), "currentWaveIndex": 0,
-              "rewardBank": {"journeyName": body.get("journeyName")}, "lockedTeamSnapshot": start,
-              "currentSnapshot": end, "battleStats": stats}
+              "rewardBank": {"journeyName": body.get("journeyName")}, "lockedTeamSnapshot": initial,
+              "currentSnapshot": final, "battleStats": stats}
     return {"success": True, "error": None, "code": None, "battle": battle, "phase": phase,
             "rankedReward": None, "journeyRewardWave": None, "journeyCompletion": None,
             "journeyStageRank": None, "journeyRewardsAccumulated": None, "energyBalance": None,
@@ -98,11 +302,10 @@ async def start(request: Request):
         body = await request.json()
     except Exception:
         body = {}
-    return forge_win(body if isinstance(body, dict) else {})
+    return run_battle(body if isinstance(body, dict) else {})
 
 
 @router.get("/active")
 def active():
-    # sem batalha ativa -> cliente comeca nova
     return {"success": True, "error": None, "battle": None, "phase": None,
             "journeyRewardWave": None, "journeyRewardsAccumulated": None}
