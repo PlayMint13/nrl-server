@@ -54,13 +54,26 @@ STARTERS = ["6012", "6018", "6020"]
 
 
 def ensure_team(user):
-    """Garante que a conta tenha um time inicial (Meu Grupo nao vazio). Concede os
-    3 starters nos slots 0-2 e define o lider. Idempotente: so age se nao houver time."""
+    """Garante o time inicial SEM inventar: se ja escolheu um starter, concede so
+    ele (1). Se ainda nao escolheu (sem starterId), NAO concede nada - time fica
+    vazio ate a escolha. Idempotente: so age se nao houver time."""
     if not user.get("characters"):
-        for i, cid in enumerate(STARTERS):
-            ch = grant(user, cid)
-            ch["slot"] = i
-        user["leaderUID"] = user["characters"][0]["uid"]
+        sid = user.get("starterId")
+        if sid:
+            set_starter(user, sid)
+    return user
+
+
+def set_starter(user, chosen_id):
+    """Aplica a escolha do starter: concede APENAS o personagem escolhido (1 so),
+    como lider no slot 0. No original voce ganha so o starter que escolheu.
+    Reseta o time inicial (so e chamado no onboarding, sem progresso ainda)."""
+    chosen_id = str(chosen_id)
+    user["characters"] = []
+    ch = grant(user, chosen_id)
+    ch["slot"] = 0
+    user["leaderUID"] = ch["uid"]
+    user["starterId"] = chosen_id
     return user
 
 
