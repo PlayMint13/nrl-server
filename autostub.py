@@ -99,6 +99,7 @@ async def catch_all(path: str, request: Request):
                 best = ret
                 break
     body = response_for(best) if best is not None else {"success": True, "error": None}
-    with open(BASE / "unimplemented.log", "a") as f:
-        f.write(f"{method} /{path} -> {'stub('+str(best)+')' if best else 'generic-ok'}\n")
+    kind = ("stub:" + str(best)) if best else "GENERIC"
+    # loga no stdout -> aparece nos Logs do Render; filtre por "AUTOSTUB"
+    print(f"[AUTOSTUB] {method} /{path} -> {kind}", flush=True)
     return JSONResponse(body, status_code=200)
