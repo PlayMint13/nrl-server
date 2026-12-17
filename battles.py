@@ -501,102 +501,148 @@ def _energy_cost(target_id):
     return 6  # 1-1 custa 6 (captura oficial)
 
 
-def run_battle(body, user=None):
-    praw = body.get("playerTeam") or []
-    eraw = body.get("enemyTeam") or []
-    btype_pre = str(body.get("battleType") or "JOURNEY").upper()
-    # cliente manda enemyTeam vazio em jornada/tutorial -> servidor resolve pelo targetId
-    if not eraw and btype_pre == "JOURNEY":
-        eraw = _resolve_enemies(body.get("targetId"), body.get("difficulty") or body.get("dificuldade"), body=body)
-    # friendHelper (aliado do tutorial) luta do lado do jogador. Medido na RE:
-    # TutorialAlly.CatalogId = "6013" (Naruto), SlotPreferido = 5.
+_EMPTY_STATS = {"byBattleCard": [], "totals": {
+    "damageDoneByPlayer": 0, "damageDoneByEnemy": 0, "healingDoneByPlayer": 0, "healingDoneByEnemy": 0,
+    "buffsAppliedByPlayer": 0, "buffsAppliedByEnemy": 0, "debuffsAppliedByPlayer": 0, "debuffsAppliedByEnemy": 0}}
+
+
+def _wave_silver(total, wave_index, total_waves):
+    """Distribui a prata TOTAL da jornada pelas ondas com peso (onda+1), igual ao
+    oficial (ex.: 113 em 3 ondas -> 19/38/56). A ultima onda absorve a sobra."""
+    total = int(total)
+    if total_waves <= 1:
+        return total
+    s = sum(range(1, total_waves + 1))
+    if wave_index >= total_waves - 1:
+        prev = sum(int(round((w + 1) * total / s)) for w in range(total_waves - 1))
+        return total - prev
+    return int(round((wave_index + 1) * total / s))
+
+
+def _mk_players(praw, body):
+    """Cartas do jogador + friendHelper (Naruto 6013, medido na RE)."""
+    praw = list(praw or [])
     fh = body.get("friendHelper")
     if isinstance(fh, dict):
         fh_cid = str(fh.get("catalogId") or fh.get("cardId") or "6013")
-        praw = list(praw) + [{"catalogId": fh_cid, "star": fh.get("star"),
-                              "level": fh.get("level") or 1, "slot": fh.get("slot", 5),
-                              "characterUid": fh.get("battleCardId") or "friend_tutorial",
-                              "battleCardId": fh.get("battleCardId") or "friend_tutorial"}]
-    players = [_mk_card(c, "PLAYER", i) for i, c in enumerate(praw)]
-    enemies = [_mk_card(e, "ENEMY", i) for i, e in enumerate(eraw)]
+        praw = praw + [{"catalogId": fh_cid, "star": fh.get("star"), "level": fh.get("level") or 1,
+                        "slot": fh.get("slot", 5),
+                        "characterUid": fh.get("battleCardId") or "friend_tutorial",
+                        "battleCardId": fh.get("battleCardId") or "friend_tutorial"}]
+    return [_mk_card(c, "PLAYER", i) for i, c in enumerate(praw)]
+
+
+def _phase_and_reward(players, enemies, body, wave_index, total_waves, is_tutorial,
+                      max_rounds, total_silver, user):
+    """Simula UMA onda. Devolve (phase, result, reward_wave, stage_rank, final).
+    Credita a prata da onda no saldo; NAO aplica EXP (so no fim da jornada)."""
+    initial, rounds, final, result = simulate(players, enemies, pvp=False,
+                                              max_rounds=max_rounds, protect_players=is_tutorial)
+    phase_id = "phase_%03d" % (wave_index + 1)
+    phase = {"battlePhaseId": phase_id, "phaseNumber": wave_index + 1, "status": "CONCLUDED",
+             "maxRounds": int(max_rounds or _C["maxRounds"]), "initialSnapshot": initial,
+             "rounds": rounds, "finalSnapshot": final, "phaseStats": dict(_EMPTY_STATS), "result": result}
+    reward_wave = None
+    stage_rank = None
+    if result == "PLAYER_WIN":
+        wsilver = _wave_silver(total_silver, wave_index, total_waves)
+        sbe = _assign_renown(rounds, wsilver)  # ▣ sobe por golpe
+        rank = "S" if is_tutorial else _rank_for(len(rounds))
+        stage_rank = {"stageIndex": wave_index, "rank": rank, "rounds": len(rounds), "improved": True}
+        reward_wave = {"waveIndex": wave_index, "silverTotal": wsilver, "itemsTotal": [],
+                       "silverByEnemy": sbe, "itemsByEnemy": {}}
+        if user is not None:
+            user["silver"] = int(user.get("silver") or 0) + wsilver
+    return phase, result, reward_wave, stage_rank, final
+
+
+def _finalize_journey(user, base_exp, items, drop_chars, drop_pets, reward_wave):
+    """Fim da jornada: aplica EXP/level-up, credita itens+cartas, devolve journeyCompletion."""
+    exp_details, energy_gain = _apply_exp(user, base_exp)
+    if user is not None:
+        if energy_gain:
+            user["energy"] = int(user.get("energy") or 0) + energy_gain
+        for dc in drop_chars:
+            import characters as _charlib
+            for _ in range(int(dc.get("amount", 1))):
+                _charlib.grant(user, str(dc["charactersId"]))
+    if reward_wave is not None:
+        reward_wave["itemsTotal"] = items  # itens totais entregues na onda final
+    return {"characters": drop_chars, "pets": drop_pets, "items": [],
+            "baseExp": base_exp, "vipExp": 0, "expDetails": exp_details}
+
+
+def _battle_obj(bid, body, status, phase, final, total_waves, cur_wave_index, next_phase, result, user):
+    return {"battleId": bid, "ownerUserId": (user.get("userId", "") if user else ""),
+            "battleType": body.get("battleType") or "JOURNEY", "targetId": body.get("targetId") or "",
+            "status": status, "currentPhaseId": phase["battlePhaseId"], "nextPhaseId": next_phase,
+            "result": (result if status == "CONCLUDED" else None), "replayVisibility": "PRIVATE",
+            "createdAt": _now_iso(), "lastUpdatedAt": _now_iso(), "expiresAt": None,
+            "opponentUserId": body.get("opponentUserId") or "", "serverId": body.get("serverId") or "S1",
+            "reviveSilverCost": 0, "isElite": bool(body.get("isElite")), "totalWaves": total_waves,
+            "currentWaveIndex": cur_wave_index, "rewardBank": {"journeyName": body.get("journeyName")},
+            "lockedTeamSnapshot": phase["initialSnapshot"], "currentSnapshot": final,
+            "battleStats": phase["phaseStats"]}
+
+
+def run_battle(body, user=None):
     btype = (body.get("battleType") or "JOURNEY")
-    pvp = str(btype).upper() in ("RANK", "RANKED", "ARENA", "DOJO", "DUEL5", "PVP")
+    is_journey = str(btype).upper() == "JOURNEY"
+    target_id = body.get("targetId") or ""
+    is_tutorial = str(target_id) == "Mission0"
     max_rounds = body.get("maxRounds")
-    # 1a batalha do tutorial (Mission0) = vitoria garantida: protege o time do jogador
-    is_tutorial = str(body.get("targetId") or "") == "Mission0"
-    initial, rounds, final, result = simulate(players, enemies, pvp=pvp, max_rounds=max_rounds,
-                                              protect_players=is_tutorial)
+    rng = random.Random()
+
+    players = _mk_players(body.get("playerTeam"), body)
+    eraw = body.get("enemyTeam") or []
+    if not eraw and is_journey:
+        eraw = _resolve_enemies(target_id, body.get("difficulty"), body=body)
+    enemies = [_mk_card(e, "ENEMY", i) for i, e in enumerate(eraw)]
+
+    journey = _find_journey(body) if is_journey else None
+    total_waves = len(journey["stages"]) if (journey and journey.get("stages")) else int(body.get("totalWaves") or 1)
+
+    # recompensa total da jornada rolada UMA vez (distribuida por onda; itens/cartas no fim)
+    if journey:
+        smin = int(journey.get("minSilverReward") or 0)
+        smax = int(journey.get("maxSilverReward") or smin)
+        total_silver = rng.randint(smin, smax) if smax > smin else smin
+        base_exp = int(journey.get("expReward") or total_silver)
+        items, drop_chars, drop_pets = _roll_reward_list(journey.get("rewards"), rng)
+    else:
+        total_silver, items = _stage_reward(target_id, enemies)
+        base_exp, drop_chars, drop_pets = total_silver, [], []
 
     bid = str(uuid.uuid4())
-    phase_id = f"{bid}-ph1"
-    stats = {"byBattleCard": [], "totals": {
-        "damageDoneByPlayer": 0, "damageDoneByEnemy": 0, "healingDoneByPlayer": 0, "healingDoneByEnemy": 0,
-        "buffsAppliedByPlayer": 0, "buffsAppliedByEnemy": 0, "debuffsAppliedByPlayer": 0, "debuffsAppliedByEnemy": 0}}
-    phase = {"battlePhaseId": phase_id, "phaseNumber": 1, "status": "COMPLETED",
-             "maxRounds": int(max_rounds or _C["maxRounds"]), "initialSnapshot": initial,
-             "rounds": rounds, "finalSnapshot": final, "phaseStats": stats, "result": result}
-    battle = {"battleId": bid, "ownerUserId": "", "battleType": btype,
-              "targetId": body.get("targetId") or "", "status": "COMPLETED", "currentPhaseId": phase_id,
-              "nextPhaseId": None, "result": result, "replayVisibility": "PRIVATE", "createdAt": _now_iso(),
-              "lastUpdatedAt": _now_iso(), "expiresAt": None, "opponentUserId": body.get("opponentUserId") or "",
-              "serverId": body.get("serverId") or "local-1", "reviveSilverCost": 0, "isElite": bool(body.get("isElite")),
-              "totalWaves": int(body.get("totalWaves") or 1), "currentWaveIndex": 0,
-              "rewardBank": {"journeyName": body.get("journeyName")}, "lockedTeamSnapshot": initial,
-              "currentSnapshot": final, "battleStats": stats}
-    # energia: debita o custo do estagio; devolve energyBalance (apos custo, antes do
-    # credito de level-up, como no oficial). O credito de level-up vai pro saldo do user.
     energy_balance = None
     if user is not None:
-        cost = _energy_cost(body.get("targetId"))
-        user["energy"] = max(0, int(user.get("energy") or 0) - cost)
+        user["energy"] = max(0, int(user.get("energy") or 0) - _energy_cost(target_id))
         energy_balance = int(user["energy"])
 
-    # recompensa de jornada (so em vitoria de JOURNEY). EXP/level-up concedidos aqui
-    # (expDetails), prata == baseExp, itens exatos das missoes capturadas.
-    journey_reward_wave = None
-    journey_completion = None
-    journey_stage_rank = None
-    if str(btype).upper() == "JOURNEY" and result == "PLAYER_WIN":
-        rng = random.Random()
-        journey = _find_journey(body)
-        if journey:
-            # EXATO do config oficial: silver, exp e drops (itens/personagens) da jornada
-            smin = int(journey.get("minSilverReward") or 0)
-            smax = int(journey.get("maxSilverReward") or smin)
-            silver = rng.randint(smin, smax) if smax > smin else smin
-            base_exp = int(journey.get("expReward") or silver)
-            items, drop_chars, drop_pets = _roll_reward_list(journey.get("rewards"), rng)
-        else:
-            # fallback: missao sem config oficial -> prata aproximada pelos inimigos
-            silver, items = _stage_reward(body.get("targetId"), enemies)
-            base_exp = silver
-            drop_chars, drop_pets = [], []
-        silver_by_enemy = _assign_renown(rounds, silver)  # ▣ sobe por golpe
-        # tutorial oficial e sempre S; nas demais, rank por rodadas (aprox: meu motor
-        # leva mais rodadas que o original, entao o rank nao-tutorial e aproximado).
-        rank = "S" if is_tutorial else _rank_for(len(rounds))
-        wave_idx = int(body.get("currentWaveIndex") or 0)
-        exp_details, energy_gain = _apply_exp(user, base_exp)
-        if user is not None:
-            if energy_gain:
-                user["energy"] = int(user.get("energy") or 0) + energy_gain  # energia do level-up
-            user["silver"] = int(user.get("silver") or 0) + silver           # credita a prata
-            for dc in drop_chars:                                            # concede carta dropada
-                import characters as _charlib
-                for _ in range(int(dc.get("amount", 1))):
-                    _charlib.grant(user, str(dc["charactersId"]))
-        journey_stage_rank = {"stageIndex": wave_idx, "rank": rank,
-                              "rounds": len(rounds), "improved": True}
-        journey_completion = {"characters": drop_chars, "pets": drop_pets, "items": [],
-                              "baseExp": base_exp, "vipExp": 0, "expDetails": exp_details}
-        journey_reward_wave = {"waveIndex": wave_idx, "silverTotal": silver, "itemsTotal": items,
-                               "silverByEnemy": silver_by_enemy, "itemsByEnemy": {}}
+    phase, result, reward_wave, stage_rank, final = _phase_and_reward(
+        players, enemies, body, 0, total_waves, is_tutorial, max_rounds, total_silver, user)
 
+    completion = None
+    multi = is_journey and total_waves > 1 and result == "PLAYER_WIN"
+    if multi:
+        status, next_phase, cur_wave = "IN_PROGRESS", "phase_002", 1
+        if user is not None:
+            user["activeBattle"] = {"battleId": bid, "journeyName": body.get("journeyName"),
+                                    "targetId": target_id, "totalWaves": total_waves, "currentWave": 1,
+                                    "playerRaw": body.get("playerTeam") or [], "friendHelper": body.get("friendHelper"),
+                                    "totalSilver": total_silver, "baseExp": base_exp,
+                                    "items": items, "chars": drop_chars, "pets": drop_pets,
+                                    "serverId": body.get("serverId")}
+    else:
+        status, next_phase, cur_wave = "CONCLUDED", None, 0
+        if is_journey and result == "PLAYER_WIN":
+            completion = _finalize_journey(user, base_exp, items, drop_chars, drop_pets, reward_wave)
+
+    battle = _battle_obj(bid, body, status, phase, final, total_waves, cur_wave, next_phase, result, user)
     return {"success": True, "error": None, "code": None, "battle": battle, "phase": phase,
-            "rankedReward": None, "journeyRewardWave": journey_reward_wave,
-            "journeyCompletion": journey_completion, "journeyStageRank": journey_stage_rank,
-            "journeyRewardsAccumulated": None, "energyBalance": energy_balance,
-            "eliteAttemptsUsed": None, "towerOutcome": None}
+            "rankedReward": None, "journeyRewardWave": reward_wave, "journeyCompletion": completion,
+            "journeyStageRank": stage_rank, "journeyRewardsAccumulated": None,
+            "energyBalance": energy_balance, "eliteAttemptsUsed": None, "towerOutcome": None}
 
 
 @router.post("/start")
@@ -611,8 +657,58 @@ async def start(request: Request):
     u = find_user(db, request)
     resp = run_battle(body, user=u)
     if u is not None:
-        save(db)  # persiste nivel/exp/energia/silver creditados na batalha
+        save(db)  # persiste nivel/exp/energia/silver/activeBattle
     return resp
+
+
+@router.post("/{battle_id}/phases/resolve")   # ondas seguintes de jornada multi-wave
+async def resolve(battle_id: str, request: Request):
+    from main import load, save, find_user
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    db = load()
+    u = find_user(db, request)
+    st = (u or {}).get("activeBattle") if u else None
+    if not u or not st or st.get("battleId") != battle_id:
+        return {"success": False, "error": "NO_ACTIVE_BATTLE", "code": None, "battle": None,
+                "phase": None, "journeyRewardWave": None, "journeyCompletion": None,
+                "journeyStageRank": None, "journeyRewardsAccumulated": None, "energyBalance": None,
+                "eliteAttemptsUsed": None, "towerOutcome": None}
+    wave = int(st.get("currentWave") or 1)
+    total_waves = int(st.get("totalWaves") or 1)
+    journey = _JO_BY_NAME.get(st.get("journeyName"))
+    jbody = {"battleType": "JOURNEY", "journeyName": st.get("journeyName"), "targetId": st.get("targetId"),
+             "currentWaveIndex": wave, "friendHelper": st.get("friendHelper"),
+             "playerTeam": st.get("playerRaw"), "serverId": st.get("serverId")}
+    players = _mk_players(st.get("playerRaw"), jbody)
+    enemies_raw = _enemies_from_journey(journey, wave) if journey else []
+    enemies = [_mk_card(e, "ENEMY", i) for i, e in enumerate(enemies_raw)]
+
+    phase, result, reward_wave, stage_rank, final = _phase_and_reward(
+        players, enemies, jbody, wave, total_waves, False, body.get("maxRounds"),
+        int(st.get("totalSilver") or 0), u)
+
+    completion = None
+    if result != "PLAYER_WIN":
+        status, next_phase, cur_wave = "CONCLUDED", None, wave
+        u.pop("activeBattle", None)
+    elif wave >= total_waves - 1:                       # ultima onda vencida
+        status, next_phase, cur_wave = "CONCLUDED", None, wave
+        completion = _finalize_journey(u, int(st.get("baseExp") or 0), st.get("items") or [],
+                                       st.get("chars") or [], st.get("pets") or [], reward_wave)
+        u.pop("activeBattle", None)
+    else:
+        status, next_phase, cur_wave = "IN_PROGRESS", "phase_%03d" % (wave + 2), wave + 1
+        st["currentWave"] = wave + 1
+
+    battle = _battle_obj(battle_id, jbody, status, phase, final, total_waves, cur_wave, next_phase, result, u)
+    save(db)
+    return {"success": True, "error": None, "code": None, "battle": battle, "phase": phase,
+            "rankedReward": None, "journeyRewardWave": reward_wave, "journeyCompletion": completion,
+            "journeyStageRank": stage_rank, "journeyRewardsAccumulated": None,
+            "energyBalance": int(u.get("energy") or 0), "eliteAttemptsUsed": None, "towerOutcome": None}
 
 
 @router.get("/active")
