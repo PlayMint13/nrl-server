@@ -48,6 +48,59 @@ try:
 except Exception:
     _BOSSES = {}
 
+# Config OFICIAL de jornadas (captura real do servidor: 341 jornadas com inimigos +
+# rewards exatos). Chave unica = `name` (BossData_X[j-s]); o corpo da batalha manda
+# `journeyName` = esse name. missionNumber = o "[j-s]" dentro do name.
+import re as _re
+try:
+    _off = json.load(open(BASE / "data" / "journeys_official.json", encoding="utf-8"))
+    _JO_LIST = _off.get("journeys", _off) if isinstance(_off, dict) else _off
+except Exception:
+    _JO_LIST = []
+_JO_BY_NAME = {j.get("name"): j for j in _JO_LIST if j.get("name")}
+_JO_BY_MISSION = {}
+for _j in _JO_LIST:
+    _m = _re.search(r"\[([^\]]+)\]", _j.get("name", "") or "")
+    if _m and _m.group(1) not in _JO_BY_MISSION:
+        _JO_BY_MISSION[_m.group(1)] = _j
+# tutorial: targetId "Mission0" == missao "1-1" (BossData_Anbu[1-1])
+_TUTORIAL_JOURNEY_NAME = "BossData_Anbu[1-1]"
+
+
+def _find_journey(body):
+    """Acha a jornada no config oficial pelo journeyName (chave unica) ou pelo targetId
+    (tutorial 'Mission0' -> Anbu[1-1]; senao pelo missionNumber '[j-s]')."""
+    name = body.get("journeyName")
+    if name and name in _JO_BY_NAME:
+        return _JO_BY_NAME[name]
+    tgt = str(body.get("targetId") or "")
+    if tgt == "Mission0":
+        return _JO_BY_NAME.get(_TUTORIAL_JOURNEY_NAME)
+    return _JO_BY_MISSION.get(tgt)
+
+
+def _roll_reward_list(rewards, rng):
+    """Rola a lista `rewards` do config oficial (chance + amount ponderado) e separa em
+    (itens, personagens, pets). amountWeights/amountMin/amountMax definem a quantidade."""
+    items, chars, pets = [], [], []
+    for r in rewards or []:
+        if rng.random() > float(r.get("chance", 1)):
+            continue
+        amin, amax = r.get("amountMin"), r.get("amountMax")
+        weights = r.get("amountWeights")
+        if amin is not None and amax is not None:
+            choices = list(range(int(amin), int(amax) + 1))
+            amount = rng.choices(choices, weights=weights)[0] if weights else rng.choice(choices)
+        else:
+            amount = int(r.get("amount", 1))
+        if r.get("charactersId"):
+            chars.append({"charactersId": str(r["charactersId"]), "amount": int(amount)})
+        elif r.get("petId"):
+            pets.append({"petId": str(r["petId"]), "amount": int(amount)})
+        elif r.get("itemId"):
+            items.append({"itemId": str(r["itemId"]), "amount": int(amount)})
+    return items, chars, pets
+
 # Mapa bossId do tutorial -> chave em boss_enemies. MEDIDO na CampaignConfig
 # (Journey_00 "mission1", boss "Mission0", missionNumber "1-1") e confirmado pela
 # chave [1-1] do boss_enemies: BossData_Anbu[1-1] = 3x Ninja Anbu (6003), 1 wave.
@@ -66,15 +119,34 @@ def _enemies_from_boss(boss_key, wave_index=0, level=1):
              "level": level, "slot": e.get("slot")} for e in wave]
 
 
-def _resolve_enemies(target_id, difficulty=None):
-    """Resolve o time inimigo quando o cliente manda enemyTeam vazio (ele espera o
-    servidor preencher pelo targetId). Tutorial (targetId 'Mission0') -> boss
-    BossData_Anbu[1-1]. Senao tenta casar a stage por id em journeys_config."""
+def _enemies_from_journey(journey, wave_index=0):
+    """Inimigos da jornada oficial (stages[wave].enemies)."""
+    stages = (journey or {}).get("stages") or []
+    if not stages:
+        return []
+    st = stages[min(wave_index, len(stages) - 1)]
+    lvl = st.get("level") or 1
+    out = []
+    for i, e in enumerate(st.get("enemies", [])):
+        out.append({"catalogId": str(e.get("characterId")), "star": e.get("star"),
+                    "level": lvl, "slot": e.get("slot", i)})
+    return out
+
+
+def _resolve_enemies(target_id, difficulty=None, body=None):
+    """Resolve o time inimigo quando o cliente manda enemyTeam vazio. Prioridade:
+    1) config OFICIAL de jornadas (por journeyName/targetId) -> inimigos exatos;
+    2) fallback: boss_enemies (tutorial Mission0) ou journeys_config legado."""
+    j = _find_journey(body or {"targetId": target_id})
+    if j:
+        en = _enemies_from_journey(j, int((body or {}).get("currentWaveIndex") or 0))
+        if en:
+            return en
     tgt = str(target_id or "")
     if tgt == "Mission0":
         return _enemies_from_boss(_TUTORIAL_BOSS_KEY, 0, 1)
-    for j in _JOURNEYS:
-        for st in j.get("stages", []):
+    for jj in _JOURNEYS:
+        for st in jj.get("stages", []):
             if str(st.get("id")) == tgt:
                 lvl = st.get("level") or 1
                 return [{"catalogId": str(e.get("characterId")), "star": e.get("star"),
@@ -415,9 +487,13 @@ def _apply_exp(user, base_exp):
 
 
 def _energy_cost(target_id):
-    key = _MISSION_ALIAS.get(str(target_id or ""), str(target_id or ""))
-    for j in _JOURNEYS:
-        for st in j.get("stages", []):
+    tgt = str(target_id or "")
+    j = _JO_BY_NAME.get(_TUTORIAL_JOURNEY_NAME) if tgt == "Mission0" else _JO_BY_MISSION.get(tgt)
+    if j and j.get("energyCost") is not None:
+        return int(j.get("energyCost"))
+    key = _MISSION_ALIAS.get(tgt, tgt)
+    for jj in _JOURNEYS:
+        for st in jj.get("stages", []):
             if str(st.get("id")) == key:
                 return int(st.get("energyCost") or 6)
     return 6  # 1-1 custa 6 (captura oficial)
@@ -429,7 +505,7 @@ def run_battle(body, user=None):
     btype_pre = str(body.get("battleType") or "JOURNEY").upper()
     # cliente manda enemyTeam vazio em jornada/tutorial -> servidor resolve pelo targetId
     if not eraw and btype_pre == "JOURNEY":
-        eraw = _resolve_enemies(body.get("targetId"), body.get("difficulty") or body.get("dificuldade"))
+        eraw = _resolve_enemies(body.get("targetId"), body.get("difficulty") or body.get("dificuldade"), body=body)
     # friendHelper (aliado do tutorial) luta do lado do jogador. Medido na RE:
     # TutorialAlly.CatalogId = "6013" (Naruto), SlotPreferido = 5.
     fh = body.get("friendHelper")
@@ -479,25 +555,40 @@ def run_battle(body, user=None):
     journey_completion = None
     journey_stage_rank = None
     if str(btype).upper() == "JOURNEY" and result == "PLAYER_WIN":
-        silver, items = _stage_reward(body.get("targetId"), enemies)
-        base_exp = silver  # medido: baseExp == silverTotal
+        rng = random.Random()
+        journey = _find_journey(body)
+        if journey:
+            # EXATO do config oficial: silver, exp e drops (itens/personagens) da jornada
+            smin = int(journey.get("minSilverReward") or 0)
+            smax = int(journey.get("maxSilverReward") or smin)
+            silver = rng.randint(smin, smax) if smax > smin else smin
+            base_exp = int(journey.get("expReward") or silver)
+            items, drop_chars, drop_pets = _roll_reward_list(journey.get("rewards"), rng)
+        else:
+            # fallback: missao sem config oficial -> prata aproximada pelos inimigos
+            silver, items = _stage_reward(body.get("targetId"), enemies)
+            base_exp = silver
+            drop_chars, drop_pets = [], []
         silver_by_enemy = _assign_renown(rounds, silver)  # ▣ sobe por golpe
         # tutorial oficial e sempre S; nas demais, rank por rodadas (aprox: meu motor
         # leva mais rodadas que o original, entao o rank nao-tutorial e aproximado).
         rank = "S" if is_tutorial else _rank_for(len(rounds))
         wave_idx = int(body.get("currentWaveIndex") or 0)
         exp_details, energy_gain = _apply_exp(user, base_exp)
-        if user is not None and energy_gain:
-            user["energy"] = int(user.get("energy") or 0) + energy_gain  # credita energia do level-up
+        if user is not None:
+            if energy_gain:
+                user["energy"] = int(user.get("energy") or 0) + energy_gain  # energia do level-up
+            user["silver"] = int(user.get("silver") or 0) + silver           # credita a prata
+            for dc in drop_chars:                                            # concede carta dropada
+                import characters as _charlib
+                for _ in range(int(dc.get("amount", 1))):
+                    _charlib.grant(user, str(dc["charactersId"]))
         journey_stage_rank = {"stageIndex": wave_idx, "rank": rank,
                               "rounds": len(rounds), "improved": True}
-        journey_completion = {"characters": [], "pets": [], "items": [], "baseExp": base_exp,
-                              "vipExp": 0, "expDetails": exp_details}
+        journey_completion = {"characters": drop_chars, "pets": drop_pets, "items": [],
+                              "baseExp": base_exp, "vipExp": 0, "expDetails": exp_details}
         journey_reward_wave = {"waveIndex": wave_idx, "silverTotal": silver, "itemsTotal": items,
                                "silverByEnemy": silver_by_enemy, "itemsByEnemy": {}}
-        # credita a prata no saldo do jogador
-        if user is not None:
-            user["silver"] = int(user.get("silver") or 0) + silver
 
     return {"success": True, "error": None, "code": None, "battle": battle, "phase": phase,
             "rankedReward": None, "journeyRewardWave": journey_reward_wave,

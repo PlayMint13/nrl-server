@@ -344,8 +344,9 @@ async def user_create(request: Request):
         acc = "anon:" + str(uuid.uuid4())
     user_id = str(uuid.uuid4())
     db["users"][user_id] = {"userId": user_id, "accountUserId": acc, "nickname": body.get("nickname") or "Ninja",
-                            "starterId": body.get("starterId"), "nivel": 1, "exp": 0, "gold": 0, "silver": 0,
-                            "energy": 100, "createdMs": now_ms(), "characters": []}
+                            "starterId": body.get("starterId"), "nivel": 1, "exp": 0,
+                            "gold": 3000, "silver": 20000, "energy": 480,  # saldos iniciais oficiais (user_state nivel1)
+                            "createdMs": now_ms(), "characters": []}
     # Se o starter ja veio na criacao (fluxo direto), aplica a escolha agora.
     # No fluxo newbie vem deferStarter=true -> NAO monta time fixo; espera user/starter.
     if body.get("starterId") and not body.get("deferStarter"):
