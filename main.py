@@ -406,5 +406,8 @@ app.include_router(tutorial.router)   # tutorial/flags: persiste progresso do on
 import experience
 app.include_router(experience.router) # experience/process: EXP -> nivel/level-up, ANTES do autostub
 
+import shop
+app.include_router(shop.router)       # game/shop/*: invocacao (banner/summon), ANTES do autostub
+
 import autostub
 app.include_router(autostub.router)
