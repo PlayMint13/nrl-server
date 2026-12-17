@@ -410,6 +410,9 @@ app.include_router(experience.router) # experience/process: EXP -> nivel/level-u
 import shop
 app.include_router(shop.router)       # game/shop/*: invocacao (banner/summon), ANTES do autostub
 
+import static_official
+app.include_router(static_official.router)  # catalogos/configs globais verbatim (oficial), ANTES do autostub
+
 import mail
 app.include_router(mail.router)       # mails/*: correio (inbox vazio), ANTES do autostub
 
