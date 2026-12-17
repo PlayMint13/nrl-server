@@ -258,6 +258,22 @@ def debug_battles():
     return {"count": len(out), "battles": out}
 
 
+# Reset de contas para teste. Opera EM PROCESSO (load/save) -> zera tambem o _DB_CACHE,
+# entao nao precisa de restart: a proxima re-onboard ja ve users vazio (exists:false).
+RESET_TOKEN = os.environ.get("RESET_TOKEN", "ks_nexus_reset_8f3a")
+
+
+@app.post("/api/_debug/reset")
+async def debug_reset(request: Request):
+    if request.query_params.get("t") != RESET_TOKEN:
+        return {"ok": False, "error": "forbidden"}
+    db = load()
+    nu = len(db.get("users", {})); ns = len(db.get("sessions", {}))
+    db["users"] = {}; db["sessions"] = {}
+    save(db)  # grava origem + atualiza _DB_CACHE para o db vazio (flush do cache quente)
+    return {"ok": True, "cleared_users": nu, "cleared_sessions": ns}
+
+
 # ---- servidor ----------------------------------------------------------------
 @app.get("/api/server/status")
 def server_status():
