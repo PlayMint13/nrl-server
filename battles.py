@@ -452,12 +452,14 @@ def _assign_renown(rounds, total_silver):
 
 
 def _rank_for(rounds_count):
-    # EXATO da captura: S com 2-4 rodadas, A com 5-6. B/C nao observados (fit).
+    # Limiares da captura oficial: S 2-4, A 5-6, B 7, C 10 (8-9 inferidos: B<=9, C>=10).
+    # OBS: meu motor leva mais rodadas que o original, entao o rank nao-tutorial ainda
+    # fica aproximado (o numero de rodadas da minha simulacao difere do oficial).
     if rounds_count <= 4:
         return "S"
     if rounds_count <= 6:
         return "A"
-    if rounds_count <= 8:
+    if rounds_count <= 9:
         return "B"
     return "C"
 
