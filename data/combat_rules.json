@@ -46,10 +46,10 @@
    "calibrado": true
   },
   "DashDirectStrike_": {
-   "mult": 0.7514,
+   "mult": 0.739,
    "kind": "BASIC",
    "target": "SINGLE",
-   "n": 22,
+   "n": 25,
    "calibrado": true
   },
   "Action_Hot": {
@@ -95,14 +95,14 @@
    "calibrado": true
   },
   "Action_GaaraShuriken": {
-   "mult": 0.6802,
+   "mult": 0.782,
    "kind": "BASIC",
    "target": "SINGLE",
-   "n": 14,
+   "n": 8,
    "calibrado": true
   },
   "Action_Kunai": {
-   "mult": 0.7599,
+   "mult": 0.792,
    "kind": "BASIC",
    "target": "SINGLE",
    "n": 11,
@@ -172,12 +172,11 @@
    "calibrado": false
   },
   "Action_MeiGata": {
-   "mult": 0.78,
+   "mult": 0.827,
    "kind": "SPECIAL",
    "target": "AOE",
-   "n": 17,
-   "calibrado": true,
-   "fonte": "pve_capture"
+   "n": 45,
+   "calibrado": true
   },
   "Action_OnokiJinton": {
    "mult": 0.959,
@@ -188,20 +187,25 @@
    "fonte": "pve_capture"
   },
   "Action_ShikamaruKagemane": {
-   "mult": 0.973,
+   "mult": 1.259,
    "kind": "SPECIAL",
-   "target": "SINGLE",
-   "n": 3,
-   "calibrado": false,
-   "fonte": "pve_capture"
+   "target": "AOE",
+   "n": 21,
+   "calibrado": true
   },
   "DashDirectStrike_Rasengan": {
-   "mult": 0.697,
+   "mult": 0.711,
    "kind": "SPECIAL",
    "target": "SINGLE",
-   "n": 2,
-   "calibrado": false,
-   "fonte": "pve_capture"
+   "n": 5,
+   "calibrado": true
+  },
+  "KibaDashColumn_": {
+   "mult": 0.772,
+   "kind": "SPECIAL",
+   "target": "SINGLE",
+   "n": 5,
+   "calibrado": true
   }
  },
  "healMultiplier": {

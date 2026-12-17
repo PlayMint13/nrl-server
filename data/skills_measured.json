@@ -1,0 +1,22 @@
+{
+ "6012": {
+  "basic": "Action_Kunai",
+  "special": "Action_ShikamaruKagemane"
+ },
+ "6126": {
+  "basic": "DashDirectStrike_",
+  "special": "DashDirectStrike_Rasengan"
+ },
+ "6153": {
+  "basic": "Action_GaaraShuriken",
+  "special": "KibaDashColumn_"
+ },
+ "6119": {
+  "basic": "ActionData_CureBasic",
+  "special": "ActionData_Cure"
+ },
+ "6003": {
+  "basic": "DashDirectStrike_",
+  "special": "Action_MeiGata"
+ }
+}

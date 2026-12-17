@@ -38,6 +38,12 @@ try:
 except Exception:
     _CAT = {}
 
+# mapa char->{basic,special} MEDIDO nos replays oficiais (gerado dos logs de combate).
+try:
+    _MEASURED_SKILLS = json.load(open(BASE / "data" / "skills_measured.json", encoding="utf-8"))
+except Exception:
+    _MEASURED_SKILLS = {}
+
 try:
     _JOURNEYS = json.load(open(BASE / "data" / "journeys_config.json", encoding="utf-8"))
 except Exception:
@@ -188,6 +194,12 @@ def _f_defense(defense):
 
 
 def _card_skills(catalog_id):
+    # 1) mapa MEDIDO nos replays oficiais (char->basic/special) tem prioridade: o catalogo
+    #    traz specials errados p/ varios chars (ex.: 6012 special=Action_Shino, mas no combate
+    #    usa Action_ShikamaruKagemane). So cobre os chars observados; o resto cai no catalogo.
+    m = _MEASURED_SKILLS.get(str(catalog_id))
+    if m:
+        return m.get("basic") or "DashDirectStrike_", m.get("special") or ""
     c = _CAT.get(str(catalog_id), {})
     sk = c.get("skills") or {}
     basic = sk.get("basic1") or sk.get("basic") or sk.get("basic2") or "DashDirectStrike_"
@@ -317,7 +329,9 @@ def simulate(players, enemies, pvp=False, max_rounds=None, protect_players=False
         return tgt_logs
 
     def act(card, rnum):
-        is_special = (rnum % int(_C["specialEvery"]) == 0) and bool(card["special"])
+        # special ABRE o combate: rodadas 1,4,7... = (rnum-1) % 3 == 0 (medido nos replays
+        # oficiais; antes era rnum%3 -> especiais nas rodadas 3,6,9, atrasando o AoE).
+        is_special = ((rnum - 1) % int(_C["specialEvery"]) == 0) and bool(card["special"])
         skill_id = card["special"] if is_special else card["basic"]
         allies = players if card["side"] == "PLAYER" else enemies
         foes = enemies if card["side"] == "PLAYER" else players
@@ -340,7 +354,9 @@ def simulate(players, enemies, pvp=False, max_rounds=None, protect_players=False
         else:
             sk = _RULES["skillMultiplier"].get(skill_id, {})
             if is_special and sk.get("target") == "AOE":
-                targets = _living(foes)
+                # AoE acerta no MAXIMO 3 alvos (os da frente, por slot) — medido nos replays
+                # (Kagemane com 5 inimigos vivos atingiu so 3).
+                targets = sorted(_living(foes), key=lambda c: c["slot"])[:3]
             else:
                 ft = _front_target(foes)
                 targets = [ft] if ft else []
