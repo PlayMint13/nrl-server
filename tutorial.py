@@ -6,11 +6,22 @@
 #   UserTutorialState { firstTime, dojoUnlock, bijuuUnlock, journeyRankRewards,
 #                       equipmentUnlock, eliteUnlock, conv:List<string> }
 #
-# Flags observados no binario: newbie.started, newbie.nickname, newbie.team,
-#   newbie.card_revealed, newbie.fight1, newbie.fight2, newbie.seven_day.
-# Guardamos TODOS os flags/convs que o cliente mandar (nao inventamos). O user/state
-# reflete conv[] e firstTime reais; os unlocks sao derivados dos flags conhecidos
-# (se o nome exato do flag nao casar, fica false — mesmo efeito do stub, sem inventar).
+# FLAGS REAIS (medidos em libil2cpp.so, nao chutados):
+#   TutorialProgress.ImportServerFlags le estas chaves do bloco tutorial:
+#     firstTime, dojoUnlock, equipmentUnlock, eliteUnlock, bijuuUnlock,
+#     journeyRankRewards  (todas BOOLEAN) + conv (List<string>).
+#   O nome do flag de conclusao vem de TutorialScript.completeFlagOnFinish,
+#   cuja tooltip diz textualmente: '("firstTime" | "dojoUnlock" | vazio)'.
+#   O cliente envia esse nome via MarkDone -> SetFlagAsync (POST tutorial/flags
+#   com JsonProperty "flag"). Guardamos o nome EXATO que o cliente mandar e
+#   devolvemos aqui 1:1. Os nomes antigos newbie.* eram chute e estavam errados.
+#
+# SEMANTICA MEDIDA (critica): ImportServerFlags so grava no PlayerPrefs quando o
+#   valor vem TRUE; FALSE e ignorado (nao reseta). A chave e por usuario
+#   ("Tutorial_<userId>_<flag>"), logo o estado e POR CONTA. Entao:
+#     firstTime=false => mostra o tutorial guiado (conta nova)
+#     firstTime=true  => tutorial ja concluido, pula (so apos o cliente enviar
+#                        o flag "firstTime" no fim do script newbie).
 from fastapi import APIRouter, Request
 
 router = APIRouter()
@@ -29,13 +40,14 @@ def tutorial_state(u):
     flags = set(t.get("flags", []))
     convs = list(t.get("convs", []))
     return {
-        # firstTime cai pra false assim que o funil comeca (newbie.started/nickname)
-        "firstTime": not (flags & {"newbie.started", "newbie.nickname"}),
-        "dojoUnlock": "newbie.dojo" in flags,
-        "bijuuUnlock": "newbie.bijuu" in flags,
-        "journeyRankRewards": "newbie.journey_rank" in flags,
-        "equipmentUnlock": "newbie.equipment" in flags,
-        "eliteUnlock": "newbie.elite" in flags,
+        # true SO quando o cliente enviou o flag de conclusao "firstTime"
+        # (fim do script newbie). Conta nova (sem flags) => false => tutorial roda.
+        "firstTime": "firstTime" in flags,
+        "dojoUnlock": "dojoUnlock" in flags,
+        "bijuuUnlock": "bijuuUnlock" in flags,
+        "journeyRankRewards": "journeyRankRewards" in flags,
+        "equipmentUnlock": "equipmentUnlock" in flags,
+        "eliteUnlock": "eliteUnlock" in flags,
         "conv": convs,
     }
 
