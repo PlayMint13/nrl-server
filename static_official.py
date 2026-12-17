@@ -24,6 +24,10 @@ _ROUTES = {
     "/api/store/trade/current": "store_trade_current.json",            # evento de troca atual
     "/api/items/catalog": "bag_items_catalog.json",                    # catálogo de itens (442)
     "/api/leadership/config": "leadership_config.json",                # cap de liderança por nível (capBase=80, capPerLevel=1) + custo por estrela
+    "/api/rewards/seven-day/config": "rewards_seven_day_config.json",  # config do login de 7 dias
+    "/api/rewards/mensal-checkin/config": "rewards_mensal_checkin_config.json",  # check-in mensal
+    "/api/rewards/survival/config": "rewards_survival_config.json",    # recompensas do survival
+    "/api/runtime-config/client": "runtime_config_client.json",        # config de runtime do cliente (textos, flags)
 }
 
 # cache em memória (dados globais imutáveis)
