@@ -9,7 +9,7 @@ FORMULAS (nivel -> atributos, custo de exp, estrelas) sao DESCONHECIDAS: aqui os
 finais = stats base do catalogo (placeholder), custos = 0. Marcado como nao calibrado.
 Nao implementado (formulas desconhecidas): exp/add, star/upgrade, skill/train, decompose-batch.
 """
-import json, uuid
+import json, uuid, random
 from pathlib import Path
 from fastapi import APIRouter, Request
 import stats as statlib
@@ -65,15 +65,24 @@ def ensure_team(user):
 
 
 def set_starter(user, chosen_id):
-    """Aplica a escolha do starter: concede APENAS o personagem escolhido (1 so),
-    como lider no slot 0. No original voce ganha so o starter que escolheu.
-    Reseta o time inicial (so e chamado no onboarding, sem progresso ainda)."""
+    """Aplica a escolha do starter: o escolhido vira lider (slot 0) e, junto, o time
+    inicial do tutorial recebe 2 ninjas ALEATORIOS (slots 1 e 2). No original a
+    primeira batalha tem starter + Naruto (friendHelper, client-side) + 2 companheiros
+    aleatorios; como o cliente monta o playerTeam a partir do roster, os 2 precisam
+    estar no time. Sorteio exclui os 3 starters (voce so leva o que escolheu entre
+    eles) e o 6013 (Naruto ja e o friendHelper). Reseta o time (so roda no onboarding)."""
     chosen_id = str(chosen_id)
     user["characters"] = []
     ch = grant(user, chosen_id)
     ch["slot"] = 0
     user["leaderUID"] = ch["uid"]
     user["starterId"] = chosen_id
+    # companheiros aleatorios do time inicial
+    excluir = set(STARTERS) | {"6013", chosen_id}
+    pool = [c["id"] for c in catalog() if str(c.get("id")) not in excluir]
+    for i, cid in enumerate(random.sample(pool, min(2, len(pool))), start=1):
+        comp = grant(user, cid)
+        comp["slot"] = i
     return user
 
 
