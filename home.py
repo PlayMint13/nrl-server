@@ -137,8 +137,15 @@ def pets_promote_config():
 # ---- BAG ----------------------------------------------------------------------
 
 @router.get("/api/bag")                    # GetBagResponse
-def bag_get():
-    return {"success": True, "items": [], "slotsBag": 0, "maxSlots": 200}
+def bag_get(request: Request):
+    """Bag REAL do usuario: itens creditados nas batalhas (user['bag'] = {id: qtd}).
+    Shape oficial: items:[{id, Quantidade}], maxSlots=98 (medido em conta1_bag)."""
+    from main import load, find_user
+    db = load()
+    u = find_user(db, request) or _find_user_path(db, request, None)  # token Firebase, senao header/unico
+    bag = (u or {}).get("bag", {})
+    items = [{"id": str(k), "Quantidade": int(v)} for k, v in bag.items() if int(v) > 0]
+    return {"success": True, "items": items, "slotsBag": 0, "maxSlots": 98}
 
 
 # ---- PARTNERS -----------------------------------------------------------------

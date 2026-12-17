@@ -564,6 +564,14 @@ def _finalize_journey(user, base_exp, items, drop_chars, drop_pets, reward_wave)
     if user is not None:
         if energy_gain:
             user["energy"] = int(user.get("energy") or 0) + energy_gain
+        # credita os itens dropados na bag do usuario (user['bag'] = {id: qtd}).
+        # Sem isso a batalha mostrava os itens no resultado mas /api/bag vinha vazio.
+        bag = user.setdefault("bag", {})
+        for it in (items or []):
+            iid = str(it.get("itemId") or it.get("id") or "")
+            amt = int(it.get("amount") or it.get("Quantidade") or 0)
+            if iid and amt:
+                bag[iid] = int(bag.get(iid, 0)) + amt
         for dc in drop_chars:
             import characters as _charlib
             for _ in range(int(dc.get("amount", 1))):
