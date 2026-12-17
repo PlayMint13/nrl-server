@@ -82,12 +82,39 @@ def set_starter(user, chosen_id):
     ch["slot"] = 0
     user["leaderUID"] = ch["uid"]
     user["starterId"] = chosen_id
-    # 2 companheiros sorteados do trio Konohamaru (Udon/Moegi/Konohamaru)
+    # 2 companheiros do trio Konohamaru (Udon/Moegi/Konohamaru) GARANTINDO variedade
+    # de tipo: sorteia round-robin por elementType, pegando 1 de cada tipo primeiro,
+    # entao a formacao nunca sai toda de um tipo so (ex.: sempre entra o Cure).
     pool = [c for c in TUTORIAL_COMPANIONS if c != chosen_id]
-    for i, cid in enumerate(random.sample(pool, min(2, len(pool))), start=1):
+    for i, cid in enumerate(_pick_varied(pool, 2), start=1):
         comp = grant(user, cid)
         comp["slot"] = i
     return user
+
+
+def _elem_of(cid):
+    return (find_entry(str(cid)) or {}).get("elementType") or "?"
+
+
+def _pick_varied(ids, n):
+    """Escolhe n ids maximizando variedade de elementType: agrupa por tipo, embaralha
+    dentro e entre tipos, e pega round-robin (1 de cada tipo antes de repetir)."""
+    import collections
+    by_type = collections.defaultdict(list)
+    for cid in ids:
+        by_type[_elem_of(cid)].append(cid)
+    for lst in by_type.values():
+        random.shuffle(lst)
+    types = list(by_type.keys())
+    random.shuffle(types)
+    picked = []
+    while len(picked) < n and any(by_type.values()):
+        for t in types:
+            if by_type[t]:
+                picked.append(by_type[t].pop())
+                if len(picked) >= n:
+                    break
+    return picked
 
 
 def _base_stats(entry):
