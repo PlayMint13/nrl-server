@@ -1,0 +1,1 @@
+{"success":true,"config":{"costs":[{"star":2,"cost":1},{"star":2.1,"cost":2},{"star":3,"cost":3},{"star":3.1,"cost":5},{"star":4,"cost":7},{"star":4.1,"cost":12},{"star":4.2,"cost":15},{"star":5,"cost":18},{"star":5.1,"cost":21},{"star":5.2,"cost":24},{"star":5.3,"cost":27},{"star":6,"cost":30}],"capBase":80,"capPerLevel":1,"capOverrides":[]}}

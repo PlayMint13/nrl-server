@@ -23,6 +23,7 @@ _ROUTES = {
     "/api/characters/likes/counts": "characters_likes_counts.json",    # curtidas por personagem
     "/api/store/trade/current": "store_trade_current.json",            # evento de troca atual
     "/api/items/catalog": "bag_items_catalog.json",                    # catálogo de itens (442)
+    "/api/leadership/config": "leadership_config.json",                # cap de liderança por nível (capBase=80, capPerLevel=1) + custo por estrela
 }
 
 # cache em memória (dados globais imutáveis)
