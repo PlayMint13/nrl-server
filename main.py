@@ -409,5 +409,8 @@ app.include_router(experience.router) # experience/process: EXP -> nivel/level-u
 import shop
 app.include_router(shop.router)       # game/shop/*: invocacao (banner/summon), ANTES do autostub
 
+import mail
+app.include_router(mail.router)       # mails/*: correio (inbox vazio), ANTES do autostub
+
 import autostub
 app.include_router(autostub.router)
