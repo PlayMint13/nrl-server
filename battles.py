@@ -452,16 +452,18 @@ def _assign_renown(rounds, total_silver):
 
 
 def _rank_for(rounds_count):
-    # Limiares da captura oficial: S 2-4, A 5-6, B 7, C 10 (8-9 inferidos: B<=9, C>=10).
+    # Limiares EXATOS da captura oficial: S 2-4, A 5-6, B 7-8, C 9-10, D 11+.
     # OBS: meu motor leva mais rodadas que o original, entao o rank nao-tutorial ainda
     # fica aproximado (o numero de rodadas da minha simulacao difere do oficial).
     if rounds_count <= 4:
         return "S"
     if rounds_count <= 6:
         return "A"
-    if rounds_count <= 9:
+    if rounds_count <= 8:
         return "B"
-    return "C"
+    if rounds_count <= 10:
+        return "C"
+    return "D"
 
 
 def _apply_exp(user, base_exp):
