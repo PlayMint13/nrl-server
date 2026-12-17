@@ -310,23 +310,46 @@ def simulate(players, enemies, pvp=False, max_rounds=None, protect_players=False
     return initial, rounds, _snapshot(players, enemies), result
 
 
-# Recompensa por estagio. Os valores REAIS nao estao nos nossos dados extraidos
-# (journeys_config/catalog com exp/silver zerados; so existem na CampaignConfig, cujo
-# typetree sai nao-confiavel). Para o tutorial (Mission0) usamos o valor MEDIDO na
-# tela de vitoria do jogo ORIGINAL: EXP 113 / pontos 113 / rank S (o level 1->2 exige
-# exatamente 113 EXP). Outros estagios: expReward/silver da journeys_config (hoje 0),
-# ate termos os valores reais.
-_TUTORIAL_REWARD = {"baseExp": 113, "silver": 113}
+# Recompensa por estagio, calculada a partir dos INIMIGOS (prata ganha POR GOLPE,
+# como no original). Cada personagem tem no catalogo um campo real `values {silver,exp}`
+# (ex.: Ninja Anbu 6003 = silver 300, exp 250). Os valores de stage/boss NAO existem no
+# cliente (eram computados pelo servidor original), entao escalamos a soma bruta dos
+# inimigos por um fator CALIBRADO no tutorial (medido no original: 3 Anbu -> 113 prata /
+# 113 EXP). APROXIMACAO: a escala vem de 1 ponto de dado (tutorial); so o fator e
+# aproximado, os valores por inimigo sao reais.
+_SILVER_SCALE = 113.0 / 900.0   # tutorial: 3 Anbu x values.silver 300 = 900 -> 113
+_EXP_SCALE = 113.0 / 750.0      # tutorial: 3 Anbu x values.exp 250 = 750 -> 113
 
 
-def _stage_reward(target_id):
-    if str(target_id or "") == "Mission0":
-        return _TUTORIAL_REWARD["baseExp"], _TUTORIAL_REWARD["silver"]
-    for j in _JOURNEYS:
-        for st in j.get("stages", []):
-            if str(st.get("id")) == str(target_id):
-                return int(j.get("expReward") or 0), int(j.get("minSilverReward") or 0)
-    return 0, 0
+def _enemy_values(cid):
+    v = (_CAT.get(str(cid), {}) or {}).get("values") or {}
+    return int(v.get("silver") or 0), int(v.get("exp") or 0)
+
+
+def _stage_reward_from_enemies(enemies):
+    raw_s = sum(_enemy_values(e["catalogId"])[0] for e in enemies)
+    raw_e = sum(_enemy_values(e["catalogId"])[1] for e in enemies)
+    return int(round(raw_s * _SILVER_SCALE)), int(round(raw_e * _EXP_SCALE))
+
+
+def _assign_renown(rounds, total_silver):
+    """Distribui a prata do estagio pelos golpes que acertaram inimigos (campo
+    `renown` de cada log), pra o ▣ subir AO VIVO durante a batalha como no original.
+    Retorna o silverByEnemy (prata somada por inimigo)."""
+    hits = [t for rd in rounds for a in rd["actions"] for t in a["targets"]
+            if t.get("targetSide") == "ENEMY" and float(t.get("damage", 0)) > 0]
+    n = len(hits)
+    if n == 0 or total_silver <= 0:
+        return {}
+    per = total_silver // n
+    rem = total_silver - per * n
+    by_enemy = {}
+    for i, t in enumerate(hits):
+        val = per + (1 if i >= n - rem else 0)  # sobra nos ultimos golpes
+        t["renown"] = int(val)
+        eid = t.get("targetBattleCardId")
+        by_enemy[eid] = by_enemy.get(eid, 0) + int(val)
+    return by_enemy
 
 
 def _rank_for(players):
@@ -390,7 +413,8 @@ def run_battle(body):
     journey_completion = None
     journey_stage_rank = None
     if str(btype).upper() == "JOURNEY" and result == "PLAYER_WIN":
-        base_exp, silver = _stage_reward(body.get("targetId"))
+        silver, base_exp = _stage_reward_from_enemies(enemies)
+        silver_by_enemy = _assign_renown(rounds, silver)  # ▣ sobe por golpe
         rank = _rank_for(players)
         journey_stage_rank = {"stageIndex": int(body.get("currentWaveIndex") or 0), "rank": rank,
                               "rounds": len(rounds), "improved": True,
@@ -399,7 +423,7 @@ def run_battle(body):
                               "vipExp": 0, "vipSilverBonus": 0, "expDetails": None}
         journey_reward_wave = {"waveIndex": int(body.get("currentWaveIndex") or 0),
                                "silverTotal": silver, "itemsTotal": [],
-                               "silverByEnemy": {}, "itemsByEnemy": {}}
+                               "silverByEnemy": silver_by_enemy, "itemsByEnemy": {}}
 
     return {"success": True, "error": None, "code": None, "battle": battle, "phase": phase,
             "rankedReward": None, "journeyRewardWave": journey_reward_wave,
