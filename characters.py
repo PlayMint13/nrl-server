@@ -52,6 +52,11 @@ def grant(user, char_id):
 # Starters mostrados na tela de escolha: Shikamaru, Choji, Hinata.
 STARTERS = ["6012", "6018", "6020"]
 
+# Companheiros do time inicial do tutorial (time Konohamaru). A primeira batalha
+# sorteia 2 deste trio (por isso "veio diferente" entre contas); Naruto (6013) entra
+# separado como friendHelper no cliente.
+TUTORIAL_COMPANIONS = ["6116", "6119", "6126"]  # Udon, Moegi, Konohamaru
+
 
 def ensure_team(user):
     """Garante o time inicial SEM inventar: se ja escolheu um starter, concede so
@@ -77,9 +82,8 @@ def set_starter(user, chosen_id):
     ch["slot"] = 0
     user["leaderUID"] = ch["uid"]
     user["starterId"] = chosen_id
-    # companheiros aleatorios do time inicial
-    excluir = set(STARTERS) | {"6013", chosen_id}
-    pool = [c["id"] for c in catalog() if str(c.get("id")) not in excluir]
+    # 2 companheiros sorteados do trio Konohamaru (Udon/Moegi/Konohamaru)
+    pool = [c for c in TUTORIAL_COMPANIONS if c != chosen_id]
     for i, cid in enumerate(random.sample(pool, min(2, len(pool))), start=1):
         comp = grant(user, cid)
         comp["slot"] = i
