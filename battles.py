@@ -310,6 +310,38 @@ def simulate(players, enemies, pvp=False, max_rounds=None, protect_players=False
     return initial, rounds, _snapshot(players, enemies), result
 
 
+# Recompensa por estagio. Os valores REAIS nao estao nos nossos dados extraidos
+# (journeys_config/catalog com exp/silver zerados; so existem na CampaignConfig, cujo
+# typetree sai nao-confiavel). Para o tutorial (Mission0) usamos o valor MEDIDO na
+# tela de vitoria do jogo ORIGINAL: EXP 113 / pontos 113 / rank S (o level 1->2 exige
+# exatamente 113 EXP). Outros estagios: expReward/silver da journeys_config (hoje 0),
+# ate termos os valores reais.
+_TUTORIAL_REWARD = {"baseExp": 113, "silver": 113}
+
+
+def _stage_reward(target_id):
+    if str(target_id or "") == "Mission0":
+        return _TUTORIAL_REWARD["baseExp"], _TUTORIAL_REWARD["silver"]
+    for j in _JOURNEYS:
+        for st in j.get("stages", []):
+            if str(st.get("id")) == str(target_id):
+                return int(j.get("expReward") or 0), int(j.get("minSilverReward") or 0)
+    return 0, 0
+
+
+def _rank_for(players):
+    # rank pela sobrevivencia do time (sem tabela de tempo nos dados): todos vivos = S.
+    alive = sum(1 for c in players if c["alive"])
+    total = len(players) or 1
+    if alive == total:
+        return "S"
+    if alive >= total * 0.6:
+        return "A"
+    if alive >= total * 0.3:
+        return "B"
+    return "C"
+
+
 def run_battle(body):
     praw = body.get("playerTeam") or []
     eraw = body.get("enemyTeam") or []
@@ -352,9 +384,27 @@ def run_battle(body):
               "totalWaves": int(body.get("totalWaves") or 1), "currentWaveIndex": 0,
               "rewardBank": {"journeyName": body.get("journeyName")}, "lockedTeamSnapshot": initial,
               "currentSnapshot": final, "battleStats": stats}
+    # recompensa de jornada (so em vitoria de JOURNEY) — preenche os DTOs que a tela
+    # de vitoria le (senao EXP/pontos ficam 0 e o Premio de Jornada vem vazio).
+    journey_reward_wave = None
+    journey_completion = None
+    journey_stage_rank = None
+    if str(btype).upper() == "JOURNEY" and result == "PLAYER_WIN":
+        base_exp, silver = _stage_reward(body.get("targetId"))
+        rank = _rank_for(players)
+        journey_stage_rank = {"stageIndex": int(body.get("currentWaveIndex") or 0), "rank": rank,
+                              "rounds": len(rounds), "improved": True,
+                              "previousRank": None, "previousRounds": 0}
+        journey_completion = {"characters": [], "pets": [], "items": [], "baseExp": base_exp,
+                              "vipExp": 0, "vipSilverBonus": 0, "expDetails": None}
+        journey_reward_wave = {"waveIndex": int(body.get("currentWaveIndex") or 0),
+                               "silverTotal": silver, "itemsTotal": [],
+                               "silverByEnemy": {}, "itemsByEnemy": {}}
+
     return {"success": True, "error": None, "code": None, "battle": battle, "phase": phase,
-            "rankedReward": None, "journeyRewardWave": None, "journeyCompletion": None,
-            "journeyStageRank": None, "journeyRewardsAccumulated": None, "energyBalance": None,
+            "rankedReward": None, "journeyRewardWave": journey_reward_wave,
+            "journeyCompletion": journey_completion, "journeyStageRank": journey_stage_rank,
+            "journeyRewardsAccumulated": None, "energyBalance": None,
             "eliteAttemptsUsed": None, "towerOutcome": None}
 
 
