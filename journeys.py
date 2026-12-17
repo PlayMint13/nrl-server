@@ -56,10 +56,57 @@ def config():
     return {"success": True, "journeys": _journeys() + _claim_journeys(), "error": None}
 
 
+def _progress_payload(u):
+    """JourneyProgressResponse a partir do progresso salvo na conta."""
+    jp = (u or {}).get("journeyProgress") or {}
+    return {"success": True, "error": None,
+            "progress": jp.get("progress", {}), "stageRanks": jp.get("stageRanks", {})}
+
+
 @router.get("/progress")               # JourneyProgressResponse
 def progress(request: Request):
-    # sem progresso ainda: tudo liberado a partir do inicio; dicts vazios
-    return {"success": True, "error": None, "progress": {}, "stageRanks": {}}
+    from main import load, find_user
+    db = load()
+    u = find_user(db, request)
+    if u is None:
+        return {"success": True, "error": None, "progress": {}, "stageRanks": {}}
+    return _progress_payload(u)
+
+
+@router.post("/progress")              # ReportJourneyProgressRequest -> JourneyProgressResponse
+async def report_progress(request: Request):
+    from main import load, save, find_user
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    boss_id = str((body or {}).get("bossId") or "")
+    difficulty = int((body or {}).get("difficulty") or 1)
+    db = load()
+    u = find_user(db, request)
+    if u is None or not boss_id:
+        return {"success": True, "error": None, "progress": {}, "stageRanks": {}}
+    jp = u.setdefault("journeyProgress", {})
+    prog = jp.setdefault("progress", {})
+    ranks = jp.setdefault("stageRanks", {})
+    # maxDifficulty = maior dificuldade limpa nesse boss
+    entry = prog.setdefault(boss_id, {"maxDifficulty": 0, "rewards": {}})
+    entry["maxDifficulty"] = max(int(entry.get("maxDifficulty", 0)), difficulty)
+    # rank por (boss, dificuldade); o POST nao traz rank -> grava "S" (aproximado,
+    # mesma ressalva do rank na batalha); mantem o melhor rank ja gravado.
+    boss_ranks = ranks.setdefault(boss_id, {})
+    prev = boss_ranks.get(str(difficulty))
+    if not prev or _rank_order("S") >= _rank_order(prev.get("rank", "D")):
+        boss_ranks[str(difficulty)] = {"rank": "S", "rounds": int(prev.get("rounds", 0)) if prev else 0}
+    save(db)
+    return _progress_payload(u)
+
+
+_RANK_ORDER = {"S": 5, "A": 4, "B": 3, "C": 2, "D": 1}
+
+
+def _rank_order(r):
+    return _RANK_ORDER.get(str(r).upper(), 0)
 
 
 @router.get("/ranking")                # JourneyRankingResponse
