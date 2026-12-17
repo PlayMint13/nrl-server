@@ -403,5 +403,8 @@ app.include_router(home.router)       # carga da home/formacao (3.3.2): team, pe
 import tutorial
 app.include_router(tutorial.router)   # tutorial/flags: persiste progresso do onboarding (newbie.*)
 
+import experience
+app.include_router(experience.router) # experience/process: EXP -> nivel/level-up, ANTES do autostub
+
 import autostub
 app.include_router(autostub.router)
