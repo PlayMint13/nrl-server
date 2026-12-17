@@ -166,3 +166,38 @@ def client_version():
         "Message": None, "GlobalMaintenance": False, "MaintenanceMessage": None,
         "KnowsContentRelease": False, "ContentCatalogUrl": None,
     }
+
+
+# ---- NICKNAME (ultimo passo do tutorial) --------------------------------------
+# NicknameApi.GetCostAsync()  GET  nickname/cost   -> NicknameCostResponse {success,cost,regularCost,error}
+# NicknameApi.ChangeAsync(nk) POST nickname/change -> ChangeNicknameResponse {success,nickname,newGoldBalance,error,message}
+# O passo final do onboarding abre o NicknameChangePopup; sem estes o tutorial trava.
+# Primeira definicao = gratis (cost 0).
+
+@router.get("/api/nickname/cost")
+def nickname_cost():
+    return {"success": True, "cost": 0, "regularCost": 0, "error": None}
+
+
+@router.post("/api/nickname/change")
+async def nickname_change(request: Request):
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    nk = (body or {}).get("nickname") or ""
+    db = load()
+    u = _find_user_path(db, request, None)
+    if u is None and db["users"]:
+        u = max(db["users"].values(), key=lambda x: x.get("createdMs", 0))
+    if not nk.strip():
+        return {"success": False, "nickname": (u or {}).get("nickname"),
+                "newGoldBalance": (u or {}).get("gold", 0),
+                "error": "NICKNAMEINVALID", "message": None}
+    if u is not None:
+        u["nickname"] = nk
+        save(db)
+    return {"success": True, "nickname": nk,
+            "newGoldBalance": (u or {}).get("gold", 0) if u else 0,
+            "error": None, "message": None}
