@@ -43,35 +43,43 @@ try:
 except Exception:
     _JOURNEYS = []
 
+try:
+    _BOSSES = json.load(open(BASE / "data" / "boss_enemies.json", encoding="utf-8"))
+except Exception:
+    _BOSSES = {}
+
+# Mapa bossId do tutorial -> chave em boss_enemies. MEDIDO na CampaignConfig
+# (Journey_00 "mission1", boss "Mission0", missionNumber "1-1") e confirmado pela
+# chave [1-1] do boss_enemies: BossData_Anbu[1-1] = 3x Ninja Anbu (6003), 1 wave.
+# A journeys_config tinha dado de stage diferente (Ino/Tenten/Lee) e estava errada
+# para o BOSS do tutorial; o cliente espera o time do boss.
+_TUTORIAL_BOSS_KEY = "BossData_Anbu[1-1]"
+
+
+def _enemies_from_boss(boss_key, wave_index=0, level=1):
+    bd = _BOSSES.get(boss_key) or {}
+    waves = bd.get("waves") or []
+    if not waves:
+        return []
+    wave = waves[min(wave_index, len(waves) - 1)]
+    return [{"catalogId": str(e.get("characterId")), "star": e.get("star"),
+             "level": level, "slot": e.get("slot")} for e in wave]
+
 
 def _resolve_enemies(target_id, difficulty=None):
-    """Resolve o time inimigo de uma batalha de jornada quando o cliente manda
-    enemyTeam vazio (ele espera o servidor preencher pelo targetId). Procura a stage
-    por id em journeys_config; se nao achar (ex.: tutorial targetId 'Mission0', que
-    vem da CampaignConfig do cliente e nao existe aqui), usa a 1a stage da 1a jornada.
-    Converte os inimigos (characterId/star/slot) para o formato que _mk_card espera;
-    stats finais saem do stat_rules via statlib (catalogId+star+level)."""
+    """Resolve o time inimigo quando o cliente manda enemyTeam vazio (ele espera o
+    servidor preencher pelo targetId). Tutorial (targetId 'Mission0') -> boss
+    BossData_Anbu[1-1]. Senao tenta casar a stage por id em journeys_config."""
     tgt = str(target_id or "")
-    found = None
+    if tgt == "Mission0":
+        return _enemies_from_boss(_TUTORIAL_BOSS_KEY, 0, 1)
     for j in _JOURNEYS:
         for st in j.get("stages", []):
             if str(st.get("id")) == tgt:
-                found = st
-                break
-        if found:
-            break
-    if found is None:
-        # tutorial / id nao mapeado -> 1a stage da 1a jornada
-        if _JOURNEYS and _JOURNEYS[0].get("stages"):
-            found = _JOURNEYS[0]["stages"][0]
-    if not found:
-        return []
-    lvl = found.get("level") or 1
-    out = []
-    for e in found.get("enemies", []):
-        out.append({"catalogId": str(e.get("characterId")), "star": e.get("star"),
-                    "level": lvl, "slot": e.get("slot")})
-    return out
+                lvl = st.get("level") or 1
+                return [{"catalogId": str(e.get("characterId")), "star": e.get("star"),
+                         "level": lvl, "slot": e.get("slot")} for e in st.get("enemies", [])]
+    return []
 
 
 def _now_iso():
