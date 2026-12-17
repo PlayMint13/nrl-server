@@ -221,7 +221,8 @@ async def audit(request: Request, call_next):
     # DIAGNOSTICO: em rotas de conta, registra qual identidade o cliente mandou
     # (header x-user-id, presenca/uid do token Firebase) para confirmar a fonte.
     _pl = request.url.path
-    if "/user/create" in _pl or "/user/starter" in _pl or _pl.endswith("/user/state"):
+    if ("/user/create" in _pl or "/user/starter" in _pl or _pl.endswith("/user/state")
+            or "/shop/purchase" in _pl or "/purchase/banner" in _pl or "/purchase/random" in _pl):
         _h = request.headers
         _auth = _h.get("authorization") or ""
         entry["hdr"] = {

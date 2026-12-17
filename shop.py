@@ -65,14 +65,34 @@ def _do_pull(user, forced_star=None):
     if not _POOL.get(star):
         star = _MIN_STAR
     cid = _pick(star)
-    charlib.grant(user, cid)
+    ch = charlib.grant(user, cid)
     user["summonPity"] = 0 if star >= 5 else pity + 1           # pity reseta no 5*
     user["gold"] = max(0, int(user.get("gold") or 0) - _COST_GOLD)  # custo (clamp em 0)
-    return cid, star
+    return cid, star, ch
 
 
-def _purchase_result(user, cid, star):
-    return {"success": True, "characters": [], "star": float(star),
+def _char_response(ch, cid, star):
+    """UserCharacterResponse minimo (shape MEDIDO no dump) com dados REAIS do catalogo.
+    O cliente (GachaBanner.SortearPack) le result.characters[].character.id para carregar
+    a arte via Addressables; sem isso a revelacao fica vazia. Campos de valor (name,
+    elementType, baseStar, values) sao do catalogo. ASSUMIDO: formato de 'estrelas' = "<baseStar>.1"
+    (observado "2.1" na captura character_base_info; sublevel .1 nao confirmado p/ pull fresco)."""
+    c = _CAT.get(str(cid)) or {}
+    base_star = int(c.get("baseStar") or int(star) or 2)
+    character = {
+        "uid": ch.get("uid"), "id": str(cid), "name": c.get("name") or "",
+        "elementType": c.get("elementType") or "", "baseStar": base_star,
+        "estrelas": f"{base_star}.1", "level": 1, "exp": 0,
+        "stats": None, "suitBonus": [], "affinityPoints": 0, "equipment": None,
+        "values": c.get("values"), "bloqueado": False, "equipedSlot": 0,
+        "petUid": None, "skillLevels": None,
+    }
+    return {"character": character, "equipments": [], "finalStats": None,
+            "guildLab": None, "progression": None, "leaderSkill": None}
+
+
+def _purchase_result(user, cid, star, ch):
+    return {"success": True, "characters": [_char_response(ch, cid, star)], "star": float(star),
             "newPity": int(user.get("summonPity") or 0), "tokenRemaining": None,
             "newGoldBalance": int(user.get("gold") or 0), "usageTotal": None,
             "grantedCharacterId": str(cid), "packDrawnIds": None, "packDrawnStars": None,
@@ -111,9 +131,9 @@ async def purchase_banner(request: Request):
     db = load(); u = find_user(db, request)
     if u is None:
         return _fail("USER_NOT_FOUND")
-    cid, star = _do_pull(u)
+    cid, star, ch = _do_pull(u)
     save(db)
-    return _purchase_result(u, cid, star)
+    return _purchase_result(u, cid, star, ch)
 
 
 @router.post("/purchase/random-4star")   # PurchaseResult (garante 4*)
@@ -122,9 +142,9 @@ async def purchase_4(request: Request):
     db = load(); u = find_user(db, request)
     if u is None:
         return _fail("USER_NOT_FOUND")
-    cid, star = _do_pull(u, forced_star=4)
+    cid, star, ch = _do_pull(u, forced_star=4)
     save(db)
-    return _purchase_result(u, cid, star)
+    return _purchase_result(u, cid, star, ch)
 
 
 @router.post("/purchase/random-5star")   # PurchaseResult (garante 5*)
@@ -133,6 +153,6 @@ async def purchase_5(request: Request):
     db = load(); u = find_user(db, request)
     if u is None:
         return _fail("USER_NOT_FOUND")
-    cid, star = _do_pull(u, forced_star=5)
+    cid, star, ch = _do_pull(u, forced_star=5)
     save(db)
-    return _purchase_result(u, cid, star)
+    return _purchase_result(u, cid, star, ch)
