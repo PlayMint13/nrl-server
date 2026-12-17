@@ -6,7 +6,7 @@ do corpo das requisicoes (lido de forma tolerante), validacao de token (nao ha),
 casing do JSON (assumido camelCase). Rotas sem handler respondem NOT_IMPLEMENTED
 e sao registradas em unimplemented.log para guiar a proxima iteracao.
 """
-import json, os, time, uuid
+import json, os, time, uuid, base64
 from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -142,26 +142,51 @@ def now_ms():
     return int(time.time() * 1000)
 
 
+def _decode_jwt_uid(token: str):
+    """Extrai o uid estavel do ID token do Firebase SEM validar assinatura (o
+    servidor e privado e confia no cliente; so precisamos da identidade da conta).
+    O uid do Firebase vem na claim user_id/sub (ou localId)."""
+    try:
+        parts = (token or "").split(".")
+        if len(parts) < 2:
+            return None
+        pad = parts[1] + "=" * (-len(parts[1]) % 4)
+        claims = json.loads(base64.urlsafe_b64decode(pad).decode("utf-8", "replace"))
+        for k in ("user_id", "uid", "sub", "localId"):
+            v = claims.get(k)
+            if v:
+                return str(v)
+    except Exception:
+        return None
+    return None
+
+
 def uid_from(request: Request):
-    return request.headers.get("x-user-id")
+    """Identidade da conta, em ordem: header x-user-id -> uid do token Firebase
+    (Authorization: Bearer <jwt>) -> None. NUNCA retorna 'anon'."""
+    xid = request.headers.get("x-user-id")
+    if xid:
+        return xid
+    auth = request.headers.get("authorization") or ""
+    if auth[:7].lower() == "bearer ":
+        u = _decode_jwt_uid(auth[7:].strip())
+        if u:
+            return u
+    return None
 
 
 def find_user(db, request: Request):
-    """Acha o usuario por userId/accountUserId. Se NENHUM id foi enviado (aparelho
-    novo, apos limpar dados), retorna None -> exists:false -> o cliente roda o
-    onboarding/tutorial. O fallback para 'unico usuario' so vale quando um id FOI
-    enviado mas nao casou (reconexao de conta privada), nunca com header vazio."""
-    uid = request.headers.get("x-user-id") or ""
+    """Acha a conta por userId (chave) ou accountUserId (uid do Firebase). Sem
+    identidade -> None -> exists:false -> onboarding. Com identidade real que nao
+    casa -> None (conta NOVA): nao ha mais fallback para 'unico usuario', que
+    mascarava contas novas com a conta existente e fazia o tutorial ser pulado."""
+    uid = uid_from(request) or ""
     if not uid:
         return None
     u = db["users"].get(uid)
     if u:
         return u
-    u = next((x for x in db["users"].values() if x.get("accountUserId") == uid), None)
-    if u:
-        return u
-    users = list(db["users"].values())
-    return users[-1] if len(users) == 1 else None
+    return next((x for x in db["users"].values() if x.get("accountUserId") == uid), None)
 
 
 from collections import deque
@@ -193,6 +218,19 @@ async def audit(request: Request, call_next):
              "s": resp.status_code, "ms": dur_ms, "flag": flag, "b": txt[:260]}
     if rb:
         entry["rb"] = rb
+    # DIAGNOSTICO: em rotas de conta, registra qual identidade o cliente mandou
+    # (header x-user-id, presenca/uid do token Firebase) para confirmar a fonte.
+    _pl = request.url.path
+    if "/user/create" in _pl or "/user/starter" in _pl or _pl.endswith("/user/state"):
+        _h = request.headers
+        _auth = _h.get("authorization") or ""
+        entry["hdr"] = {
+            "x-user-id": _h.get("x-user-id"),
+            "auth_present": bool(_auth),
+            "fb_uid": (_decode_jwt_uid(_auth[7:].strip()) if _auth[:7].lower() == "bearer " else None),
+            "resolved": uid_from(request),
+            "id_headers": [k for k in _h.keys() if any(s in k.lower() for s in ("user", "auth", "token", "account"))],
+        }
     RECENT.append(entry)
     print(request.method, request.url.path, resp.status_code, f"{dur_ms}ms", flag or "")
     return _Resp(content=body, status_code=resp.status_code,
@@ -294,11 +332,16 @@ async def session_logout():
 @app.post("/api/user/create")                 # CreateUserAccountResponse
 async def user_create(request: Request):
     body = await request.json(); db = load()
-    acc = uid_from(request) or body.get("accountUserId") or "anon"
-    for u in db["users"].values():
-        if u["accountUserId"] == acc:
-            return {"success": True, "userId": u["userId"], "nickname": u["nickname"],
-                    "alreadyExists": True, "error": None, "message": None}
+    # identidade real da conta; se o cliente nao mandar nenhuma, geramos uma UNICA
+    # (nunca "anon") para que cada criacao seja uma conta NOVA e nao colida com outra.
+    acc = uid_from(request) or body.get("accountUserId")
+    if acc:
+        for u in db["users"].values():
+            if u.get("accountUserId") == acc:
+                return {"success": True, "userId": u["userId"], "nickname": u["nickname"],
+                        "alreadyExists": True, "error": None, "message": None}
+    else:
+        acc = "anon:" + str(uuid.uuid4())
     user_id = str(uuid.uuid4())
     db["users"][user_id] = {"userId": user_id, "accountUserId": acc, "nickname": body.get("nickname") or "Ninja",
                             "starterId": body.get("starterId"), "nivel": 1, "exp": 0, "gold": 0, "silver": 0,
