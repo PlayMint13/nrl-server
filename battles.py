@@ -310,15 +310,38 @@ def simulate(players, enemies, pvp=False, max_rounds=None, protect_players=False
     return initial, rounds, _snapshot(players, enemies), result
 
 
-# Recompensa por estagio, calculada a partir dos INIMIGOS (prata ganha POR GOLPE,
-# como no original). Cada personagem tem no catalogo um campo real `values {silver,exp}`
-# (ex.: Ninja Anbu 6003 = silver 300, exp 250). Os valores de stage/boss NAO existem no
-# cliente (eram computados pelo servidor original), entao escalamos a soma bruta dos
-# inimigos por um fator CALIBRADO no tutorial (medido no original: 3 Anbu -> 113 prata /
-# 113 EXP). APROXIMACAO: a escala vem de 1 ponto de dado (tutorial); so o fator e
-# aproximado, os valores por inimigo sao reais.
-_SILVER_SCALE = 113.0 / 900.0   # tutorial: 3 Anbu x values.silver 300 = 900 -> 113
-_EXP_SCALE = 113.0 / 750.0      # tutorial: 3 Anbu x values.exp 250 = 750 -> 113
+# ====== RECOMPENSA DE JORNADA — valores EXATOS da captura oficial ======
+# Fonte: respostas reais battles/start do servidor oficial (RELATORIO_NRLegends).
+# Regras MEDIDAS:
+#   - journeyCompletion.baseExp == journeyRewardWave.silverTotal (EXP = prata do estagio)
+#   - EXP e level-up sao concedidos AQUI (expDetails); experience/process -> 410.
+#   - Level-up da SO energy: energy(nivel_anterior) = floor(103 + 2.5*nivel).
+#   - Rank por rodadas: <=4 S, 5-6 A (B/C nao observados -> 7-8 B, >8 C).
+
+# Limiares de EXP p/ subir de nivel: EXATOS (niveis 1..15 da captura); >15 via fit aprox.
+_EXP_THRESHOLDS = {1: 113, 2: 226, 3: 339, 4: 452, 5: 572, 6: 662, 7: 754, 8: 848,
+                   9: 943, 10: 1041, 11: 1141, 12: 1242, 13: 1346, 14: 1452, 15: 1560}
+
+
+def _exp_to_next(level):
+    if level in _EXP_THRESHOLDS:
+        return _EXP_THRESHOLDS[level]
+    return int(round(level * level + 78.75 * level + 153.5))  # fit p/ >15 (aprox)
+
+
+def _levelup_energy(from_level):
+    return int(103 + 2.5 * from_level)  # floor; de N p/ N+1 (1->105 .. 15->140)
+
+
+# Recompensas EXATAS por missao capturada (silver == baseExp; itens reais do servidor).
+_CAPTURED_REWARDS = {
+    "1-1": {"silver": 113, "items": [{"itemId": "5014", "amount": 5}, {"itemId": "5015", "amount": 3}]},
+    "1-2": {"silver": 122, "items": [{"itemId": "5014", "amount": 4}, {"itemId": "5015", "amount": 3}, {"itemId": "200", "amount": 1}]},
+}
+_MISSION_ALIAS = {"Mission0": "1-1"}  # tutorial Mission0 == missao 1-1
+
+# fator calibrado no 1-1 (3 Anbu: values.silver 300*3=900 -> 113) p/ missoes sem captura
+_SILVER_SCALE = 113.0 / 900.0
 
 
 def _enemy_values(cid):
@@ -326,16 +349,20 @@ def _enemy_values(cid):
     return int(v.get("silver") or 0), int(v.get("exp") or 0)
 
 
-def _stage_reward_from_enemies(enemies):
-    raw_s = sum(_enemy_values(e["catalogId"])[0] for e in enemies)
-    raw_e = sum(_enemy_values(e["catalogId"])[1] for e in enemies)
-    return int(round(raw_s * _SILVER_SCALE)), int(round(raw_e * _EXP_SCALE))
+def _stage_reward(target_id, enemies):
+    """(silver, items). EXATO se a missao foi capturada; senao aproxima a prata pela
+    soma de values.silver dos inimigos (fator calibrado no 1-1) e itens vazios."""
+    key = _MISSION_ALIAS.get(str(target_id or ""), str(target_id or ""))
+    cap = _CAPTURED_REWARDS.get(key)
+    if cap:
+        return int(cap["silver"]), [dict(i) for i in cap["items"]]
+    raw = sum(_enemy_values(e["catalogId"])[0] for e in enemies)
+    return int(round(raw * _SILVER_SCALE)), []
 
 
 def _assign_renown(rounds, total_silver):
-    """Distribui a prata do estagio pelos golpes que acertaram inimigos (campo
-    `renown` de cada log), pra o ▣ subir AO VIVO durante a batalha como no original.
-    Retorna o silverByEnemy (prata somada por inimigo)."""
+    """Distribui a prata pelos golpes nos inimigos (campo renown) -> ▣ sobe ao vivo.
+    Retorna silverByEnemy (prata por battleCardId do inimigo)."""
     hits = [t for rd in rounds for a in rd["actions"] for t in a["targets"]
             if t.get("targetSide") == "ENEMY" and float(t.get("damage", 0)) > 0]
     n = len(hits)
@@ -352,20 +379,51 @@ def _assign_renown(rounds, total_silver):
     return by_enemy
 
 
-def _rank_for(players):
-    # rank pela sobrevivencia do time (sem tabela de tempo nos dados): todos vivos = S.
-    alive = sum(1 for c in players if c["alive"])
-    total = len(players) or 1
-    if alive == total:
+def _rank_for(rounds_count):
+    # EXATO da captura: S com 2-4 rodadas, A com 5-6. B/C nao observados (fit).
+    if rounds_count <= 4:
         return "S"
-    if alive >= total * 0.6:
+    if rounds_count <= 6:
         return "A"
-    if alive >= total * 0.3:
+    if rounds_count <= 8:
         return "B"
     return "C"
 
 
-def run_battle(body):
+def _apply_exp(user, base_exp):
+    """Credita EXP e sobe nivel no usuario; devolve (expDetails oficial, energy_gain).
+    Level-up da SO energy. user guarda nivel + exp (exp = sobra dentro do nivel)."""
+    if user is None:
+        return None, 0
+    prev_level = int(user.get("nivel") or 1)
+    level = prev_level
+    exp = int(user.get("exp") or 0) + int(base_exp)
+    energy_gain = 0
+    while exp >= _exp_to_next(level) and level < 999:
+        exp -= _exp_to_next(level)
+        energy_gain += _levelup_energy(level)
+        level += 1
+    user["nivel"] = level
+    user["exp"] = exp
+    leveled = level > prev_level
+    det = {"uid": user.get("userId", ""), "previousLevel": prev_level, "level": level,
+           "exp": exp, "rewards": {"gold": 0, "silver": 0, "energy": energy_gain},
+           "levelUp": leveled, "maxLevel": False}
+    if leveled:
+        det["energyCredited"] = True
+    return det, energy_gain
+
+
+def _energy_cost(target_id):
+    key = _MISSION_ALIAS.get(str(target_id or ""), str(target_id or ""))
+    for j in _JOURNEYS:
+        for st in j.get("stages", []):
+            if str(st.get("id")) == key:
+                return int(st.get("energyCost") or 6)
+    return 6  # 1-1 custa 6 (captura oficial)
+
+
+def run_battle(body, user=None):
     praw = body.get("playerTeam") or []
     eraw = body.get("enemyTeam") or []
     btype_pre = str(body.get("battleType") or "JOURNEY").upper()
@@ -407,38 +465,61 @@ def run_battle(body):
               "totalWaves": int(body.get("totalWaves") or 1), "currentWaveIndex": 0,
               "rewardBank": {"journeyName": body.get("journeyName")}, "lockedTeamSnapshot": initial,
               "currentSnapshot": final, "battleStats": stats}
-    # recompensa de jornada (so em vitoria de JOURNEY) — preenche os DTOs que a tela
-    # de vitoria le (senao EXP/pontos ficam 0 e o Premio de Jornada vem vazio).
+    # energia: debita o custo do estagio; devolve energyBalance (apos custo, antes do
+    # credito de level-up, como no oficial). O credito de level-up vai pro saldo do user.
+    energy_balance = None
+    if user is not None:
+        cost = _energy_cost(body.get("targetId"))
+        user["energy"] = max(0, int(user.get("energy") or 0) - cost)
+        energy_balance = int(user["energy"])
+
+    # recompensa de jornada (so em vitoria de JOURNEY). EXP/level-up concedidos aqui
+    # (expDetails), prata == baseExp, itens exatos das missoes capturadas.
     journey_reward_wave = None
     journey_completion = None
     journey_stage_rank = None
     if str(btype).upper() == "JOURNEY" and result == "PLAYER_WIN":
-        silver, base_exp = _stage_reward_from_enemies(enemies)
+        silver, items = _stage_reward(body.get("targetId"), enemies)
+        base_exp = silver  # medido: baseExp == silverTotal
         silver_by_enemy = _assign_renown(rounds, silver)  # ▣ sobe por golpe
-        rank = _rank_for(players)
-        journey_stage_rank = {"stageIndex": int(body.get("currentWaveIndex") or 0), "rank": rank,
-                              "rounds": len(rounds), "improved": True,
-                              "previousRank": None, "previousRounds": 0}
+        # tutorial oficial e sempre S; nas demais, rank por rodadas (aprox: meu motor
+        # leva mais rodadas que o original, entao o rank nao-tutorial e aproximado).
+        rank = "S" if is_tutorial else _rank_for(len(rounds))
+        wave_idx = int(body.get("currentWaveIndex") or 0)
+        exp_details, energy_gain = _apply_exp(user, base_exp)
+        if user is not None and energy_gain:
+            user["energy"] = int(user.get("energy") or 0) + energy_gain  # credita energia do level-up
+        journey_stage_rank = {"stageIndex": wave_idx, "rank": rank,
+                              "rounds": len(rounds), "improved": True}
         journey_completion = {"characters": [], "pets": [], "items": [], "baseExp": base_exp,
-                              "vipExp": 0, "vipSilverBonus": 0, "expDetails": None}
-        journey_reward_wave = {"waveIndex": int(body.get("currentWaveIndex") or 0),
-                               "silverTotal": silver, "itemsTotal": [],
+                              "vipExp": 0, "expDetails": exp_details}
+        journey_reward_wave = {"waveIndex": wave_idx, "silverTotal": silver, "itemsTotal": items,
                                "silverByEnemy": silver_by_enemy, "itemsByEnemy": {}}
+        # credita a prata no saldo do jogador
+        if user is not None:
+            user["silver"] = int(user.get("silver") or 0) + silver
 
     return {"success": True, "error": None, "code": None, "battle": battle, "phase": phase,
             "rankedReward": None, "journeyRewardWave": journey_reward_wave,
             "journeyCompletion": journey_completion, "journeyStageRank": journey_stage_rank,
-            "journeyRewardsAccumulated": None, "energyBalance": None,
+            "journeyRewardsAccumulated": None, "energyBalance": energy_balance,
             "eliteAttemptsUsed": None, "towerOutcome": None}
 
 
 @router.post("/start")
 async def start(request: Request):
+    from main import load, save, find_user
     try:
         body = await request.json()
     except Exception:
         body = {}
-    return run_battle(body if isinstance(body, dict) else {})
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    u = find_user(db, request)
+    resp = run_battle(body, user=u)
+    if u is not None:
+        save(db)  # persiste nivel/exp/energia/silver creditados na batalha
+    return resp
 
 
 @router.get("/active")
