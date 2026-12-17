@@ -38,6 +38,41 @@ try:
 except Exception:
     _CAT = {}
 
+try:
+    _JOURNEYS = json.load(open(BASE / "data" / "journeys_config.json", encoding="utf-8"))
+except Exception:
+    _JOURNEYS = []
+
+
+def _resolve_enemies(target_id, difficulty=None):
+    """Resolve o time inimigo de uma batalha de jornada quando o cliente manda
+    enemyTeam vazio (ele espera o servidor preencher pelo targetId). Procura a stage
+    por id em journeys_config; se nao achar (ex.: tutorial targetId 'Mission0', que
+    vem da CampaignConfig do cliente e nao existe aqui), usa a 1a stage da 1a jornada.
+    Converte os inimigos (characterId/star/slot) para o formato que _mk_card espera;
+    stats finais saem do stat_rules via statlib (catalogId+star+level)."""
+    tgt = str(target_id or "")
+    found = None
+    for j in _JOURNEYS:
+        for st in j.get("stages", []):
+            if str(st.get("id")) == tgt:
+                found = st
+                break
+        if found:
+            break
+    if found is None:
+        # tutorial / id nao mapeado -> 1a stage da 1a jornada
+        if _JOURNEYS and _JOURNEYS[0].get("stages"):
+            found = _JOURNEYS[0]["stages"][0]
+    if not found:
+        return []
+    lvl = found.get("level") or 1
+    out = []
+    for e in found.get("enemies", []):
+        out.append({"catalogId": str(e.get("characterId")), "star": e.get("star"),
+                    "level": lvl, "slot": e.get("slot")})
+    return out
+
 
 def _now_iso():
     return time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
@@ -149,7 +184,7 @@ def _front_target(enemies):
 
 
 # ---------- motor ----------
-def simulate(players, enemies, pvp=False, max_rounds=None):
+def simulate(players, enemies, pvp=False, max_rounds=None, protect_players=False):
     max_rounds = int(max_rounds or _C["maxRounds"])
     rng = random.Random()
     rounds = []
@@ -171,6 +206,9 @@ def simulate(players, enemies, pvp=False, max_rounds=None):
                 base *= _C["critMultiplier"]
             dmg = max(0.0, math.floor(base))
             t["hp"] = max(0.0, t["hp"] - dmg)
+            # tutorial: o time do jogador nao morre (1a batalha e vitoria garantida)
+            if protect_players and t["side"] == "PLAYER" and t["hp"] <= 0:
+                t["hp"] = 1.0
             if t["hp"] <= 0:
                 t["alive"] = False
             tgt_logs.append({
@@ -267,12 +305,28 @@ def simulate(players, enemies, pvp=False, max_rounds=None):
 def run_battle(body):
     praw = body.get("playerTeam") or []
     eraw = body.get("enemyTeam") or []
+    btype_pre = str(body.get("battleType") or "JOURNEY").upper()
+    # cliente manda enemyTeam vazio em jornada/tutorial -> servidor resolve pelo targetId
+    if not eraw and btype_pre == "JOURNEY":
+        eraw = _resolve_enemies(body.get("targetId"), body.get("difficulty") or body.get("dificuldade"))
+    # friendHelper (aliado do tutorial) luta do lado do jogador. Medido na RE:
+    # TutorialAlly.CatalogId = "6013" (Naruto), SlotPreferido = 5.
+    fh = body.get("friendHelper")
+    if isinstance(fh, dict):
+        fh_cid = str(fh.get("catalogId") or fh.get("cardId") or "6013")
+        praw = list(praw) + [{"catalogId": fh_cid, "star": fh.get("star"),
+                              "level": fh.get("level") or 1, "slot": fh.get("slot", 5),
+                              "characterUid": fh.get("battleCardId") or "friend_tutorial",
+                              "battleCardId": fh.get("battleCardId") or "friend_tutorial"}]
     players = [_mk_card(c, "PLAYER", i) for i, c in enumerate(praw)]
     enemies = [_mk_card(e, "ENEMY", i) for i, e in enumerate(eraw)]
     btype = (body.get("battleType") or "JOURNEY")
     pvp = str(btype).upper() in ("RANK", "RANKED", "ARENA", "DOJO", "DUEL5", "PVP")
     max_rounds = body.get("maxRounds")
-    initial, rounds, final, result = simulate(players, enemies, pvp=pvp, max_rounds=max_rounds)
+    # 1a batalha do tutorial (Mission0) = vitoria garantida: protege o time do jogador
+    is_tutorial = str(body.get("targetId") or "") == "Mission0"
+    initial, rounds, final, result = simulate(players, enemies, pvp=pvp, max_rounds=max_rounds,
+                                              protect_players=is_tutorial)
 
     bid = str(uuid.uuid4())
     phase_id = f"{bid}-ph1"
