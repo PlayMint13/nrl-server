@@ -140,12 +140,17 @@ def _user_character(ch):
     e = find_entry(ch["id"]) or {"name": ch["id"], "values": {}, "stats": {}}
     star = char_star(ch, e)
     st = final_stats(e, star, ch["level"])
+    # equipamentos concedidos no saque (pack4): ch["equip"] = {armor,weapon,bandana} UIDs
+    eq = ch.get("equip") or {}
+    equipment = ({"armorId": eq.get("armor"), "weaponId": eq.get("weapon"), "bandanaId": eq.get("bandana")}
+                 if eq else e.get("equipment", {"armorId": None, "weaponId": None, "bandanaId": None}))
     return {
         "character": {"uid": ch["uid"], "id": ch["id"], "name": e.get("name", ch["id"]),
                       "elementType": e.get("elementType"),
                       "baseStar": e.get("baseStar"), "estrelas": star, "level": ch["level"], "exp": ch["exp"], "stats": st,
+                      "equipmentUID0": eq.get("armor"), "equipmentUID1": eq.get("weapon"), "equipmentUID2": eq.get("bandana"),
                       "suitBonus": e.get("suitBonus", []), "affinityPoints": 0,
-                      "equipment": e.get("equipment", {"armorId": None, "weaponId": None, "bandanaId": None}),
+                      "equipment": equipment,
                       "values": e.get("values", {"silver": 0, "exp": 0}), "bloqueado": ch["locked"],
                       "equipedSlot": ch["slot"] if ch["slot"] is not None else -1, "petUid": None,
                       "skillLevels": {"MAIN": {"level": 1, "points": 0}, "SPECIAL": {"level": 1, "points": 0},

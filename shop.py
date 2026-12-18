@@ -1,21 +1,25 @@
-"""game/shop/* — Invocacao (summon / banner).
+"""game/shop/* — Invocacao (pack4 do tutorial + banner).
 
-Endpoints e DTOs MEDIDOS no cliente (ShopApi):
-  GET  game/shop/banner/showcase       -> BannerShowcaseResult {success, characters:[{id,star}], featuredId, endsAt, error}
-  GET  game/shop/banner/info           -> BannerInfoResult {success, currentPity, costGold, usageTotal, endsAt, error}
-  POST game/shop/purchase/banner       -> PurchaseResult (pull padrao do banner)
-  POST game/shop/purchase/random-4star -> PurchaseResult (garante 4*)
-  POST game/shop/purchase/random-5star -> PurchaseResult (garante 5*)
+SHAPES MEDIDOS nas respostas oficiais (zip tutorial_loja_ninja, conta TutProbe5NRL):
+  GET  game/shop/pack4/state           -> {success, packDrawnIds, packDrawnStars,
+                                           packRemainingIds, packRemainingStars, packRemainingCount}
+  POST game/shop/purchase/random-4star -> saca 1 do pack4 (corpo {}). custo 280 ouro.
+                                          retorna characters:[{character(minimo), equipments[3]}],
+                                          tokenRemaining, grantedCharacterId, star, pack*.
+  GET  game/shop/banner/info           -> {success, currentPity, costGold:4000, usageTotal, endsAt}
+  GET  game/shop/banner/showcase       -> {success, characters:[{id:"6193",star:5}], featuredId, endsAt}
 
-Pool de invocacao = catalogo real (campo isInSummonPool): 56 cartas
-  (2*:12, 3*:4, 4*:21, 5*:19). baseStar define a raridade.
+PACK4 (tutorial): pool de 9 cartas por conta, do qual se saca 1 por vez (280 ouro cada).
+  MEDIDO: 9 cartas; a 1a recruta e 4 estrelas (6046 na captura); char entra com
+  equipedSlot:-1 (banco) + 3 equipamentos default; apos 1 saque packRemainingCount=8.
+  ASSUMIDO (1 amostra): composicao 8x4* + 1x3*; equip default armor=1/weapon=2/bandana=9 star 2.
 
-APROXIMACAO MARCADA: custo, taxas por estrela e pity eram computados pelo SERVIDOR
-original e NAO existem no cliente/bundles. Uso defaults razoaveis abaixo; troco pelos
-valores reais quando capturarmos o trafego do original.
+BANNER: pacote separado de 4000 ouro (NAO e o do tutorial). costGold:4000 e featured 6193
+  sao MEDIDOS; o shape do pull do banner NAO foi capturado (mantido aproximado).
 """
 import json
 import random
+import uuid
 from pathlib import Path
 from fastapi import APIRouter, Request
 import characters as charlib
@@ -24,24 +28,23 @@ router = APIRouter(prefix="/api/game/shop")
 BASE = Path(__file__).parent
 _CAT = {str(c["id"]): c for c in json.load(open(BASE / "data" / "characters_catalog.json", encoding="utf-8"))}
 
-# ---- ECONOMIA ----
-# Custos por pacote:
-#   _COST_BANNER = 280  -> MEDIDO. Ouro 3000->2720 na gravacao do tutorial original
-#                          (3051251.mp4), rotulo "Consumo: 280" na tela de revelacao.
-#   _COST_5STAR  = 4000 -> EXIBIDO na loja do original ("Extrai sempre cartas de 5
-#                          estrelas"); nao verificado por delta de ouro.
-#   _COST_4STAR  = 150  -> NAO MEDIDO (placeholder herdado; trocar quando capturar).
-_COST_BANNER = 280
-_COST_5STAR = 4000
-_COST_4STAR = 150                                  # NAO MEDIDO
-_COST_GOLD = _COST_BANNER                          # custo do pull padrao (compat)
-_PITY_5STAR = 100                                  # APROXIMADO (nao esta no cliente)
-_RATES = [(5, 0.03), (4, 0.12), (3, 0.25), (2, 0.60)]  # APROXIMADO (nao esta no cliente)
+# ---- CUSTOS ----
+# _COST_PACK4  = 280  -> MEDIDO (ouro 3000->2720 na compra random-4star do tutorial).
+# _COST_BANNER = 4000 -> MEDIDO (banner/info costGold:4000).
+# _COST_5STAR  = NAO MEDIDO (sem captura; placeholder marcado).
+_COST_PACK4 = 280
+_COST_BANNER = 4000
+_COST_5STAR = 4000                                  # NAO MEDIDO (usa banner como proxy)
+_BANNER_ENDS_AT = "2026-12-31T03:00:00.000Z"        # MEDIDO (banner/info e showcase)
+_BANNER_FEATURED = "6193"                           # MEDIDO (showcase featuredId, 5 estrelas)
 
-# NOTA: o sorteio do tutorial NAO e carta fixa. MEDIDO: contas novas recebem ninjas
-# diferentes (confirmado pelo usuario); no vid 3051251.mp4 a vitrine de 9 cartas
-# (Tsunade, Danzo 6029, Gaara, Lee, Kabuto, ...) e showcase e a recruta sai aleatoria.
-# Por isso o pull do tutorial usa o mesmo sorteio aleatorio do banner.
+# ---- PACK4 ----
+_PACK4_4STAR = 8                                    # ASSUMIDO (1 amostra)
+_PACK4_3STAR = 1                                    # ASSUMIDO (1 amostra)
+# equipamento default concedido em cada carta sacada. OBSERVADO p/ 6046 (1 amostra):
+# armor id "1", weapon id "2", bandana id "9", todos star "2".
+_PULL_EQUIP = (("1", "armor"), ("2", "weapon"), ("9", "bandana"))
+_PULL_EQUIP_STAR = "2"
 
 
 def _pool_by_star():
@@ -53,127 +56,168 @@ def _pool_by_star():
 
 
 _POOL = _pool_by_star()
-_MIN_STAR = min(_POOL.keys()) if _POOL else 2
 
 
-def _roll_star(pity):
-    if pity + 1 >= _PITY_5STAR and _POOL.get(5):
-        return 5
-    r = random.random()
-    acc = 0.0
-    for star, rate in _RATES:
-        acc += rate
-        if r <= acc and _POOL.get(star):
-            return star
-    return _MIN_STAR
+# ---------- PACK4 state ----------
+def _roll_pack4():
+    """Monta o pool de 9 cartas. MEDIDO: 9 cartas distintas do pool de invocacao.
+    ASSUMIDO (1 amostra): 8 de 4 estrelas + 1 de 3 estrelas."""
+    four = list(_POOL.get(4, []))
+    three = list(_POOL.get(3, []))
+    pick4 = random.sample(four, min(_PACK4_4STAR, len(four)))
+    pick3 = random.sample(three, min(_PACK4_3STAR, len(three)))
+    ids = pick4 + pick3
+    random.shuffle(ids)
+    stars = [int(_CAT[i].get("baseStar") or 4) for i in ids]
+    return ids, stars
 
 
-def _pick(star):
-    cands = _POOL.get(star) or _POOL.get(_MIN_STAR) or [next(iter(_CAT))]
-    return random.choice(cands)
+def _ensure_pack4(user):
+    p = user.get("pack4")
+    if not p or not (p.get("remainingIds") or p.get("drawnIds")):
+        ids, stars = _roll_pack4()
+        p = {"drawnIds": [], "drawnStars": [], "remainingIds": ids, "remainingStars": stars}
+        user["pack4"] = p
+    return p
 
 
-def _do_pull(user, cost, forced_star=None, forced_cid=None):
-    pity = int(user.get("summonPity") or 0)
-    if forced_cid is not None:
-        cid = str(forced_cid)
-        c = _CAT.get(cid) or {}
-        star = int(c.get("baseStar") or forced_star or _MIN_STAR)
-    else:
-        star = forced_star if forced_star else _roll_star(pity)
-        if not _POOL.get(star):
-            star = _MIN_STAR
-        cid = _pick(star)
-    ch = charlib.grant(user, cid)
-    user["summonPity"] = 0 if star >= 5 else pity + 1           # pity reseta no 5*
-    user["gold"] = max(0, int(user.get("gold") or 0) - int(cost))  # custo (clamp em 0)
-    return cid, star, ch
+def _pack4_state(user):
+    p = _ensure_pack4(user)
+    return {"success": True,
+            "packDrawnIds": list(p["drawnIds"]), "packDrawnStars": list(p["drawnStars"]),
+            "packRemainingIds": list(p["remainingIds"]), "packRemainingStars": list(p["remainingStars"]),
+            "packRemainingCount": len(p["remainingIds"])}
 
 
-def _char_response(ch, cid, star):
-    """UserCharacterResponse minimo (shape MEDIDO no dump) com dados REAIS do catalogo.
-    O cliente (GachaBanner.SortearPack) le result.characters[].character.id para carregar
-    a arte via Addressables; sem isso a revelacao fica vazia. Campos de valor (name,
-    elementType, baseStar, values) sao do catalogo. ASSUMIDO: formato de 'estrelas' = "<baseStar>.1"
-    (observado "2.1" na captura character_base_info; sublevel .1 nao confirmado p/ pull fresco)."""
-    c = _CAT.get(str(cid)) or {}
-    base_star = int(c.get("baseStar") or int(star) or 2)
-    character = {
-        "uid": ch.get("uid"), "id": str(cid), "name": c.get("name") or "",
-        "elementType": c.get("elementType") or "", "baseStar": base_star,
-        "estrelas": f"{base_star}.1", "level": 1, "exp": 0,
-        "stats": None, "suitBonus": [], "affinityPoints": 0, "equipment": None,
-        "values": c.get("values"), "bloqueado": False, "equipedSlot": 0,
-        "petUid": None, "skillLevels": None,
-    }
-    return {"character": character, "equipments": [], "finalStats": None,
-            "guildLab": None, "progression": None, "leaderSkill": None}
+def _pack4_draw(user):
+    """Saca 1 carta do pack4 (move de remaining p/ drawn). Prefere 4 estrelas
+    (o tutorial promete 'ninja de 4 estrelas'); se so sobrar 3*, saca 3*."""
+    p = _ensure_pack4(user)
+    rem = p["remainingIds"]
+    if not rem:
+        return None
+    four_idx = [i for i, _ in enumerate(rem) if int(p["remainingStars"][i]) >= 4]
+    idx = random.choice(four_idx) if four_idx else random.randrange(len(rem))
+    cid = p["remainingIds"].pop(idx)
+    star = p["remainingStars"].pop(idx)
+    p["drawnIds"].append(cid)
+    p["drawnStars"].append(star)
+    return str(cid), int(star)
 
 
-def _purchase_result(user, cid, star, ch):
-    return {"success": True, "characters": [_char_response(ch, cid, star)], "star": float(star),
-            "newPity": int(user.get("summonPity") or 0), "tokenRemaining": None,
-            "newGoldBalance": int(user.get("gold") or 0), "usageTotal": None,
-            # packDrawn* preenchidos p/ o SortPack4KPanel montar o fluxo de virar/pegar a carta
-            # (o passo [9] summon.pick_ready do tutorial depende do painel entrar no modo pick).
-            "grantedCharacterId": str(cid), "packDrawnIds": [str(cid)], "packDrawnStars": [float(star)],
-            "packRemainingIds": [], "packRemainingStars": [], "packRemainingCount": 0,
-            "bannerFlags": None, "packStars": [float(star)], "paidWith": "gold", "error": None}
+# ---------- grant + DTOs ----------
+def _grant_pulled(user, cid, star):
+    """Concede a carta + 3 equipamentos default. equipedSlot fica -1 (banco)."""
+    ch = charlib.grant(user, cid)        # grant seta slot=None -> equipedSlot -1
+    ch["star"] = float(star)
+    equips, uids = [], []
+    for eid, slotname in _PULL_EQUIP:
+        euid = str(uuid.uuid4())
+        equips.append({"uid": euid, "id": eid, "star": _PULL_EQUIP_STAR, "exp": 0,
+                       "ownerUID": ch["uid"], "slot": slotname})
+        uids.append(euid)
+    ch["equip"] = {"armor": uids[0], "weapon": uids[1], "bandana": uids[2]}
+    user.setdefault("equipments", []).extend(equips)
+    return ch, equips, uids
+
+
+def _pulled_character_dto(ch, cid, star, uids):
+    base_star = int(_CAT.get(str(cid), {}).get("baseStar") or int(star) or 4)
+    return {"bloqueado": False, "equipedSlot": -1,
+            "equipmentUID0": uids[0], "equipmentUID1": uids[1], "equipmentUID2": uids[2],
+            "estrelas": str(base_star), "exp": 0, "id": str(cid), "petUid": "", "uid": ch["uid"]}
+
+
+def _purchase_result(user, ch, cid, star, equips, uids):
+    p = user["pack4"]
+    return {"success": True,
+            "characters": [{"character": _pulled_character_dto(ch, cid, star, uids),
+                            "equipments": [{"exp": 0, "id": e["id"], "star": e["star"],
+                                            "ownerUID": e["ownerUID"], "uid": e["uid"]} for e in equips]}],
+            "tokenRemaining": 0, "grantedCharacterId": str(cid), "star": int(star),
+            "packDrawnIds": list(p["drawnIds"]), "packDrawnStars": list(p["drawnStars"]),
+            "packRemainingIds": list(p["remainingIds"]), "packRemainingStars": list(p["remainingStars"]),
+            "packRemainingCount": len(p["remainingIds"])}
 
 
 def _fail(err):
-    return {"success": False, "characters": None, "star": None, "newPity": None,
-            "tokenRemaining": None, "newGoldBalance": None, "usageTotal": None,
-            "grantedCharacterId": None, "packDrawnIds": None, "packDrawnStars": None,
-            "packRemainingIds": None, "packRemainingStars": None, "packRemainingCount": None,
-            "bannerFlags": None, "packStars": None, "paidWith": None, "error": err}
+    return {"success": False, "characters": None, "tokenRemaining": None,
+            "grantedCharacterId": None, "star": None, "packDrawnIds": None,
+            "packDrawnStars": None, "packRemainingIds": None, "packRemainingStars": None,
+            "packRemainingCount": None, "error": err}
 
 
-@router.get("/banner/showcase")      # BannerShowcaseResult
-def showcase(request: Request):
-    chars = [{"id": cid, "star": float(c.get("baseStar") or 2)}
-             for cid, c in _CAT.items() if c.get("isInSummonPool")]
-    featured = (_POOL.get(5) or [None])[0]
-    return {"success": True, "characters": chars, "featuredId": featured, "endsAt": None, "error": None}
+# ---------- endpoints ----------
+@router.get("/pack4/state")
+def pack4_state(request: Request):
+    from main import load, find_user
+    u = find_user(load(), request)
+    if u is None:
+        return _fail("USER_NOT_FOUND")
+    return _pack4_state(u)
 
 
-@router.get("/banner/info")          # BannerInfoResult
-def info(request: Request):
+@router.post("/purchase/random-4star")   # saque do pack4 do tutorial
+async def purchase_pack4(request: Request):
+    from main import load, save, find_user
+    db = load(); u = find_user(db, request)
+    if u is None:
+        return _fail("USER_NOT_FOUND")
+    drawn = _pack4_draw(u)
+    if drawn is None:
+        return _fail("PACK_EMPTY")
+    cid, star = drawn
+    ch, equips, uids = _grant_pulled(u, cid, star)
+    u["gold"] = max(0, int(u.get("gold") or 0) - _COST_PACK4)
+    save(db)
+    return _purchase_result(u, ch, cid, star, equips, uids)
+
+
+@router.post("/purchase/random-5star")   # pacote 5 estrelas garantido (shape NAO capturado)
+async def purchase_5star(request: Request):
+    from main import load, save, find_user
+    db = load(); u = find_user(db, request)
+    if u is None:
+        return _fail("USER_NOT_FOUND")
+    cid = random.choice(_POOL.get(5) or [_BANNER_FEATURED])
+    star = int(_CAT.get(str(cid), {}).get("baseStar") or 5)
+    ch, equips, uids = _grant_pulled(u, cid, star)
+    u["gold"] = max(0, int(u.get("gold") or 0) - _COST_5STAR)
+    save(db)
+    res = _purchase_result(u, ch, cid, star, equips, uids)
+    res.pop("packDrawnIds", None); res.pop("packRemainingIds", None)
+    return res
+
+
+@router.get("/banner/info")              # BannerInfoResult (MEDIDO)
+def banner_info(request: Request):
     from main import load, find_user
     u = find_user(load(), request)
     pity = int((u or {}).get("summonPity") or 0)
     return {"success": True, "currentPity": pity, "costGold": _COST_BANNER,
-            "usageTotal": 0, "endsAt": None, "error": None}
+            "usageTotal": 0, "endsAt": _BANNER_ENDS_AT}
 
 
-@router.post("/purchase/banner")     # PurchaseResult
+@router.get("/banner/showcase")          # BannerShowcaseResult (MEDIDO)
+def banner_showcase(request: Request):
+    return {"success": True, "characters": [{"id": _BANNER_FEATURED, "star": 5}],
+            "featuredId": _BANNER_FEATURED, "endsAt": _BANNER_ENDS_AT}
+
+
+@router.post("/purchase/banner")         # banner separado (shape NAO capturado)
 async def purchase_banner(request: Request):
     from main import load, save, find_user
     db = load(); u = find_user(db, request)
     if u is None:
         return _fail("USER_NOT_FOUND")
-    cid, star, ch = _do_pull(u, _COST_BANNER)   # recruta aleatoria (tutorial e normal)
+    # pull aleatorio do pool; banner favorece featured. Shape reaproveita o do pack4
+    # (o shape real do banner NAO foi capturado).
+    cid = _BANNER_FEATURED if random.random() < 0.5 else random.choice(_POOL.get(5) or [_BANNER_FEATURED])
+    star = int(_CAT.get(str(cid), {}).get("baseStar") or 5)
+    ch, equips, uids = _grant_pulled(u, cid, star)
+    u["gold"] = max(0, int(u.get("gold") or 0) - _COST_BANNER)
+    u["summonPity"] = 0
     save(db)
-    return _purchase_result(u, cid, star, ch)
-
-
-@router.post("/purchase/random-4star")   # PurchaseResult (garante 4*)
-async def purchase_4(request: Request):
-    from main import load, save, find_user
-    db = load(); u = find_user(db, request)
-    if u is None:
-        return _fail("USER_NOT_FOUND")
-    cid, star, ch = _do_pull(u, _COST_4STAR, forced_star=4)
-    save(db)
-    return _purchase_result(u, cid, star, ch)
-
-
-@router.post("/purchase/random-5star")   # PurchaseResult (garante 5*)
-async def purchase_5(request: Request):
-    from main import load, save, find_user
-    db = load(); u = find_user(db, request)
-    if u is None:
-        return _fail("USER_NOT_FOUND")
-    cid, star, ch = _do_pull(u, _COST_5STAR, forced_star=5)
-    save(db)
-    return _purchase_result(u, cid, star, ch)
+    res = _purchase_result(u, ch, cid, star, equips, uids)
+    res.pop("packDrawnIds", None); res.pop("packRemainingIds", None)   # banner nao e pack4
+    return res
