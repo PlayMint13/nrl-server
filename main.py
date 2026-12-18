@@ -430,6 +430,9 @@ app.include_router(shop.router)       # game/shop/*: invocacao (banner/summon), 
 import static_official
 app.include_router(static_official.router)  # catalogos/configs globais verbatim (oficial), ANTES do autostub
 
+import chests
+app.include_router(chests.router)     # GET /api/chests/{id}: preview de bau (conteudo), ANTES do autostub
+
 import mail
 app.include_router(mail.router)       # mails/*: correio (inbox vazio), ANTES do autostub
 
