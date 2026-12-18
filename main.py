@@ -433,6 +433,9 @@ app.include_router(static_official.router)  # catalogos/configs globais verbatim
 import chests
 app.include_router(chests.router)     # GET /api/chests/{id}: preview de bau (conteudo), ANTES do autostub
 
+import rewards
+app.include_router(rewards.router)    # POST rewards/seven-day/claim (passo [70] do tutorial), ANTES do autostub
+
 import mail
 app.include_router(mail.router)       # mails/*: correio (inbox vazio), ANTES do autostub
 

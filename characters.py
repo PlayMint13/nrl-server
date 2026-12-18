@@ -189,6 +189,70 @@ def exp_cost():
     return {"success": True, "silverPerLevelUp": 100, "error": None}
 
 
+_ITEM_EXP = None
+
+
+def _item_exp(iid):
+    """expValue do item (catalogo oficial). Usado p/ somar exp em exp/add."""
+    global _ITEM_EXP
+    if _ITEM_EXP is None:
+        import json
+        from pathlib import Path
+        _ITEM_EXP = {}
+        try:
+            d = json.loads((Path(__file__).parent / "data" / "official" / "bag_items_catalog.json").read_text(encoding="utf-8"))
+            for it in (d.get("items") or d):
+                _ITEM_EXP[str(it.get("id"))] = int(it.get("expValue") or 0)
+        except Exception:
+            pass
+    return _ITEM_EXP.get(str(iid), 0)
+
+
+def _char_exp_to_next(level):
+    """APROXIMADO (nao medido): exp p/ subir UM nivel de carta. A curva real de EXP de
+    carta nao esta na captura (so silverPerLevelUp=100). Marcar e refinar quando capturada."""
+    return 100 * int(level)
+
+
+@router.post("/exp/add")              # AddCharacterExp -> AddCharacterExpResponse
+async def exp_add(request: Request):
+    """Enhance (passo [63] do tutorial): soma expValue dos itens na carta, sobe nivel
+    cobrando 100 de prata/nivel. Curva de exp-por-nivel APROXIMADA (nao medida)."""
+    body = await request.json()
+    uid = body.get("characterUid") or body.get("characterUID") or body.get("uid")
+    items = body.get("items") or []
+    db = _db(); u = user_of(db, request)
+    fail = {"success": False, "characterUid": uid, "expAdded": 0, "newLevel": 0, "newExp": 0,
+            "silverSpent": 0, "currentSilver": 0, "removedEquipmentIds": [], "returnedRunes": [],
+            "character": None}
+    if u is None:
+        return {**fail, "error": "USER_NOT_FOUND"}
+    ch = next((c for c in u.get("characters", []) if c["uid"] == uid), None)
+    if ch is None:
+        return {**fail, "error": "CHARACTER_NOT_FOUND"}
+    bag = u.setdefault("bag", {})
+    exp_total = 0
+    for it in items:
+        iid = str(it.get("itemId") or it.get("id") or "")
+        qty = int(it.get("quantity") or it.get("amount") or 0)
+        have = int(bag.get(iid, 0))
+        use = min(have, qty) if have else qty   # consome da bag se houver
+        exp_total += _item_exp(iid) * use
+        if have:
+            bag[iid] = have - use
+    level = int(ch.get("level", 1)); exp = int(ch.get("exp", 0)) + exp_total
+    silver_spent = 0
+    while exp >= _char_exp_to_next(level) and int(u.get("silver", 0)) >= 100:
+        exp -= _char_exp_to_next(level); level += 1; silver_spent += 100
+        u["silver"] = int(u.get("silver", 0)) - 100
+    ch["level"] = level; ch["exp"] = exp
+    _save(db)
+    return {"success": True, "characterUid": uid, "expAdded": exp_total, "newLevel": level,
+            "newExp": exp, "silverSpent": silver_spent, "currentSilver": int(u.get("silver", 0)),
+            "removedEquipmentIds": [], "returnedRunes": [], "error": None,
+            "character": _user_character(ch)["character"]}
+
+
 def _star_tiers():
     import json
     from pathlib import Path

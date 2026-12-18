@@ -22,34 +22,43 @@
 #     firstTime=false => mostra o tutorial guiado (conta nova)
 #     firstTime=true  => tutorial ja concluido, pula (so apos o cliente enviar
 #                        o flag "firstTime" no fim do script newbie).
+import time
 from fastapi import APIRouter, Request
 
 router = APIRouter()
 
+# enum REAL de flags (ordem da mensagem de validacao oficial)
+_FLAG_ENUM = ("firstTime", "dojoUnlock", "bijuuUnlock", "journeyRankRewards",
+              "equipmentUnlock", "eliteUnlock")
+
 
 def ensure_tutorial(u):
     t = u.setdefault("tutorial", {})
-    t.setdefault("flags", [])
+    t.setdefault("flags", [])          # ordem de insercao
     t.setdefault("convs", [])
     return t
 
 
+def _build_tutorial(t):
+    """Objeto 'tutorial' como o oficial: SO flags true (ordem de insercao),
+    depois finishedAt (se firstTime), depois conv (se houver)."""
+    out = {}
+    for f in t.get("flags", []):
+        out[f] = True
+    if "firstTime" in t.get("flags", []) and t.get("finishedAt"):
+        out["finishedAt"] = t["finishedAt"]
+    if t.get("convs"):
+        out["conv"] = list(t["convs"])
+    return out
+
+
 def tutorial_state(u):
-    """Monta UserTutorialState a partir do progresso salvo na conta."""
-    t = (u or {}).get("tutorial", {}) if u else {}
-    flags = set(t.get("flags", []))
-    convs = list(t.get("convs", []))
-    return {
-        # true SO quando o cliente enviou o flag de conclusao "firstTime"
-        # (fim do script newbie). Conta nova (sem flags) => false => tutorial roda.
-        "firstTime": "firstTime" in flags,
-        "dojoUnlock": "dojoUnlock" in flags,
-        "bijuuUnlock": "bijuuUnlock" in flags,
-        "journeyRankRewards": "journeyRankRewards" in flags,
-        "equipmentUnlock": "equipmentUnlock" in flags,
-        "eliteUnlock": "eliteUnlock" in flags,
-        "conv": convs,
-    }
+    """UserTutorialState p/ GET user/state: null se a conta nunca postou nada
+    (conta nova => tutorial roda); senao o objeto com as flags/convs."""
+    t = (u or {}).get("tutorial") if u else None
+    if not t or (not t.get("flags") and not t.get("convs")):
+        return None
+    return _build_tutorial(t)
 
 
 @router.post("/api/tutorial/flags")
@@ -59,18 +68,34 @@ async def tutorial_flags(request: Request):
         body = await request.json()
     except Exception:
         body = {}
+    if not isinstance(body, dict):
+        return {"success": False, "error": "INVALID_BODY",
+                "message": "Envie exatamente um dos campos: flag ou conv."}
+    flag = body.get("flag")
+    conv = body.get("conv")
+    # exatamente um dos campos
+    if (flag is None) == (conv is None):
+        return {"success": False, "error": "INVALID_BODY",
+                "message": "Envie exatamente um dos campos: flag ou conv."}
+    if flag is not None and flag not in _FLAG_ENUM:
+        return {"success": False, "error": "INVALID_BODY",
+                "message": "Invalid enum value."}
     db = load()
     u = find_user(db, request)
     if u is None and db["users"]:
-        # onboarding: a conta mais recente
         u = max(db["users"].values(), key=lambda x: x.get("createdMs", 0))
-    if u is not None:
-        t = ensure_tutorial(u)
-        flag = (body or {}).get("flag")
-        conv = (body or {}).get("conv")
-        if flag and flag not in t["flags"]:
+    if u is None:
+        return {"success": False, "error": "Erro interno."}
+    t = ensure_tutorial(u)
+    if flag is not None:
+        if flag not in t["flags"]:
             t["flags"].append(flag)
-        if conv and conv not in t["convs"]:
+        if flag == "firstTime":
+            now = time.time()
+            t["finishedAt"] = {"_seconds": int(now),
+                               "_nanoseconds": int((now - int(now)) * 1e9)}
+    elif conv is not None:
+        if conv not in t["convs"]:
             t["convs"].append(conv)
-        save(db)
-    return {"success": True, "error": None, "message": None}
+    save(db)
+    return {"success": True, "tutorial": _build_tutorial(t)}
