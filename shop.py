@@ -24,10 +24,25 @@ router = APIRouter(prefix="/api/game/shop")
 BASE = Path(__file__).parent
 _CAT = {str(c["id"]): c for c in json.load(open(BASE / "data" / "characters_catalog.json", encoding="utf-8"))}
 
-# ---- ECONOMIA (APROXIMADA; nao esta no cliente) ----
-_COST_GOLD = 150                                   # custo por pull
-_PITY_5STAR = 100                                  # 5* garantido ao atingir o pity
-_RATES = [(5, 0.03), (4, 0.12), (3, 0.25), (2, 0.60)]  # taxas por estrela
+# ---- ECONOMIA ----
+# Custos por pacote:
+#   _COST_BANNER = 280  -> MEDIDO. Ouro 3000->2720 na gravacao do tutorial original
+#                          (3051251.mp4), rotulo "Consumo: 280" na tela de revelacao.
+#   _COST_5STAR  = 4000 -> EXIBIDO na loja do original ("Extrai sempre cartas de 5
+#                          estrelas"); nao verificado por delta de ouro.
+#   _COST_4STAR  = 150  -> NAO MEDIDO (placeholder herdado; trocar quando capturar).
+_COST_BANNER = 280
+_COST_5STAR = 4000
+_COST_4STAR = 150                                  # NAO MEDIDO
+_COST_GOLD = _COST_BANNER                          # custo do pull padrao (compat)
+_PITY_5STAR = 100                                  # APROXIMADO (nao esta no cliente)
+_RATES = [(5, 0.03), (4, 0.12), (3, 0.25), (2, 0.60)]  # APROXIMADO (nao esta no cliente)
+
+# Starter forcado no tutorial. MEDIDO (1 amostra, 3051251.mp4): a 1a recruta do
+# tutorial foi Tsunade (id 6046, baseStar 4, Element_Cure). Forcado SO durante o
+# tutorial (firstTime ausente das flags) p/ o fluxo guiado "ver propriedades da
+# carta" achar a carta esperada; fora do tutorial o pull volta a ser aleatorio.
+_TUTORIAL_STARTER_ID = "6046"
 
 
 def _pool_by_star():
@@ -59,15 +74,26 @@ def _pick(star):
     return random.choice(cands)
 
 
-def _do_pull(user, forced_star=None):
+def _in_tutorial(user):
+    """True enquanto o tutorial newbie nao foi concluido (flag firstTime ausente)."""
+    t = (user or {}).get("tutorial") or {}
+    return "firstTime" not in (t.get("flags") or [])
+
+
+def _do_pull(user, cost, forced_star=None, forced_cid=None):
     pity = int(user.get("summonPity") or 0)
-    star = forced_star if forced_star else _roll_star(pity)
-    if not _POOL.get(star):
-        star = _MIN_STAR
-    cid = _pick(star)
+    if forced_cid is not None:
+        cid = str(forced_cid)
+        c = _CAT.get(cid) or {}
+        star = int(c.get("baseStar") or forced_star or _MIN_STAR)
+    else:
+        star = forced_star if forced_star else _roll_star(pity)
+        if not _POOL.get(star):
+            star = _MIN_STAR
+        cid = _pick(star)
     ch = charlib.grant(user, cid)
     user["summonPity"] = 0 if star >= 5 else pity + 1           # pity reseta no 5*
-    user["gold"] = max(0, int(user.get("gold") or 0) - _COST_GOLD)  # custo (clamp em 0)
+    user["gold"] = max(0, int(user.get("gold") or 0) - int(cost))  # custo (clamp em 0)
     return cid, star, ch
 
 
@@ -123,7 +149,7 @@ def info(request: Request):
     from main import load, find_user
     u = find_user(load(), request)
     pity = int((u or {}).get("summonPity") or 0)
-    return {"success": True, "currentPity": pity, "costGold": _COST_GOLD,
+    return {"success": True, "currentPity": pity, "costGold": _COST_BANNER,
             "usageTotal": 0, "endsAt": None, "error": None}
 
 
@@ -133,7 +159,9 @@ async def purchase_banner(request: Request):
     db = load(); u = find_user(db, request)
     if u is None:
         return _fail("USER_NOT_FOUND")
-    cid, star, ch = _do_pull(u)
+    # no tutorial a 1a recruta e forcada (Tsunade) p/ o fluxo guiado ser deterministico
+    fcid = _TUTORIAL_STARTER_ID if _in_tutorial(u) else None
+    cid, star, ch = _do_pull(u, _COST_BANNER, forced_cid=fcid)
     save(db)
     return _purchase_result(u, cid, star, ch)
 
@@ -144,7 +172,7 @@ async def purchase_4(request: Request):
     db = load(); u = find_user(db, request)
     if u is None:
         return _fail("USER_NOT_FOUND")
-    cid, star, ch = _do_pull(u, forced_star=4)
+    cid, star, ch = _do_pull(u, _COST_4STAR, forced_star=4)
     save(db)
     return _purchase_result(u, cid, star, ch)
 
@@ -155,6 +183,6 @@ async def purchase_5(request: Request):
     db = load(); u = find_user(db, request)
     if u is None:
         return _fail("USER_NOT_FOUND")
-    cid, star, ch = _do_pull(u, forced_star=5)
+    cid, star, ch = _do_pull(u, _COST_5STAR, forced_star=5)
     save(db)
     return _purchase_result(u, cid, star, ch)
