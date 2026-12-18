@@ -38,11 +38,10 @@ _COST_GOLD = _COST_BANNER                          # custo do pull padrao (compa
 _PITY_5STAR = 100                                  # APROXIMADO (nao esta no cliente)
 _RATES = [(5, 0.03), (4, 0.12), (3, 0.25), (2, 0.60)]  # APROXIMADO (nao esta no cliente)
 
-# Starter forcado no tutorial. MEDIDO (1 amostra, 3051251.mp4): a 1a recruta do
-# tutorial foi Tsunade (id 6046, baseStar 4, Element_Cure). Forcado SO durante o
-# tutorial (firstTime ausente das flags) p/ o fluxo guiado "ver propriedades da
-# carta" achar a carta esperada; fora do tutorial o pull volta a ser aleatorio.
-_TUTORIAL_STARTER_ID = "6046"
+# NOTA: o sorteio do tutorial NAO e carta fixa. MEDIDO: contas novas recebem ninjas
+# diferentes (confirmado pelo usuario); no vid 3051251.mp4 a vitrine de 9 cartas
+# (Tsunade, Danzo 6029, Gaara, Lee, Kabuto, ...) e showcase e a recruta sai aleatoria.
+# Por isso o pull do tutorial usa o mesmo sorteio aleatorio do banner.
 
 
 def _pool_by_star():
@@ -72,12 +71,6 @@ def _roll_star(pity):
 def _pick(star):
     cands = _POOL.get(star) or _POOL.get(_MIN_STAR) or [next(iter(_CAT))]
     return random.choice(cands)
-
-
-def _in_tutorial(user):
-    """True enquanto o tutorial newbie nao foi concluido (flag firstTime ausente)."""
-    t = (user or {}).get("tutorial") or {}
-    return "firstTime" not in (t.get("flags") or [])
 
 
 def _do_pull(user, cost, forced_star=None, forced_cid=None):
@@ -159,9 +152,7 @@ async def purchase_banner(request: Request):
     db = load(); u = find_user(db, request)
     if u is None:
         return _fail("USER_NOT_FOUND")
-    # no tutorial a 1a recruta e forcada (Tsunade) p/ o fluxo guiado ser deterministico
-    fcid = _TUTORIAL_STARTER_ID if _in_tutorial(u) else None
-    cid, star, ch = _do_pull(u, _COST_BANNER, forced_cid=fcid)
+    cid, star, ch = _do_pull(u, _COST_BANNER)   # recruta aleatoria (tutorial e normal)
     save(db)
     return _purchase_result(u, cid, star, ch)
 
