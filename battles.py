@@ -552,10 +552,29 @@ def _mk_players(praw, body):
     return [_mk_card(c, "PLAYER", i) for i, c in enumerate(praw)]
 
 
+def _items_by_enemy(items, enemy_keys):
+    """Distribui a lista de itens (cada entrada p/ um inimigo, round-robin) e devolve
+    (itemsByEnemy, itemsTotal). O TOTAL e exato (vem do config); a atribuicao POR
+    inimigo e aproximada (o split exato por slot do oficial nao foi medido)."""
+    by = {}
+    total = []
+    keys = list(enemy_keys) or ["enemy_0"]
+    for idx, it in enumerate(items or []):
+        entry = {"itemId": str(it.get("itemId") or it.get("id") or ""),
+                 "amount": int(it.get("amount") or 0)}
+        if not entry["itemId"] or not entry["amount"]:
+            continue
+        k = keys[idx % len(keys)]
+        by.setdefault(k, []).append(dict(entry))
+        total.append(dict(entry))
+    return by, total
+
+
 def _phase_and_reward(players, enemies, body, wave_index, total_waves, is_tutorial,
-                      max_rounds, total_silver, user):
+                      max_rounds, total_silver, user, wave_items=None):
     """Simula UMA onda. Devolve (phase, result, reward_wave, stage_rank, final).
-    Credita a prata da onda no saldo; NAO aplica EXP (so no fim da jornada)."""
+    Credita a prata da onda no saldo; NAO aplica EXP (so no fim da jornada).
+    wave_items: itens a exibir no bau desta onda (display; o credito no bag e no finalize)."""
     initial, rounds, final, result = simulate(players, enemies, pvp=False,
                                               max_rounds=max_rounds, protect_players=is_tutorial)
     phase_id = "phase_%03d" % (wave_index + 1)
@@ -569,8 +588,9 @@ def _phase_and_reward(players, enemies, body, wave_index, total_waves, is_tutori
         sbe = _assign_renown(rounds, wsilver)  # ▣ sobe por golpe
         rank = "S" if is_tutorial else _rank_for(len(rounds))
         stage_rank = {"stageIndex": wave_index, "rank": rank, "rounds": len(rounds), "improved": True}
-        reward_wave = {"waveIndex": wave_index, "silverTotal": wsilver, "itemsTotal": [],
-                       "silverByEnemy": sbe, "itemsByEnemy": {}}
+        ibe, itotal = _items_by_enemy(wave_items, list(sbe.keys()) or [c.get("id") for c in enemies])
+        reward_wave = {"waveIndex": wave_index, "silverTotal": wsilver, "itemsTotal": itotal,
+                       "silverByEnemy": sbe, "itemsByEnemy": ibe}
         if user is not None:
             user["silver"] = int(user.get("silver") or 0) + wsilver
     return phase, result, reward_wave, stage_rank, final
@@ -594,8 +614,9 @@ def _finalize_journey(user, base_exp, items, drop_chars, drop_pets, reward_wave)
             import characters as _charlib
             for _ in range(int(dc.get("amount", 1))):
                 _charlib.grant(user, str(dc["charactersId"]))
-    if reward_wave is not None:
-        reward_wave["itemsTotal"] = items  # itens totais entregues na onda final
+    # reward_wave.itemsTotal/itemsByEnemy ja foram populados em _phase_and_reward
+    # (display do bau). journeyCompletion.items fica vazio: no oficial os drops da fase
+    # aparecem como itens de onda (itemsTotal), nao em completion.items (MEDIDO no 4-1).
     return {"characters": drop_chars, "pets": drop_pets, "items": [],
             "baseExp": base_exp, "vipExp": 0, "expDetails": exp_details}
 
@@ -632,10 +653,10 @@ def run_battle(body, user=None):
 
     # recompensa total da jornada rolada UMA vez (distribuida por onda; itens/cartas no fim)
     if journey:
-        smin = int(journey.get("minSilverReward") or 0)
-        smax = int(journey.get("maxSilverReward") or smin)
-        total_silver = rng.randint(smin, smax) if smax > smin else smin
-        base_exp = int(journey.get("expReward") or total_silver)
+        # MEDIDO (capture 4-1): totalSilver == baseExp == expReward (deterministico,
+        # nao e range aleatorio). minSilverReward==maxSilverReward==expReward no config.
+        base_exp = int(journey.get("expReward") or journey.get("minSilverReward") or 0)
+        total_silver = base_exp
         items, drop_chars, drop_pets = _roll_reward_list(journey.get("rewards"), rng)
     else:
         total_silver, items = _stage_reward(target_id, enemies)
@@ -647,8 +668,11 @@ def run_battle(body, user=None):
         user["energy"] = max(0, int(user.get("energy") or 0) - _energy_cost(target_id))
         energy_balance = int(user["energy"])
 
+    # onda unica exibe todos os itens no bau; multi-wave exibe no fim (ultima onda)
+    wave0_items = items if total_waves <= 1 else []
     phase, result, reward_wave, stage_rank, final = _phase_and_reward(
-        players, enemies, body, 0, total_waves, is_tutorial, max_rounds, total_silver, user)
+        players, enemies, body, 0, total_waves, is_tutorial, max_rounds, total_silver, user,
+        wave_items=wave0_items)
 
     completion = None
     multi = is_journey and total_waves > 1 and result == "PLAYER_WIN"
@@ -714,9 +738,11 @@ async def resolve(battle_id: str, request: Request):
     enemies_raw = _enemies_from_journey(journey, wave) if journey else []
     enemies = [_mk_card(e, "ENEMY", i) for i, e in enumerate(enemies_raw)]
 
+    final_wave = wave >= total_waves - 1
     phase, result, reward_wave, stage_rank, final = _phase_and_reward(
         players, enemies, jbody, wave, total_waves, False, body.get("maxRounds"),
-        int(st.get("totalSilver") or 0), u)
+        int(st.get("totalSilver") or 0), u,
+        wave_items=(st.get("items") or []) if final_wave else [])
 
     completion = None
     if result != "PLAYER_WIN":
