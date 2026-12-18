@@ -1,0 +1,184 @@
+{
+ "success": true,
+ "tiers": {
+  "2": {
+   "next": "2+1",
+   "silver": 1000,
+   "mode": "items",
+   "items": [
+    {
+     "id": "30",
+     "qty": 1
+    },
+    {
+     "id": "31",
+     "qty": 1
+    },
+    {
+     "id": "32",
+     "qty": 1
+    },
+    {
+     "id": "33",
+     "qty": 1
+    },
+    {
+     "id": "34",
+     "qty": 1
+    }
+   ]
+  },
+  "3": {
+   "next": "3+1",
+   "silver": 3000,
+   "mode": "items",
+   "items": [
+    {
+     "id": "14",
+     "qty": 1
+    },
+    {
+     "id": "24",
+     "qty": 1
+    },
+    {
+     "id": "66",
+     "qty": 1
+    },
+    {
+     "id": "22",
+     "qty": 1
+    },
+    {
+     "id": "23",
+     "qty": 1
+    }
+   ]
+  },
+  "4": {
+   "next": "4+1",
+   "silver": 5000,
+   "mode": "sacrifice",
+   "sacrifice": {
+    "star": "4",
+    "qty": 1
+   }
+  },
+  "5": {
+   "next": "5+1",
+   "silver": 15000,
+   "mode": "sacrifice",
+   "sacrifice": {
+    "star": "5",
+    "qty": 1
+   }
+  },
+  "2+1": {
+   "next": "3",
+   "silver": 2000,
+   "mode": "items",
+   "items": [
+    {
+     "id": "6",
+     "qty": 1
+    },
+    {
+     "id": "7",
+     "qty": 1
+    },
+    {
+     "id": "8",
+     "qty": 1
+    },
+    {
+     "id": "9",
+     "qty": 1
+    },
+    {
+     "id": "200",
+     "qty": 1
+    }
+   ]
+  },
+  "3+1": {
+   "next": "4",
+   "silver": 4000,
+   "mode": "items",
+   "items": [
+    {
+     "id": "14",
+     "qty": 2
+    },
+    {
+     "id": "24",
+     "qty": 2
+    },
+    {
+     "id": "66",
+     "qty": 2
+    },
+    {
+     "id": "22",
+     "qty": 2
+    },
+    {
+     "id": "23",
+     "qty": 2
+    }
+   ]
+  },
+  "4+1": {
+   "next": "4+2",
+   "silver": 7000,
+   "mode": "sacrifice",
+   "sacrifice": {
+    "star": "4",
+    "qty": 2
+   }
+  },
+  "4+2": {
+   "next": "5",
+   "silver": 10000,
+   "mode": "sacrifice",
+   "sacrifice": {
+    "characterId": "6121",
+    "qty": 1
+   },
+   "items": [
+    {
+     "id": "51",
+     "qty": 1
+    }
+   ]
+  },
+  "5+1": {
+   "next": "5+2",
+   "silver": 20000,
+   "mode": "sacrifice",
+   "sacrifice": {
+    "star": "5",
+    "qty": 2
+   }
+  },
+  "5+2": {
+   "next": "5+3",
+   "silver": 25000,
+   "mode": "sacrifice",
+   "sacrifice": {
+    "star": "5+1",
+    "qty": 1
+   }
+  },
+  "5+3": {
+   "next": "6",
+   "silver": 30000,
+   "mode": "items",
+   "items": [
+    {
+     "id": "35",
+     "qty": 500
+    }
+   ]
+  }
+ }
+}

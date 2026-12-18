@@ -183,9 +183,21 @@ async def team_save(request: Request):
     return {"success": True, "error": None, "formation": entries, "used": len(entries), "cap": 5, "level": 1}
 
 
-@router.get("/exp/cost")              # CharacterExpCostResponse (nao calibrado)
+@router.get("/exp/cost")              # CharacterExpCostResponse
 def exp_cost():
-    return {"success": True, "silverPerLevelUp": 0, "error": None}
+    # MEDIDO (conta1_characters_exp_cost): 100 de prata por nivel subido.
+    return {"success": True, "silverPerLevelUp": 100, "error": None}
+
+
+@router.get("/star/requirements")     # StarUpgradeRequirementsResponse — tiers OFICIAIS (silver+itens por estrela)
+def star_requirements():
+    import json
+    from pathlib import Path
+    p = Path(__file__).parent / "data" / "star_requirements.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {"success": True, "tiers": {}, "error": None}
 
 
 @router.get("/paths")                 # CharacterPathsResponse (caminhos de asset por id; vazio = cliente usa os locais)
