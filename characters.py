@@ -189,6 +189,30 @@ def exp_cost():
     return {"success": True, "silverPerLevelUp": 100, "error": None}
 
 
+def _star_tiers():
+    import json
+    from pathlib import Path
+    p = Path(__file__).parent / "data" / "star_requirements.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8")).get("tiers", {})
+    except Exception:
+        return {}
+
+
+def _tier_key(star):
+    """float da estrela -> chave de tier: 2.0->'2', 2.1->'2+1', 4.2->'4+2'."""
+    star = float(star if star is not None else 2)
+    whole = int(star); frac = int(round((star - whole) * 10))
+    return f"{whole}+{frac}" if frac else str(whole)
+
+
+def _tier_float(tier):
+    """chave de tier -> float: '2+1'->2.1, '3'->3.0."""
+    if "+" in str(tier):
+        w, f = str(tier).split("+"); return round(float(w) + float(f) / 10.0, 1)
+    return float(int(tier))
+
+
 @router.get("/star/requirements")     # StarUpgradeRequirementsResponse — tiers OFICIAIS (silver+itens por estrela)
 def star_requirements():
     import json
@@ -198,6 +222,53 @@ def star_requirements():
         return json.loads(p.read_text(encoding="utf-8"))
     except Exception:
         return {"success": True, "tiers": {}, "error": None}
+
+
+def _star_fail(uid, err, old=0.0):
+    return {"success": False, "characterUid": uid, "oldStar": float(old or 0), "newStar": float(old or 0),
+            "silverSpent": None, "currentSilver": None, "removedEquipmentIds": [], "returnedRunes": [],
+            "error": err, "character": None}
+
+
+@router.post("/star/upgrade")         # UpgradeCharacterStarWithItems -> UpgradeCharacterStarResponse
+async def star_upgrade(request: Request):
+    """Evolucao de estrela modo 'items': consome silver + itens da bag (tiers oficiais) e sobe 1 tier.
+    Tiers modo 'sacrifice' usam outro endpoint (sacrificio de cartas) -> retorna erro aqui."""
+    body = await request.json()
+    uid = body.get("characterUid") or body.get("characterUID") or body.get("uid")
+    db = _db(); u = user_of(db, request)
+    if u is None:
+        return _star_fail(uid, "USER_NOT_FOUND")
+    ch = next((c for c in u.get("characters", []) if c["uid"] == uid), None)
+    if ch is None:
+        return _star_fail(uid, "CHARACTER_NOT_FOUND")
+    entry = find_entry(ch["id"]) or {}
+    cur_star = char_star(ch, entry) or 2
+    cur_tier = _tier_key(cur_star)
+    req = _star_tiers().get(cur_tier)
+    if not req or not req.get("next"):
+        return _star_fail(uid, "MAX_STAR", old=cur_star)
+    if req.get("mode") != "items":
+        return _star_fail(uid, "REQUIRES_SACRIFICE", old=cur_star)
+    silver_cost = int(req.get("silver") or 0)
+    need = {str(i["id"]): int(i["qty"]) for i in req.get("items", [])}
+    if int(u.get("silver") or 0) < silver_cost:
+        return _star_fail(uid, "INSUFFICIENT_SILVER", old=cur_star)
+    bag = u.setdefault("bag", {})
+    for iid, qty in need.items():
+        if int(bag.get(iid, 0)) < qty:
+            return _star_fail(uid, "INSUFFICIENT_ITEMS", old=cur_star)
+    # consome silver + itens e sobe o tier
+    u["silver"] = int(u.get("silver") or 0) - silver_cost
+    for iid, qty in need.items():
+        bag[iid] = int(bag.get(iid, 0)) - qty
+    new_star = _tier_float(req["next"])
+    ch["star"] = new_star
+    _save(db)
+    return {"success": True, "characterUid": uid, "oldStar": float(cur_star), "newStar": new_star,
+            "silverSpent": silver_cost, "currentSilver": u["silver"],
+            "removedEquipmentIds": [], "returnedRunes": [], "error": None,
+            "character": _user_character(ch)["character"]}
 
 
 @router.get("/paths")                 # CharacterPathsResponse (caminhos de asset por id; vazio = cliente usa os locais)
