@@ -215,7 +215,8 @@ async def audit(request: Request, call_next):
     if "NOT_IMPLEMENTED" in txt: flag = "NOT_IMPL"
     elif '"success":false' in txt.replace(" ", ""): flag = "SUCCESS_FALSE"
     entry = {"t": now_ms(), "m": request.method, "p": request.url.path,
-             "s": resp.status_code, "ms": dur_ms, "flag": flag, "b": txt[:260]}
+             "s": resp.status_code, "ms": dur_ms, "flag": flag,
+             "b": txt[:2200] if any(w in request.url.path.lower() for w in ("battle", "journey", "stage")) else txt[:260]}
     if rb:
         entry["rb"] = rb
     # DIAGNOSTICO: em rotas de conta, registra qual identidade o cliente mandou
