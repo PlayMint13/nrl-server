@@ -49,10 +49,18 @@ def _claim_journeys():
     return out
 
 
+def _config_completo():
+    p = DATA / "journeys_config_completo.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
 @router.get("/config")                 # JourneyConfigResponse
 def config():
-    # UI usa as jornadas-capitulo (journeys_config); o builder de inimigos
-    # acha as jornadas-claim (boss_enemies) pelo mesmo endpoint, por Id/Name.
+    # config OFICIAL completo (341 jornadas com expReward/silver reais + stages/enemies).
+    # Shape medido na captura; antes eu servia 33 jornadas com expReward=0 e campos inventados.
+    cc = _config_completo()
+    if cc and cc.get("journeys"):
+        return cc
     return {"success": True, "journeys": _journeys() + _claim_journeys(), "error": None}
 
 
