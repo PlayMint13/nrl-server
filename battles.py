@@ -552,22 +552,53 @@ def _mk_players(praw, body):
     return [_mk_card(c, "PLAYER", i) for i, c in enumerate(praw)]
 
 
-def _items_by_enemy(items, enemy_keys):
-    """Distribui a lista de itens (cada entrada p/ um inimigo, round-robin) e devolve
-    (itemsByEnemy, itemsTotal). O TOTAL e exato (vem do config); a atribuicao POR
-    inimigo e aproximada (o split exato por slot do oficial nao foi medido)."""
-    by = {}
-    total = []
-    keys = list(enemy_keys) or ["enemy_0"]
-    for idx, it in enumerate(items or []):
-        entry = {"itemId": str(it.get("itemId") or it.get("id") or ""),
-                 "amount": int(it.get("amount") or 0)}
-        if not entry["itemId"] or not entry["amount"]:
-            continue
-        k = keys[idx % len(keys)]
-        by.setdefault(k, []).append(dict(entry))
-        total.append(dict(entry))
-    return by, total
+def _reward_split(total_silver, items, enemy_keys, boss_pos):
+    """Distribui silver e itens pelos inimigos, reproduzindo a regra MEDIDA no 1-2
+    (4 amostras, BossData_Anbu[1-2]) e confirmada no silver do 4-1:
+      silver: peso 2 no boss (maior maxHp), 1 nos demais; round(total*peso/pesoTotal)
+              e a sobra nos primeiros slots. DETERMINISTICO (bate exato nas capturas).
+      itens:  ultimo item do config -> ultimo inimigo (especial, ex 200);
+              penultimo -> boss (raro, ex 5015); comuns restantes -> espalhados nos
+              slots ANTES do boss (par com sobra nos primeiros). O split fino do comum
+              e aleatorio no oficial; aqui e deterministico e estruturalmente identico.
+    Devolve (silverByEnemy, itemsByEnemy, itemsTotal)."""
+    keys = list(enemy_keys)
+    n = len(keys)
+    if n == 0:
+        return {}, {}, [dict(it) for it in (items or [])]
+    bp = boss_pos if 0 <= boss_pos < n else 0
+    # ---- silver ----
+    weights = [2 if i == bp else 1 for i in range(n)]
+    tw = sum(weights)
+    sv = [int(round(int(total_silver) * w / tw)) for w in weights]
+    rem = int(total_silver) - sum(sv)
+    i = 0
+    while rem != 0:
+        sv[i % n] += 1 if rem > 0 else -1
+        rem += -1 if rem > 0 else 1
+        i += 1
+    sby = {keys[i]: int(sv[i]) for i in range(n)}
+    # ---- itens ----
+    ibe = {k: [] for k in keys}
+    its = [{"itemId": str(it.get("itemId") or it.get("id") or ""), "amount": int(it.get("amount") or 0)}
+           for it in (items or []) if (it.get("itemId") or it.get("id")) and int(it.get("amount") or 0)]
+    itotal = [dict(it) for it in its]
+    if its:
+        special = its.pop()                      # ultimo -> ultimo inimigo
+        ibe[keys[n - 1]].append(dict(special))
+        if its:
+            rare = its.pop()                     # penultimo -> boss
+            ibe[keys[bp]].append(dict(rare))
+        front = [j for j in range(n) if j != n - 1 and j != bp] or \
+                [j for j in range(n) if j != n - 1] or [0]
+        for it in its:                           # comuns -> slots antes do boss
+            amt = it["amount"]; m = len(front)
+            base, extra = divmod(amt, m)
+            for idx, j in enumerate(front):
+                a = base + (1 if idx < extra else 0)
+                if a:
+                    ibe[keys[j]].append({"itemId": it["itemId"], "amount": a})
+    return sby, ibe, itotal
 
 
 def _phase_and_reward(players, enemies, body, wave_index, total_waves, is_tutorial,
@@ -585,10 +616,12 @@ def _phase_and_reward(players, enemies, body, wave_index, total_waves, is_tutori
     stage_rank = None
     if result == "PLAYER_WIN":
         wsilver = _wave_silver(total_silver, wave_index, total_waves)
-        sbe = _assign_renown(rounds, wsilver)  # ▣ sobe por golpe
+        _assign_renown(rounds, wsilver)        # ▣ sobe por golpe (barra ao vivo)
         rank = "S" if is_tutorial else _rank_for(len(rounds))
         stage_rank = {"stageIndex": wave_index, "rank": rank, "rounds": len(rounds), "improved": True}
-        ibe, itotal = _items_by_enemy(wave_items, list(sbe.keys()) or [c.get("id") for c in enemies])
+        enemy_keys = [c.get("id") for c in enemies]
+        boss_pos = max(range(len(enemies)), key=lambda i: enemies[i].get("maxHp") or 0) if enemies else 0
+        sbe, ibe, itotal = _reward_split(wsilver, wave_items, enemy_keys, boss_pos)
         reward_wave = {"waveIndex": wave_index, "silverTotal": wsilver, "itemsTotal": itotal,
                        "silverByEnemy": sbe, "itemsByEnemy": ibe}
         if user is not None:
