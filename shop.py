@@ -95,9 +95,11 @@ def _purchase_result(user, cid, star, ch):
     return {"success": True, "characters": [_char_response(ch, cid, star)], "star": float(star),
             "newPity": int(user.get("summonPity") or 0), "tokenRemaining": None,
             "newGoldBalance": int(user.get("gold") or 0), "usageTotal": None,
-            "grantedCharacterId": str(cid), "packDrawnIds": None, "packDrawnStars": None,
-            "packRemainingIds": None, "packRemainingStars": None, "packRemainingCount": None,
-            "bannerFlags": None, "packStars": None, "paidWith": "gold", "error": None}
+            # packDrawn* preenchidos p/ o SortPack4KPanel montar o fluxo de virar/pegar a carta
+            # (o passo [9] summon.pick_ready do tutorial depende do painel entrar no modo pick).
+            "grantedCharacterId": str(cid), "packDrawnIds": [str(cid)], "packDrawnStars": [float(star)],
+            "packRemainingIds": [], "packRemainingStars": [], "packRemainingCount": 0,
+            "bannerFlags": None, "packStars": [float(star)], "paidWith": "gold", "error": None}
 
 
 def _fail(err):
