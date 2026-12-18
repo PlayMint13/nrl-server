@@ -125,18 +125,51 @@ def _enemies_from_boss(boss_key, wave_index=0, level=1):
              "level": level, "slot": e.get("slot")} for e in wave]
 
 
+# Prioridade de posicao dos inimigos NAO-boss, medida no layout oficial (grade 2x3:
+# fileira da frente = 0,1,2 / fundo = 3,4,5; o boss fica no 4 = centro-fundo).
+# MEDIDO na captura do 1-2: slots 0,2,3,4,5 com o boss (6153) no 4 -> o preenchimento
+# [0,2,3,5,1] + boss no 4 reproduz exatamente esse conjunto. Fases de 3 inimigos viram
+# triangulo (0,2 na frente + boss no 4), igual ao original.
+_POS_PRIORITY = [0, 2, 3, 5, 1]
+
+
+def _assign_formation_slots(enemies):
+    """Atribui slots staggered QUANDO o config nao traz slot (slot None). Se o config
+    ja traz slots (fases capturadas, ex. 1-2), mantem como esta. Boss = minoria por
+    catalogId (empate: maior star, depois ultimo indice) -> slot 4 (centro-fundo)."""
+    if not enemies or any(e.get("slot") is not None for e in enemies):
+        return enemies
+    n = len(enemies)
+    if n == 1:
+        enemies[0]["slot"] = 1
+        return enemies
+    from collections import Counter
+    cnt = Counter(str(e.get("catalogId")) for e in enemies)
+    boss_idx = sorted(range(n), key=lambda i: (cnt[str(enemies[i].get("catalogId"))],
+                      -float(enemies[i].get("star") or 0), -i))[0]
+    pi = 0
+    for i, e in enumerate(enemies):
+        if i == boss_idx:
+            e["slot"] = 4
+        else:
+            e["slot"] = _POS_PRIORITY[pi] if pi < len(_POS_PRIORITY) else (6 + pi)
+            pi += 1
+    return enemies
+
+
 def _enemies_from_journey(journey, wave_index=0):
-    """Inimigos da jornada oficial (stages[wave].enemies)."""
+    """Inimigos da jornada oficial (stages[wave].enemies). Slots: do config quando
+    presentes (capturados); senao formacao staggered (centro-fundo p/ boss)."""
     stages = (journey or {}).get("stages") or []
     if not stages:
         return []
     st = stages[min(wave_index, len(stages) - 1)]
     lvl = st.get("level") or 1
     out = []
-    for i, e in enumerate(st.get("enemies", [])):
+    for e in st.get("enemies", []):
         out.append({"catalogId": str(e.get("characterId")), "star": e.get("star"),
-                    "level": lvl, "slot": e.get("slot", i)})
-    return out
+                    "level": lvl, "slot": e.get("slot")})
+    return _assign_formation_slots(out)
 
 
 def _resolve_enemies(target_id, difficulty=None, body=None):
@@ -150,13 +183,14 @@ def _resolve_enemies(target_id, difficulty=None, body=None):
             return en
     tgt = str(target_id or "")
     if tgt == "Mission0":
-        return _enemies_from_boss(_TUTORIAL_BOSS_KEY, 0, 1)
+        return _assign_formation_slots(_enemies_from_boss(_TUTORIAL_BOSS_KEY, 0, 1))
     for jj in _JOURNEYS:
         for st in jj.get("stages", []):
             if str(st.get("id")) == tgt:
                 lvl = st.get("level") or 1
-                return [{"catalogId": str(e.get("characterId")), "star": e.get("star"),
-                         "level": lvl, "slot": e.get("slot")} for e in st.get("enemies", [])]
+                out = [{"catalogId": str(e.get("characterId")), "star": e.get("star"),
+                        "level": lvl, "slot": e.get("slot")} for e in st.get("enemies", [])]
+                return _assign_formation_slots(out)
     return []
 
 
