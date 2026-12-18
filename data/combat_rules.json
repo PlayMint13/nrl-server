@@ -14,7 +14,8 @@
   "maxRounds": 30,
   "specialEvery": 3,
   "defaultBasic": 0.73,
-  "defaultSpecial": 1.04
+  "defaultSpecial": 1.04,
+  "critChance": 0.0
  },
  "skillMultiplier": {
   "Action_JirayaHeroi": {
@@ -32,10 +33,10 @@
    "calibrado": true
   },
   "Action_Folha": {
-   "mult": 0.7455,
-   "kind": "BASIC",
+   "mult": 0.783,
    "target": "SINGLE",
-   "n": 22,
+   "maxTargets": 1,
+   "n": 386,
    "calibrado": true
   },
   "Action_Water": {
@@ -46,24 +47,24 @@
    "calibrado": true
   },
   "DashDirectStrike_": {
-   "mult": 0.739,
-   "kind": "BASIC",
+   "mult": 0.768,
    "target": "SINGLE",
-   "n": 25,
+   "maxTargets": 1,
+   "n": 633,
    "calibrado": true
   },
   "Action_Hot": {
-   "mult": 0.7029,
-   "kind": "BASIC",
+   "mult": 0.823,
    "target": "SINGLE",
-   "n": 18,
+   "maxTargets": 1,
+   "n": 2,
    "calibrado": true
   },
   "Action_TemariSpecial": {
-   "mult": 0.8221,
-   "kind": "SPECIAL",
-   "target": "AOE",
-   "n": 18,
+   "mult": 1.093,
+   "target": "SINGLE",
+   "maxTargets": 1,
+   "n": 4,
    "calibrado": true
   },
   "ActionData_NarutoSennin": {
@@ -88,38 +89,38 @@
    "calibrado": true
   },
   "ActionData_ShinraTensei": {
-   "mult": 0.8168,
-   "kind": "SPECIAL",
-   "target": "AOE",
-   "n": 14,
+   "mult": 0.712,
+   "target": "SINGLE",
+   "maxTargets": 1,
+   "n": 1,
    "calibrado": true
   },
   "Action_GaaraShuriken": {
-   "mult": 0.782,
-   "kind": "BASIC",
+   "mult": 0.779,
    "target": "SINGLE",
-   "n": 8,
+   "maxTargets": 1,
+   "n": 114,
    "calibrado": true
   },
   "Action_Kunai": {
-   "mult": 0.792,
-   "kind": "BASIC",
+   "mult": 0.819,
    "target": "SINGLE",
-   "n": 11,
+   "maxTargets": 1,
+   "n": 324,
    "calibrado": true
   },
   "Action_Tigre": {
-   "mult": 1.6911,
-   "kind": "SPECIAL",
+   "mult": 1.15,
    "target": "SINGLE",
-   "n": 11,
+   "maxTargets": 1,
+   "n": 1,
    "calibrado": true
   },
   "ActionData_Kakashi": {
-   "mult": 0.9724,
-   "kind": "SPECIAL",
+   "mult": 1.15,
    "target": "SINGLE",
-   "n": 10,
+   "maxTargets": 1,
+   "n": 2,
    "calibrado": true
   },
   "ActionData_SusanooArrow": {
@@ -172,39 +173,108 @@
    "calibrado": false
   },
   "Action_MeiGata": {
-   "mult": 0.827,
-   "kind": "SPECIAL",
+   "mult": 0.871,
    "target": "AOE",
-   "n": 45,
+   "maxTargets": 6,
+   "n": 851,
    "calibrado": true
   },
   "Action_OnokiJinton": {
-   "mult": 0.959,
-   "kind": "SPECIAL",
-   "target": "SINGLE",
-   "n": 6,
-   "calibrado": true,
-   "fonte": "pve_capture"
+   "mult": 1.025,
+   "target": "AOE",
+   "maxTargets": 3,
+   "n": 24,
+   "calibrado": true
   },
   "Action_ShikamaruKagemane": {
-   "mult": 1.259,
-   "kind": "SPECIAL",
+   "mult": 1.153,
    "target": "AOE",
-   "n": 21,
+   "maxTargets": 3,
+   "n": 525,
    "calibrado": true
   },
   "DashDirectStrike_Rasengan": {
-   "mult": 0.711,
-   "kind": "SPECIAL",
+   "mult": 0.835,
    "target": "SINGLE",
-   "n": 5,
+   "maxTargets": 1,
+   "n": 80,
    "calibrado": true
   },
   "KibaDashColumn_": {
-   "mult": 0.772,
-   "kind": "SPECIAL",
+   "mult": 0.832,
+   "target": "AOE",
+   "maxTargets": 2,
+   "n": 89,
+   "calibrado": true
+  },
+  "ActionData_Jugo": {
+   "mult": 1.12,
    "target": "SINGLE",
-   "n": 5,
+   "maxTargets": 1,
+   "n": 146,
+   "calibrado": true
+  },
+  "ActionData_Roshi": {
+   "mult": 0.9,
+   "target": "AOE",
+   "maxTargets": 2,
+   "n": 140,
+   "calibrado": true
+  },
+  "Action_Sasuke": {
+   "mult": 0.873,
+   "target": "SINGLE",
+   "maxTargets": 1,
+   "n": 1,
+   "calibrado": true
+  },
+  "ActionData_ScreenEffect_": {
+   "mult": 0.837,
+   "target": "SINGLE",
+   "maxTargets": 1,
+   "n": 1,
+   "calibrado": true
+  },
+  "HalfScreen_Generic": {
+   "mult": 0.909,
+   "target": "SINGLE",
+   "maxTargets": 1,
+   "n": 3,
+   "calibrado": true
+  },
+  "Action_Kimimaro": {
+   "mult": 0.599,
+   "target": "SINGLE",
+   "maxTargets": 1,
+   "n": 1,
+   "calibrado": true
+  },
+  "Action_BasicKimimaro": {
+   "mult": 1.15,
+   "target": "SINGLE",
+   "maxTargets": 1,
+   "n": 1,
+   "calibrado": true
+  },
+  "Action_Tenten": {
+   "mult": 1.15,
+   "target": "SINGLE",
+   "maxTargets": 1,
+   "n": 2,
+   "calibrado": true
+  },
+  "Action_Tobirama": {
+   "mult": 0.851,
+   "target": "AOE",
+   "maxTargets": 2,
+   "n": 6,
+   "calibrado": true
+  },
+  "ActionData_ChojiGiantHands": {
+   "mult": 0.945,
+   "target": "SINGLE",
+   "maxTargets": 1,
+   "n": 1,
    "calibrado": true
   }
  },
@@ -222,6 +292,10 @@
    "n": 28
   },
   "ActionData_Cure": {
+   "mult": 1.1042,
+   "n": 13
+  },
+  "ActionData_TreeHealCure": {
    "mult": 1.1042,
    "n": 13
   }

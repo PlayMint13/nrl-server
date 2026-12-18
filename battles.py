@@ -354,9 +354,11 @@ def simulate(players, enemies, pvp=False, max_rounds=None, protect_players=False
         else:
             sk = _RULES["skillMultiplier"].get(skill_id, {})
             if is_special and sk.get("target") == "AOE":
+                # cap de alvos POR-SKILL (medido): Kagemane=3, MeiGata=6 (time todo), etc.
+                _cap = int(sk.get("maxTargets") or 3)
                 # AoE acerta no MAXIMO 3 alvos (os da frente, por slot) — medido nos replays
                 # (Kagemane com 5 inimigos vivos atingiu so 3).
-                targets = sorted(_living(foes), key=lambda c: c["slot"])[:3]
+                targets = sorted(_living(foes), key=lambda c: c["slot"])[:_cap]
             else:
                 ft = _front_target(foes)
                 targets = [ft] if ft else []
