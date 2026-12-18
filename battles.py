@@ -676,9 +676,14 @@ def run_battle(body, user=None):
     rng = random.Random()
 
     players = _mk_players(body.get("playerTeam"), body)
-    eraw = body.get("enemyTeam") or []
-    if not eraw and is_journey:
-        eraw = _resolve_enemies(target_id, body.get("difficulty"), body=body)
+    # Servidor AUTORITATIVO: em jornada o roster de inimigos (personagens + slots/lineup)
+    # vem SEMPRE do config oficial, nao do enemyTeam que o cliente manda. O cliente envia
+    # um time reduzido/bagunçado; o oficial monta do config (captura do 1-2 mostra 5
+    # inimigos nos slots 0,2,3,4,5). So usa o enemyTeam do cliente se o config nao
+    # resolver a fase (ex.: batalha custom/nao-jornada).
+    eraw = _resolve_enemies(target_id, body.get("difficulty"), body=body) if is_journey else []
+    if not eraw:
+        eraw = body.get("enemyTeam") or []
     enemies = [_mk_card(e, "ENEMY", i) for i, e in enumerate(eraw)]
 
     journey = _find_journey(body) if is_journey else None
