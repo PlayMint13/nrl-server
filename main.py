@@ -258,6 +258,21 @@ def debug_battles():
     return {"count": len(out), "battles": out}
 
 
+@app.get("/api/_debug/resolve")
+def debug_resolve(target: str = "Mission0", journeyName: str = ""):
+    """Mostra o roster de inimigos que o servidor monta p/ um targetId (verificacao
+    de versao/deploy: confirma personagens+slots sem precisar de uma batalha real)."""
+    import battles
+    body = {"targetId": target, "journeyName": journeyName or None}
+    enemies = battles._resolve_enemies(target, None, body=body)
+    j = battles._find_journey(body)
+    return {"target": target, "journeyName": journeyName or None,
+            "journeyMatched": (j or {}).get("name"),
+            "count": len(enemies),
+            "enemies": [{"catalogId": e.get("catalogId"), "slot": e.get("slot"),
+                         "star": e.get("star")} for e in enemies]}
+
+
 # Reset de contas para teste. Opera EM PROCESSO (load/save) -> zera tambem o _DB_CACHE,
 # entao nao precisa de restart: a proxima re-onboard ja ve users vazio (exists:false).
 RESET_TOKEN = os.environ.get("RESET_TOKEN", "ks_nexus_reset_8f3a")
