@@ -455,5 +455,8 @@ app.include_router(rewards.router)    # POST rewards/seven-day/claim (passo [70]
 import mail
 app.include_router(mail.router)       # mails/*: correio (inbox vazio), ANTES do autostub
 
+import equipment
+app.include_router(equipment.router)  # equipamentos/runas: equip/unequip/unlock/xp/upgrade-star, ANTES do autostub
+
 import autostub
 app.include_router(autostub.router)
