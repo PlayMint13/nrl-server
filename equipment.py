@@ -208,14 +208,49 @@ async def unlock_slot(request: Request):
 
 
 # ---------- auto-equip / unequip-all (BulkRuneResponse) ----------
+def _bulk_response(u, euid, inst):
+    runes = [{"slot": int(r["slot"]), "runeId": str(r["runeId"])} for r in inst.get("runes", []) or []]
+    return runes
+
+
 @router.post("/equipments/runes/auto-equip")
 async def auto_equip(request: Request):
     from main import load, save, find_user
+    body = await request.json()
     db = load(); u = find_user(db, request)
     if u is None:
-        return {"success": False, "error": "USER_NOT_FOUND"}
+        return {"success": False, "characterUid": None, "equipmentUid": None,
+                "runes": None, "changes": None, "character": None,
+                "code": "USER_NOT_FOUND", "error": "usuario nao encontrado"}
+    euid = str(body.get("equipmentUid") or "")
+    inst = _find_equip(u, euid)
+    if inst is None:
+        return {"success": False, "characterUid": body.get("characterUid"), "equipmentUid": euid,
+                "runes": None, "changes": None, "character": None,
+                "code": "EQUIPMENT_NOT_FOUND", "error": "equipamento nao encontrado"}
+    # o CLIENTE manda a lista de runas (AutoEquipRunesRequest.runeIds); eu encaixo cada
+    # uma no proximo slot desbloqueado livre e consumo da bolsa.
+    rune_ids = [str(x) for x in (body.get("runeIds") or [])]
+    runes = inst.setdefault("runes", [])
+    unlocked = sorted(inst.get("unlockedRuneSlots", []) or [])
+    occupied = {int(r["slot"]) for r in runes}
+    changes = []
+    for rid in rune_ids:
+        if rid not in _RUNES:
+            continue
+        slot = next((s for s in unlocked if s not in occupied), None)
+        if slot is None:
+            break
+        if not _bag_take(u, rid, 1):
+            continue
+        runes.append({"slot": slot, "runeId": rid})
+        occupied.add(slot)
+        changes.append({"runeId": rid, "delta": -1})
     save(db)
-    return {"success": True, "equipped": [], "error": None}   # NAO MEDIDO (sem captura)
+    return {"success": True, "characterUid": body.get("characterUid"), "equipmentUid": euid,
+            "runes": _bulk_response(u, euid, inst), "changes": changes,
+            "character": _char_state_min(_char_by_uid(u, body.get("characterUid"))),
+            "code": None, "error": None}
 
 
 @router.post("/equipments/runes/unequip-all")
@@ -224,39 +259,54 @@ async def unequip_all(request: Request):
     body = await request.json()
     db = load(); u = find_user(db, request)
     if u is None:
-        return {"success": False, "error": "USER_NOT_FOUND"}
-    cuid = str(body.get("characterUid") or "")
-    returned = 0
-    for inst in _equips(u):
-        if str(inst.get("ownerUID")) == cuid:
-            for r in inst.get("runes", []) or []:
-                _bag_add(u, r["runeId"], 1); returned += 1
-            inst["runes"] = []
+        return {"success": False, "characterUid": None, "equipmentUid": None,
+                "runes": None, "changes": None, "character": None,
+                "code": "USER_NOT_FOUND", "error": "usuario nao encontrado"}
+    euid = str(body.get("equipmentUid") or "")
+    inst = _find_equip(u, euid)   # UnequipAllRunesRequest = {characterUid, equipmentUid, txnId}
+    if inst is None:
+        return {"success": False, "characterUid": body.get("characterUid"), "equipmentUid": euid,
+                "runes": None, "changes": None, "character": None,
+                "code": "EQUIPMENT_NOT_FOUND", "error": "equipamento nao encontrado"}
+    changes = []
+    for r in inst.get("runes", []) or []:
+        _bag_add(u, r["runeId"], 1)
+        changes.append({"runeId": r["runeId"], "delta": 1})
+    inst["runes"] = []
     save(db)
-    return {"success": True, "removed": returned, "error": None}
+    return {"success": True, "characterUid": body.get("characterUid"), "equipmentUid": euid,
+            "runes": [], "changes": changes,
+            "character": _char_state_min(_char_by_uid(u, body.get("characterUid"))),
+            "code": None, "error": None}
 
 
 # ---------- xp do equipamento ----------
+# Request MEDIDO (route_map): {amountExp:int, equipmentId}. Response AddEquipmentExpResponse
+# {success, level, exp, silverConsumed, leveledUp, message, character}.
+# NAO MEDIDO: a curva de nivel do equipamento e o custo de silver por exp -> nao cobro
+# silver nem subo nivel por conta propria (precisa de captura do /xp real).
 @router.post("/users/me/equipments/{uid}/xp")
 async def equipment_xp(uid: str, request: Request):
     from main import load, save, find_user
     body = await request.json()
     db = load(); u = find_user(db, request)
     if u is None:
-        return _fail("USER_NOT_FOUND", "usuario nao encontrado")
+        return {"success": False, "level": 0, "exp": 0, "silverConsumed": 0,
+                "leveledUp": False, "message": "USER_NOT_FOUND", "character": None}
     inst = _find_equip(u, uid)
     if inst is None:
-        return _fail("EQUIPMENT_NOT_FOUND", "equipamento nao encontrado")
-    gained = 0
-    for it in body.get("items", []) or []:
-        iid = str(it.get("itemId")); amt = int(it.get("amount") or 0)
-        cat = _BAG.get(iid) or {}
-        xpv = int(cat.get("expValue") or 0)
-        if xpv and _bag_take(u, iid, amt):
-            gained += xpv * amt
-    inst["exp"] = int(inst.get("exp") or 0) + gained
+        return {"success": False, "level": 0, "exp": 0, "silverConsumed": 0,
+                "leveledUp": False, "message": "EQUIPMENT_NOT_FOUND", "character": None}
+    amount = int(body.get("amountExp") or 0)
+    inst["exp"] = int(inst.get("exp") or 0) + amount
+    cuid = None
+    for c in u.get("characters", []) or []:
+        if str(inst.get("ownerUID")) == str(c.get("uid")):
+            cuid = c.get("uid"); break
     save(db)
-    return {"success": True, "equipment": _equip_dto(inst), "expGained": gained, "error": None}
+    return {"success": True, "level": int(inst.get("level") or 1), "exp": int(inst.get("exp") or 0),
+            "silverConsumed": 0, "leveledUp": False, "message": None,
+            "character": _char_state_min(_char_by_uid(u, cuid))}
 
 
 # ---------- upgrade de estrela do equipamento ----------
