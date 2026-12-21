@@ -54,13 +54,61 @@ def _config_completo():
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
+# O cliente desserializa enemies[].slot e stages[].level como System.Int32 NAO-nulavel:
+# um unico slot/level null (ou ausente) quebra TODA a desserializacao de journeys/config,
+# a home nao carrega e o jogo mostra "Nao foi possivel carregar os recursos necessarios".
+# Garantimos ints validos, preenchendo slots faltantes com a formacao escalonada (boss->4).
+_SLOT_FILL_ORDER = [4, 0, 2, 3, 5, 1]
+
+
+def _fill_stage_slots(enemies):
+    if not enemies:
+        return
+    if all(e.get("slot") is not None for e in enemies):
+        for e in enemies:
+            e["slot"] = int(e["slot"])
+        return
+    used = {int(e["slot"]) for e in enemies if e.get("slot") is not None}
+    if not used:                                   # nenhum slot definido: formacao staggered
+        from collections import Counter
+        cnt = Counter(str(e.get("characterId")) for e in enemies)
+        boss = sorted(range(len(enemies)),
+                      key=lambda i: (cnt[str(enemies[i].get("characterId"))],
+                                     -float(enemies[i].get("star") or 0), -i))[0]
+        enemies[boss]["slot"] = 4
+        used = {4}
+        prio = [0, 2, 3, 5, 1]; pi = 0
+        for e in enemies:
+            if e.get("slot") is None:
+                while pi < len(prio) and prio[pi] in used:
+                    pi += 1
+                e["slot"] = prio[pi] if pi < len(prio) else 6
+                used.add(e["slot"]); pi += 1
+    else:                                          # misto: preenche nulls com slots livres
+        free = [s for s in _SLOT_FILL_ORDER if s not in used]; fi = 0
+        for e in enemies:
+            if e.get("slot") is None:
+                e["slot"] = free[fi] if fi < len(free) else 6
+                used.add(e["slot"]); fi += 1
+    for i, e in enumerate(enemies):                # seguranca final: nunca None
+        e["slot"] = int(e["slot"]) if e.get("slot") is not None else i
+
+
+def _sanitize_config(cc):
+    for j in cc.get("journeys", []) or []:
+        for s in j.get("stages", []) or []:
+            s["level"] = int(s["level"]) if s.get("level") is not None else 1
+            _fill_stage_slots(s.get("enemies") or [])
+    return cc
+
+
 @router.get("/config")                 # JourneyConfigResponse
 def config():
     # config OFICIAL completo (341 jornadas com expReward/silver reais + stages/enemies).
     # Shape medido na captura; antes eu servia 33 jornadas com expReward=0 e campos inventados.
     cc = _config_completo()
     if cc and cc.get("journeys"):
-        return cc
+        return _sanitize_config(cc)
     return {"success": True, "journeys": _journeys() + _claim_journeys(), "error": None}
 
 
