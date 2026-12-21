@@ -96,8 +96,10 @@ def _fill_stage_slots(enemies):
 
 def _sanitize_config(cc):
     for j in cc.get("journeys", []) or []:
-        for s in j.get("stages", []) or []:
-            s["level"] = int(s["level"]) if s.get("level") is not None else 1
+        stages = j.get("stages", []) or []
+        jlvl = next((s.get("level") for s in stages if s.get("level") is not None), 1)
+        for s in stages:
+            s["level"] = int(s["level"]) if s.get("level") is not None else int(jlvl)
             _fill_stage_slots(s.get("enemies") or [])
     return cc
 

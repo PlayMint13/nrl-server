@@ -163,8 +163,11 @@ def _enemies_from_journey(journey, wave_index=0):
     stages = (journey or {}).get("stages") or []
     if not stages:
         return []
+    # level de fallback: herda o primeiro wave com level definido na MESMA jornada
+    # (waves com level null nao devem cair para 1 se a fase tem outras waves com level).
+    jlvl = next((s.get("level") for s in stages if s.get("level") is not None), 1)
     st = stages[min(wave_index, len(stages) - 1)]
-    lvl = st.get("level") or 1
+    lvl = st.get("level") if st.get("level") is not None else jlvl
     out = []
     for e in st.get("enemies", []):
         out.append({"catalogId": str(e.get("characterId")), "star": e.get("star"),
