@@ -34,26 +34,70 @@ _EQCAT = {str(e["id"]): e for e in _load("equipments_catalog.json")}
 _BAG = {str(i["id"]): i for i in _load("bag_items_catalog.json")}
 _RUNES = {k: v for k, v in _BAG.items() if v.get("isRune")}
 
-# ---- regras MEDIDAS (capturas equip, 2026-12-21) ----
+# ---- regras MEDIDAS do binario (nrl_r2 libil2cpp.so) + validadas por captura ----
 _UNLOCK_SLOT_ITEM = "25"       # desbloquear slot de runa custa 1x item 25 (Picareta de Diamante)
 _UNLOCK_SLOT_QTY = 1
-# xp de equipamento: custa 1 silver por 1 exp (campo request = "amount"). Curva de exp
-# cumulativo por nivel: PARCIAL (3 pontos medidos; curva completa NAO capturada).
-_EQUIP_LEVEL_EXP = {20: 7392, 30: 13150, 40: 20740}
-# silver do upgrade de estrela por tier ATUAL: PARCIAL (2 pontos medidos; tabela NAO completa).
-_UPGRADE_STAR_SILVER = {"3": 7000, "3+1": 10000}
+
+# Curva de exp do equipamento: ExpSystem<>.GetExpForLevelUlong @0x4005314.
+# ExpForLevel(k) = round( 300 * 1.028^(k-1) * M(k) ), round = floor(x+0.5)
+#   M(k) = 1.0                      se k < 100
+#        = 1.05 + (k-100)*(0.3/29)  se 100 <= k < 130
+#        = 1.05 + (k-130)*(1/60)    se k >= 130
+# TotalExp(nivel) = soma de ExpForLevel(1..nivel-1).  Validado: L20=7392, L30=13150, L40=20740.
+_EXP_BASE, _EXP_MULT, _EXP_ADD = 1.028, 300.0, 1.05
+_EXP_R100, _EXP_R130 = 0.3 / 29.0, 1.0 / 60.0
+
+# StarUtils.itemStars (.cctor @0x268b180): silver do upgrade por tier ATUAL. Medido do binario;
+# tiers "3"=7000 e "3+1"=10000 confirmados por captura ao vivo.
+_UPGRADE_STAR_SILVER = {
+    "2": 1000, "2+1": 3000, "3": 7000, "3+1": 10000,
+    "4": 15000, "4+1": 17000, "4+2": 20000,
+    "5": 25000, "5+1": 30000, "5+2": 35000, "5+3": 50000,
+}
+# nivel maximo do equipamento por tier (itemStars.maxLevel)
+_EQUIP_MAXLEVEL = {
+    "2": 10, "2+1": 20, "3": 30, "3+1": 40, "4": 60, "4+1": 70, "4+2": 80,
+    "5": 100, "5+1": 110, "5+2": 120, "5+3": 130, "6": 160,
+}
+# StarUtils.characterStars (.cctor @0x268b180): powerBonus e silver p/ evolucao de PERSONAGEM.
+# Validado: 5* Tobirama -> powerBonus 1.25, silverPriceForNextEvolution 15000.
+_CHAR_STARS = {
+    "2": (1.0, 1000), "2+1": (1.03, 2000), "3": (1.04, 3000), "3+1": (1.05, 4000),
+    "4": (1.1, 5000), "4+1": (1.15, 7000), "4+2": (1.2, 10000),
+    "5": (1.25, 15000), "5+1": (1.3, 20000), "5+2": (1.35, 25000), "5+3": (1.4, 30000),
+    "6": (1.5, None),
+}
 
 _ATTR_KEYS = ["attack", "defense", "hp", "speed", "armor", "armorBreak",
               "criticalChance", "criticalMultiplier", "evasion", "precision", "durability", "cured"]
 
 
-def _equipment_level_for_exp(total_exp):
-    """Nivel a partir do exp cumulativo. Usa os pontos medidos; entre/alem deles e
-    APROXIMADO (curva completa nao capturada)."""
-    lvl = 1
-    for L in sorted(_EQUIP_LEVEL_EXP):
-        if total_exp >= _EQUIP_LEVEL_EXP[L]:
-            lvl = L
+def _equip_exp_for_level(k):
+    """Exp para avancar do nivel k ao k+1 (ExpForLevel do binario)."""
+    if k < 100:
+        m = 1.0
+    elif k < 130:
+        m = _EXP_ADD + (k - 100) * _EXP_R100
+    else:
+        m = _EXP_ADD + (k - 130) * _EXP_R130
+    import math
+    return int(math.floor(_EXP_MULT * (_EXP_BASE ** (k - 1)) * m + 0.5))
+
+
+def _equip_total_exp_for_level(level):
+    """Exp cumulativo necessario para ESTAR no nivel (= soma de ExpForLevel(1..level-1))."""
+    return sum(_equip_exp_for_level(k) for k in range(1, level))
+
+
+def _equipment_level_for_exp(total_exp, max_level=160):
+    """Nivel a partir do exp cumulativo, com teto max_level. Formula exata do binario."""
+    lvl, acc = 1, 0
+    while lvl < max_level:
+        nxt = _equip_exp_for_level(lvl)
+        if acc + nxt > total_exp:
+            break
+        acc += nxt
+        lvl += 1
     return lvl
 
 
@@ -79,13 +123,15 @@ def _char_state(user, ch):
         star_val = int(float(star))
     except Exception:
         star_val = 0
+    tier = _tier_key(star)                       # ex.: 5.0->"5", 3.1->"3+1"
+    pb, next_silver = _CHAR_STARS.get(tier, (None, None))
     return {
         "uid": ch.get("uid"), "id": str(ch.get("id")), "name": e.get("name", str(ch.get("id"))),
         "level": level, "totalExp": int(ch.get("exp") or 0),
         "expCurrentLevel": int(ch.get("exp") or 0), "expToNextLevel": cl._char_exp_to_next(level),
-        "maxLevelForStar": 100,
-        "stars": {"value": star_val, "visual": str(star_val), "powerBonus": None,
-                  "silverPriceForNextEvolution": None},
+        "maxLevelForStar": _EQUIP_MAXLEVEL.get(tier, 100),
+        "stars": {"value": star_val, "visual": str(star_val), "powerBonus": pb,
+                  "silverPriceForNextEvolution": next_silver},
         "team": {"equipedSlot": ch.get("slot") if ch.get("slot") is not None else -1},
         "flags": {"isLocked": bool(ch.get("locked")), "isReadyToEvolve": False},
         "skillLevels": ch.get("skillLevels") or {},
@@ -371,16 +417,16 @@ async def equipment_xp(uid: str, request: Request):
         return {"success": False, "level": int(inst.get("level") or 1),
                 "exp": int(inst.get("exp") or 0), "silverConsumed": 0, "leveledUp": False,
                 "ownerUID": inst.get("ownerUID"), "character": None}
-    old_level = _equipment_level_for_exp(int(inst.get("exp") or 0))
+    maxlvl = _EQUIP_MAXLEVEL.get(_tier_key(inst.get("star") or 2), 160)
+    old_level = _equipment_level_for_exp(int(inst.get("exp") or 0), maxlvl)
     inst["exp"] = int(inst.get("exp") or 0) + amount
     u["silver"] = int(u.get("silver") or 0) - amount
-    new_level = _equipment_level_for_exp(int(inst["exp"]))
+    new_level = _equipment_level_for_exp(int(inst["exp"]), maxlvl)
     inst["level"] = new_level
-    # progresso dentro do nivel: exato nos pontos medidos, APROXIMADO entre eles
-    exp_in_level = int(inst["exp"]) - _EQUIP_LEVEL_EXP.get(new_level, _EQUIP_LEVEL_EXP[min(_EQUIP_LEVEL_EXP)]) \
-        if new_level in _EQUIP_LEVEL_EXP else int(inst["exp"])
+    # progresso dentro do nivel = exp total - exp cumulativo ate o nivel (0 no limite exato)
+    exp_in_level = int(inst["exp"]) - _equip_total_exp_for_level(new_level)
     if exp_in_level < 0:
-        exp_in_level = int(inst["exp"])
+        exp_in_level = 0
     cuid = None
     for c in u.get("characters", []) or []:
         if str(inst.get("ownerUID")) == str(c.get("uid")):
@@ -424,10 +470,8 @@ async def upgrade_star(uid: str, request: Request):
     for r in reqs:                            # valida itens
         if int(u.get("bag", {}).get(str(r.get("itemId")), 0)) < int(r.get("amount") or 0):
             return _fail("MISSING_ITEMS", "itens insuficientes")
-    # silver: MEDIDO so para os tiers 3->3+1 (7000) e 3+1->4 (10000); outros nao capturados.
-    silver_cost = _UPGRADE_STAR_SILVER.get(cur)
-    silver_measured = silver_cost is not None
-    silver_cost = int(silver_cost or 0)
+    # silver: tabela itemStars medida do binario (tier ATUAL -> custo p/ evoluir).
+    silver_cost = int(_UPGRADE_STAR_SILVER.get(cur, 0))
     if int(u.get("silver") or 0) < silver_cost:
         return _fail("INSUFFICIENT_SILVER", "silver insuficiente")
     consumed = []
@@ -443,7 +487,6 @@ async def upgrade_star(uid: str, request: Request):
     save(db)
     return {"success": True, "newStar": new_star, "ownerUID": inst.get("ownerUID"),
             "message": "Equipment star upgraded successfully", "consumed": consumed,
-            "silverSpent": silver_cost, "silverMeasured": silver_measured,
-            "currentSilver": int(u.get("silver") or 0),
+            "silverSpent": silver_cost, "currentSilver": int(u.get("silver") or 0),
             "character": _char_state(u, _char_by_uid(u, cuid)),
             "equipment": _equip_dto(inst), "oldStar": cur, "error": None}
