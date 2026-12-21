@@ -34,6 +34,67 @@ _EQCAT = {str(e["id"]): e for e in _load("equipments_catalog.json")}
 _BAG = {str(i["id"]): i for i in _load("bag_items_catalog.json")}
 _RUNES = {k: v for k, v in _BAG.items() if v.get("isRune")}
 
+# ---- regras MEDIDAS (capturas equip, 2026-12-21) ----
+_UNLOCK_SLOT_ITEM = "25"       # desbloquear slot de runa custa 1x item 25 (Picareta de Diamante)
+_UNLOCK_SLOT_QTY = 1
+# xp de equipamento: custa 1 silver por 1 exp (campo request = "amount"). Curva de exp
+# cumulativo por nivel: PARCIAL (3 pontos medidos; curva completa NAO capturada).
+_EQUIP_LEVEL_EXP = {20: 7392, 30: 13150, 40: 20740}
+# silver do upgrade de estrela por tier ATUAL: PARCIAL (2 pontos medidos; tabela NAO completa).
+_UPGRADE_STAR_SILVER = {"3": 7000, "3+1": 10000}
+
+_ATTR_KEYS = ["attack", "defense", "hp", "speed", "armor", "armorBreak",
+              "criticalChance", "criticalMultiplier", "evasion", "precision", "durability", "cured"]
+
+
+def _equipment_level_for_exp(total_exp):
+    """Nivel a partir do exp cumulativo. Usa os pontos medidos; entre/alem deles e
+    APROXIMADO (curva completa nao capturada)."""
+    lvl = 1
+    for L in sorted(_EQUIP_LEVEL_EXP):
+        if total_exp >= _EQUIP_LEVEL_EXP[L]:
+            lvl = L
+    return lvl
+
+
+def _char_state(user, ch):
+    """CharacterStateResponse — estrutura MEDIDA (capturas equip). base vem de final_stats,
+    equipment = soma dos equipamentos equipados. suit/affinity/progression: estrutura
+    presente, valores do dado do personagem quando houver (nao inventados)."""
+    if ch is None:
+        return None
+    import characters as cl
+    e = cl.find_entry(ch["id"]) or {"name": str(ch.get("id"))}
+    star = cl.char_star(ch, e)
+    level = int(ch.get("level") or 1)
+    base = cl.final_stats(e, star, level)
+    eq_attr = {k: 0 for k in _ATTR_KEYS}
+    for euid in (ch.get("equip") or {}).values():
+        inst = _find_equip(user, euid)
+        if inst:
+            at = _attributes(_EQCAT.get(str(inst.get("id"))), inst.get("star"))
+            for k in _ATTR_KEYS:
+                eq_attr[k] = (eq_attr[k] or 0) + (at.get(k) or 0)
+    try:
+        star_val = int(float(star))
+    except Exception:
+        star_val = 0
+    return {
+        "uid": ch.get("uid"), "id": str(ch.get("id")), "name": e.get("name", str(ch.get("id"))),
+        "level": level, "totalExp": int(ch.get("exp") or 0),
+        "expCurrentLevel": int(ch.get("exp") or 0), "expToNextLevel": cl._char_exp_to_next(level),
+        "maxLevelForStar": 100,
+        "stars": {"value": star_val, "visual": str(star_val), "powerBonus": None,
+                  "silverPriceForNextEvolution": None},
+        "team": {"equipedSlot": ch.get("slot") if ch.get("slot") is not None else -1},
+        "flags": {"isLocked": bool(ch.get("locked")), "isReadyToEvolve": False},
+        "skillLevels": ch.get("skillLevels") or {},
+        "attributes": {"base": base, "equipment": eq_attr,
+                       "suit": {"tier": 0, "lines": e.get("suitBonus", []) or [], "attack": 0, "defense": 0, "hp": 0},
+                       "affinity": {"points": int(ch.get("affinityPoints") or 0), "tier": 0,
+                                    "nextMilestone": 150, "lines": []}},
+    }
+
 # stats do catalogo -> campos de EquipmentAttributesResponse (MEDIDO na captura id4)
 _STAT_MAP = [("attack", "attackBonus"), ("hp", "hpBonus"), ("defense", "defenseBonus"),
              ("precision", "precision"), ("criticalChance", "critical"),
@@ -156,7 +217,7 @@ async def equip_rune(request: Request):
     save(db)
     return {"success": True, "characterUid": body.get("characterUid"),
             "equipmentUid": euid, "runeId": rune_id, "slot": slot,
-            "character": _char_state_min(_char_by_uid(u, body.get("characterUid")))}
+            "character": _char_state(u, _char_by_uid(u, body.get("characterUid")))}
 
 
 # ---------- desequipar runa ----------
@@ -181,7 +242,7 @@ async def unequip_rune(request: Request):
     save(db)
     return {"success": True, "characterUid": body.get("characterUid"),
             "equipmentUid": euid, "runeId": r["runeId"], "slot": slot,
-            "character": _char_state_min(_char_by_uid(u, body.get("characterUid")))}
+            "character": _char_state(u, _char_by_uid(u, body.get("characterUid")))}
 
 
 # ---------- desbloquear slot de runa ----------
@@ -199,12 +260,18 @@ async def unlock_slot(request: Request):
         return _fail("EQUIPMENT_NOT_FOUND", "equipamento nao encontrado")
     unlocked = inst.setdefault("unlockedRuneSlots", [])
     if slot not in unlocked:
+        # MEDIDO: desbloquear um slot consome 1x item 25 (Picareta de Diamante).
+        if int(u.get("bag", {}).get(_UNLOCK_SLOT_ITEM, 0)) < _UNLOCK_SLOT_QTY:
+            return _fail("MISSING_ITEMS", "picareta de diamante insuficiente")
+        _bag_take(u, _UNLOCK_SLOT_ITEM, _UNLOCK_SLOT_QTY)
         unlocked.append(slot)
         unlocked.sort()
     save(db)
     return {"success": True, "characterUid": body.get("characterUid"),
             "equipmentUid": euid, "slot": slot,
-            "unlockedRuneSlots": list(unlocked), "code": None, "error": None}
+            "unlockedRuneSlots": list(unlocked),
+            "character": _char_state(u, _char_by_uid(u, body.get("characterUid"))),
+            "code": None, "error": None}
 
 
 # ---------- auto-equip / unequip-all (BulkRuneResponse) ----------
@@ -249,7 +316,7 @@ async def auto_equip(request: Request):
     save(db)
     return {"success": True, "characterUid": body.get("characterUid"), "equipmentUid": euid,
             "runes": _bulk_response(u, euid, inst), "changes": changes,
-            "character": _char_state_min(_char_by_uid(u, body.get("characterUid"))),
+            "character": _char_state(u, _char_by_uid(u, body.get("characterUid"))),
             "code": None, "error": None}
 
 
@@ -276,15 +343,15 @@ async def unequip_all(request: Request):
     save(db)
     return {"success": True, "characterUid": body.get("characterUid"), "equipmentUid": euid,
             "runes": [], "changes": changes,
-            "character": _char_state_min(_char_by_uid(u, body.get("characterUid"))),
+            "character": _char_state(u, _char_by_uid(u, body.get("characterUid"))),
             "code": None, "error": None}
 
 
 # ---------- xp do equipamento ----------
-# Request MEDIDO (route_map): {amountExp:int, equipmentId}. Response AddEquipmentExpResponse
-# {success, level, exp, silverConsumed, leveledUp, message, character}.
-# NAO MEDIDO: a curva de nivel do equipamento e o custo de silver por exp -> nao cobro
-# silver nem subo nivel por conta propria (precisa de captura do /xp real).
+# Request MEDIDO (captura equip): campo = "amount" (nao "amountExp"). Custo MEDIDO: 1 silver
+# por 1 exp (silverConsumed == amount). Response AddEquipmentExpResponse
+# {success, level, exp, silverConsumed, leveledUp, ownerUID, character}; "exp" = progresso
+# dentro do nivel (0 quando cai exatamente no limite). Curva de nivel: PARCIAL (_EQUIP_LEVEL_EXP).
 @router.post("/users/me/equipments/{uid}/xp")
 async def equipment_xp(uid: str, request: Request):
     from main import load, save, find_user
@@ -292,21 +359,36 @@ async def equipment_xp(uid: str, request: Request):
     db = load(); u = find_user(db, request)
     if u is None:
         return {"success": False, "level": 0, "exp": 0, "silverConsumed": 0,
-                "leveledUp": False, "message": "USER_NOT_FOUND", "character": None}
+                "leveledUp": False, "ownerUID": None, "character": None}
     inst = _find_equip(u, uid)
     if inst is None:
         return {"success": False, "level": 0, "exp": 0, "silverConsumed": 0,
-                "leveledUp": False, "message": "EQUIPMENT_NOT_FOUND", "character": None}
-    amount = int(body.get("amountExp") or 0)
+                "leveledUp": False, "ownerUID": None, "character": None}
+    amount = int(body.get("amount") or body.get("amountExp") or 0)   # campo medido = "amount"
+    if amount < 0:
+        amount = 0
+    if int(u.get("silver") or 0) < amount:                          # MEDIDO: 1 silver por exp
+        return {"success": False, "level": int(inst.get("level") or 1),
+                "exp": int(inst.get("exp") or 0), "silverConsumed": 0, "leveledUp": False,
+                "ownerUID": inst.get("ownerUID"), "character": None}
+    old_level = _equipment_level_for_exp(int(inst.get("exp") or 0))
     inst["exp"] = int(inst.get("exp") or 0) + amount
+    u["silver"] = int(u.get("silver") or 0) - amount
+    new_level = _equipment_level_for_exp(int(inst["exp"]))
+    inst["level"] = new_level
+    # progresso dentro do nivel: exato nos pontos medidos, APROXIMADO entre eles
+    exp_in_level = int(inst["exp"]) - _EQUIP_LEVEL_EXP.get(new_level, _EQUIP_LEVEL_EXP[min(_EQUIP_LEVEL_EXP)]) \
+        if new_level in _EQUIP_LEVEL_EXP else int(inst["exp"])
+    if exp_in_level < 0:
+        exp_in_level = int(inst["exp"])
     cuid = None
     for c in u.get("characters", []) or []:
         if str(inst.get("ownerUID")) == str(c.get("uid")):
             cuid = c.get("uid"); break
     save(db)
-    return {"success": True, "level": int(inst.get("level") or 1), "exp": int(inst.get("exp") or 0),
-            "silverConsumed": 0, "leveledUp": False, "message": None,
-            "character": _char_state_min(_char_by_uid(u, cuid))}
+    return {"success": True, "level": new_level, "exp": exp_in_level,
+            "silverConsumed": amount, "leveledUp": new_level > old_level, "ownerUID": inst.get("ownerUID"),
+            "character": _char_state(u, _char_by_uid(u, cuid))}
 
 
 # ---------- upgrade de estrela do equipamento ----------
@@ -333,18 +415,35 @@ async def upgrade_star(uid: str, request: Request):
     cat = _EQCAT.get(str(inst.get("id"))) or {}
     cur = _tier_key(inst.get("star") or cat.get("baseStar") or 2)
     ups = cat.get("upgrades") or []
-    # proximo tier = o upgrade cujo requisito ainda nao foi aplicado (star atual -> proximo)
+    # MEDIDO: o upgrade consome o `requires` do tier ATUAL e sobe para o proximo tier da lista.
     idx = next((i for i, up in enumerate(ups) if str(up.get("star")) == cur), None)
     if idx is None or idx + 1 >= len(ups):
         return _fail("MAX_STAR", "estrela maxima")
-    nxt = ups[idx + 1]
-    reqs = nxt.get("requires") or []
+    reqs = (ups[idx].get("requires") or [])   # <- tier atual, nao o proximo
+    new_star = str(ups[idx + 1].get("star"))
     for r in reqs:                            # valida itens
         if int(u.get("bag", {}).get(str(r.get("itemId")), 0)) < int(r.get("amount") or 0):
             return _fail("MISSING_ITEMS", "itens insuficientes")
+    # silver: MEDIDO so para os tiers 3->3+1 (7000) e 3+1->4 (10000); outros nao capturados.
+    silver_cost = _UPGRADE_STAR_SILVER.get(cur)
+    silver_measured = silver_cost is not None
+    silver_cost = int(silver_cost or 0)
+    if int(u.get("silver") or 0) < silver_cost:
+        return _fail("INSUFFICIENT_SILVER", "silver insuficiente")
+    consumed = []
     for r in reqs:
         _bag_take(u, str(r.get("itemId")), int(r.get("amount") or 0))
-    inst["star"] = str(nxt.get("star"))
+        consumed.append({"itemId": str(r.get("itemId")), "quantity": int(r.get("amount") or 0)})
+    u["silver"] = int(u.get("silver") or 0) - silver_cost
+    inst["star"] = new_star
+    cuid = None
+    for c in u.get("characters", []) or []:
+        if str(inst.get("ownerUID")) == str(c.get("uid")):
+            cuid = c.get("uid"); break
     save(db)
-    return {"success": True, "equipment": _equip_dto(inst),
-            "oldStar": cur, "newStar": str(nxt.get("star")), "error": None}
+    return {"success": True, "newStar": new_star, "ownerUID": inst.get("ownerUID"),
+            "message": "Equipment star upgraded successfully", "consumed": consumed,
+            "silverSpent": silver_cost, "silverMeasured": silver_measured,
+            "currentSilver": int(u.get("silver") or 0),
+            "character": _char_state(u, _char_by_uid(u, cuid)),
+            "equipment": _equip_dto(inst), "oldStar": cur, "error": None}
