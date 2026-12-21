@@ -1,0 +1,270 @@
+"""PetApi (3.3.2, shapes medidos no metadata):
+  GET  /api/pets                         -> List<PetCatalogEntry> (static_official: pets_catalogo_completo)
+  GET  /api/pets/user                    -> GetUserPetsResponse {success, pets:[UserPetResponse], error}
+  POST /api/pets/user                    body {petID} -> SavePetResponse (cria a instancia do pet)
+  POST /api/pets/user/equip              body {petUID, characterId} -> EquipPetResponse
+  POST /api/pets/user/unequip            body {petUID} -> UnequipPetResponse
+  GET  /api/pets/user/characters/{cid}   -> GetEquippedPetResponse {success, petUID, error}
+  POST /api/pets/user/lock               body {petUID, locked} -> PetLockResponse
+  POST /api/pets/user/nickname           body {petUID, nickname} -> SetPetNicknameResponse
+  POST /api/pets/user/enchant            body {petUID, quantidade} -> EnchantPetResponse
+  POST /api/pets/user/inherit            body {donorPetUID, receiverPetUID} -> InheritPetResponse
+  POST /api/pets/speed-upgrade           body {petId, itemId, quantidade} -> UpgradePetSpeedResponse
+  POST /api/pets/promote                 body {petUID} -> PromotePetResponse
+  POST /api/pets/decompose-batch         body {ids} -> DecomposeBatchResponse
+  POST /api/pets/consume-boss-token      -> ConsumeBossTokenResponse
+  GET  /api/pets/promote/config          -> home.py (MountPromoteConfigResponse vazio)
+  GET  /api/pets/promote/config          -> MountPromoteConfigResponse
+
+DADOS MEDIDOS: catalogo de pets (baseStar, stats.initialSpeedBonus/minSpeed/maxSpeed).
+NAO MEDIDO (nao inventado): curvas de enchant/inherit/speed-upgrade/promote/decompose
+  (DecomporPetRewardCalculator) e custos -> respostas com erro explicito *_NOT_MEASURED.
+"""
+import json
+import uuid
+from pathlib import Path
+from fastapi import APIRouter, Request
+from common import find_user_loose, bag_count, bag_take
+
+router = APIRouter()
+DATA = Path(__file__).parent / "data" / "official"
+TOKEN_PET_ITEM = "11"        # bag_items_catalog: Token Besta (type TokenPet)
+
+
+def _catalogo():
+    try:
+        return json.loads((DATA / "pets_catalogo_completo.json").read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def _cat_by_id():
+    return {str(p["id"]): p for p in _catalogo()}
+
+
+def _user_pets(u):
+    return u.setdefault("pets", [])
+
+
+def _find_pet(u, pet_uid):
+    return next((p for p in _user_pets(u) if p.get("petUID") == pet_uid), None)
+
+
+def _attrs(pet):
+    cat = _cat_by_id().get(str(pet.get("petID"))) or {}
+    st = cat.get("stats") or {}
+    bonus = float(pet.get("speedBonusEncantamento") or 0)
+    return {"speedPet": float(pet.get("speedBase") or 0) + bonus, "redDamage": 0.0,
+            "precisePet": 0.0, "pointsPet": 0,
+            "minSpeed": float(st.get("minSpeed") or 0), "maxSpeed": float(st.get("maxSpeed") or 0)}
+
+
+def _pet_dto(pet):
+    return {"petID": pet["petID"], "petUID": pet["petUID"], "nivel": int(pet.get("nivel") or 1),
+            "speedBase": float(pet.get("speedBase") or 0),
+            "speedBonusEncantamento": float(pet.get("speedBonusEncantamento") or 0),
+            "bkthLevel": int(pet.get("bkthLevel") or 0), "owner": pet.get("owner"),
+            "isLocked": bool(pet.get("isLocked")), "nickname": pet.get("nickname") or "",
+            "attributes": _attrs(pet)}
+
+
+@router.get("/api/pets/user")
+def pets_user(request: Request):
+    from main import load
+    u = find_user_loose(load(), request)
+    if u is None:
+        return {"success": False, "pets": [], "error": "USER_NOT_FOUND"}
+    return {"success": True, "pets": [_pet_dto(p) for p in _user_pets(u)], "error": None}
+
+
+@router.post("/api/pets/user")             # SavePetAsync(petID) -> SavePetResponse
+async def pets_save(request: Request):
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    pet_id = str(body.get("petID") or body.get("petId") or "")
+    cat = _cat_by_id().get(pet_id)
+    if cat is None:
+        return {"success": False, "petUID": None, "speedBase": 0.0,
+                "speedBonusEncantamento": 0.0, "error": "PET_NOT_FOUND"}
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "petUID": None, "speedBase": 0.0,
+                "speedBonusEncantamento": 0.0, "error": "USER_NOT_FOUND"}
+    speed = float((cat.get("stats") or {}).get("initialSpeedBonus") or 0)
+    pet = {"petID": pet_id, "petUID": str(uuid.uuid4()), "nivel": 1, "speedBase": speed,
+           "speedBonusEncantamento": 0.0, "bkthLevel": 0, "owner": u.get("userId"),
+           "isLocked": False, "nickname": ""}
+    _user_pets(u).append(pet)
+    save(db)
+    return {"success": True, "petUID": pet["petUID"], "speedBase": speed,
+            "speedBonusEncantamento": 0.0, "error": None}
+
+
+@router.post("/api/pets/user/equip")       # EquipPetAsync(petUID, characterId)
+async def pets_equip(request: Request):
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    pet = _find_pet(u, body.get("petUID"))
+    ch = next((c for c in u.get("characters", []) if c["uid"] == body.get("characterId")), None)
+    if pet is None or ch is None:
+        return {"success": False, "error": "VALIDATION_ERROR"}
+    # 1 pet por personagem (desvincula de qualquer outro)
+    for c in u.get("characters", []):
+        if c.get("petUid") == pet["petUID"]:
+            c["petUid"] = None
+    ch["petUid"] = pet["petUID"]
+    save(db)
+    return {"success": True, "error": None}
+
+
+@router.post("/api/pets/user/unequip")     # UnequipPetAsync(petUID)
+async def pets_unequip(request: Request):
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    pet_uid = body.get("petUID")
+    found = any(c.get("petUid") == pet_uid for c in u.get("characters", []))
+    for c in u.get("characters", []):
+        if c.get("petUid") == pet_uid:
+            c["petUid"] = None
+    save(db)
+    return {"success": True, "error": None} if found else {"success": False, "error": "PET_NOT_EQUIPPED"}
+
+
+@router.get("/api/pets/user/characters/{character_id}")   # GetEquippedPetResponse
+def pets_equipped(character_id: str, request: Request):
+    from main import load
+    u = find_user_loose(load(), request)
+    ch = next((c for c in (u or {}).get("characters", []) if c["uid"] == character_id), None)
+    if ch is None:
+        return {"success": False, "petUID": None, "error": "CHARACTER_NOT_FOUND"}
+    return {"success": True, "petUID": ch.get("petUid"), "error": None}
+
+
+@router.post("/api/pets/user/lock")        # SetPetLockAsync
+async def pets_lock(request: Request):
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    u = find_user_loose(db, request)
+    pet = _find_pet(u, body.get("petUID")) if u else None
+    if pet is None:
+        return {"success": False, "isLocked": False, "error": "PET_NOT_FOUND"}
+    pet["isLocked"] = bool(body.get("locked"))
+    save(db)
+    return {"success": True, "isLocked": pet["isLocked"], "error": None}
+
+
+@router.post("/api/pets/user/nickname")    # SetPetNicknameAsync
+async def pets_nickname(request: Request):
+    """NAO MEDIDO: custo do nickname (newGoldBalance devolvido). Aqui: sem cobranca."""
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    u = find_user_loose(db, request)
+    pet = _find_pet(u, body.get("petUID")) if u else None
+    if pet is None:
+        return {"success": False, "newGoldBalance": (u or {}).get("gold", 0),
+                "nickname": None, "error": "PET_NOT_FOUND"}
+    pet["nickname"] = str(body.get("nickname") or "")
+    save(db)
+    return {"success": True, "newGoldBalance": int(u.get("gold") or 0),
+            "nickname": pet["nickname"], "error": None}
+
+
+def _fail_enchant(pet):
+    return {"success": False, "newBonus": float(pet.get("speedBonusEncantamento") or 0),
+            "previousBonus": float(pet.get("speedBonusEncantamento") or 0), "delta": 0.0,
+            "attributes": _attrs(pet), "error": "ENCHANT_TABLE_NOT_MEASURED"}
+
+
+@router.post("/api/pets/user/enchant")     # EnchantPetAsync(petUID, quantidade)
+async def pets_enchant(request: Request):
+    from main import load
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    db = load()
+    u = find_user_loose(db, request)
+    pet = _find_pet(u, (body or {}).get("petUID")) if u and isinstance(body, dict) else None
+    if pet is None:
+        return {"success": False, "newBonus": 0.0, "previousBonus": 0.0, "delta": 0.0,
+                "attributes": None, "error": "PET_NOT_FOUND"}
+    return _fail_enchant(pet)
+
+
+@router.post("/api/pets/user/inherit")     # InheritPetAsync(donorPetUID, receiverPetUID)
+async def pets_inherit(request: Request):
+    return {"success": False, "previousBonus": 0.0, "newBonus": 0.0, "inheritedBonus": 0.0,
+            "previousLevel": 0, "newLevel": 0, "inheritedLevel": 0, "cost": 0,
+            "newSilverBalance": 0, "attributes": None, "error": "INHERIT_TABLE_NOT_MEASURED"}
+
+
+@router.post("/api/pets/speed-upgrade")    # UpgradeSpeedAsync(petId, itemId, quantidade)
+async def pets_speed_upgrade(request: Request):
+    return {"success": False, "petId": None, "oldSpeedLevel": 0.0, "newSpeedLevel": 0.0,
+            "cost": None, "attributes": {"speedBonusEncantamento": 0.0}, "remainingQuantity": None,
+            "itemId": None, "error": "SPEED_CURVE_NOT_MEASURED", "message": None}
+
+
+@router.post("/api/pets/promote")          # PromoteAsync(petUID)
+async def pets_promote(request: Request):
+    return {"success": False, "petUID": None, "previousLevel": 0, "newLevel": 0, "maxLevel": 0,
+            "star": 0, "speed": 0.0, "cost": None, "buff": None,
+            "error": "PROMOTE_TABLE_NOT_MEASURED",
+            "minimo": None, "atual": None, "velocidade": None, "estoque": None, "custo": None}
+
+
+@router.post("/api/pets/decompose-batch")  # DecomposePetsAsync(ids)
+async def pets_decompose_batch():
+    return {"success": False, "removedCount": 0, "rewards": [], "updatedResources": {},
+            "decomposedIds": [], "goneIds": [], "removedEquipmentIds": [], "partial": False,
+            "error": "DECOMPOSE_FORMULA_NOT_MEASURED", "code": None, "details": []}
+
+
+@router.post("/api/pets/consume-boss-token")   # PetBossTokenApi.ConsumeAsync
+async def pets_consume_boss_token(request: Request):
+    """Consome 1 Token Besta (item 11, medido no bag_items_catalog: tipo TokenPet)."""
+    from main import load, save
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "itemId": TOKEN_PET_ITEM, "remainingQuantity": 0,
+                "charged": False, "error": "USER_NOT_FOUND", "message": None}
+    have = bag_count(u, TOKEN_PET_ITEM)
+    if have < 1:
+        return {"success": False, "itemId": TOKEN_PET_ITEM, "remainingQuantity": have,
+                "charged": False, "error": "INSUFFICIENT_ITEM", "message": None}
+    bag_take(u, TOKEN_PET_ITEM, 1)
+    save(db)
+    return {"success": True, "itemId": TOKEN_PET_ITEM, "remainingQuantity": have - 1,
+            "charged": True, "error": None, "message": None}
