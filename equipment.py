@@ -397,7 +397,7 @@ async def unequip_all(request: Request):
 # Request MEDIDO (captura equip): campo = "amount" (nao "amountExp"). Custo MEDIDO: 1 silver
 # por 1 exp (silverConsumed == amount). Response AddEquipmentExpResponse
 # {success, level, exp, silverConsumed, leveledUp, ownerUID, character}; "exp" = progresso
-# dentro do nivel (0 quando cai exatamente no limite). Curva de nivel: PARCIAL (_EQUIP_LEVEL_EXP).
+# dentro do nivel (0 quando cai exatamente no limite). Curva de nivel: formula exata do binario.
 @router.post("/users/me/equipments/{uid}/xp")
 async def equipment_xp(uid: str, request: Request):
     from main import load, save, find_user
