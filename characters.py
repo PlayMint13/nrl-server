@@ -299,11 +299,85 @@ def _star_fail(uid, err, old=0.0):
             "error": err, "character": None}
 
 
-@router.post("/star/upgrade")         # UpgradeCharacterStarWithItems -> UpgradeCharacterStarResponse
+def _sacrifice_uids(raw):
+    """3.3.2: UpgradeCharacterStarWithSacrifices(characterUid, List<string> sacrifices).
+    Aceita tambem lista de objetos {uid/characterUid} por tolerancia."""
+    out = []
+    for s in raw or []:
+        if isinstance(s, str):
+            out.append(s)
+        elif isinstance(s, dict):
+            for k in ("uid", "characterUid", "characterUID"):
+                if s.get(k):
+                    out.append(str(s[k]))
+                    break
+    return out
+
+
+def _remove_sacrificed(u, chars):
+    """Remove os personagens sacrificados. Equipamentos vinculados saem de user["equipments"]
+    (runas voltam para a bag), pets sao desequipados, lider/formacoes sao limpos."""
+    uids = {c["uid"] for c in chars}
+    equip_uids = set()
+    for c in chars:
+        eq = c.get("equip") or {}
+        for v in eq.values():
+            if v:
+                equip_uids.add(str(v))
+    removed_eq, returned = [], {}
+    keep_eq = []
+    for inst in u.get("equipments") or []:
+        if str(inst.get("uid")) in equip_uids or inst.get("ownerUID") in uids:
+            removed_eq.append(inst.get("uid"))
+            for r in inst.get("runes") or []:
+                rid = str(r.get("runeId"))
+                returned[rid] = returned.get(rid, 0) + 1
+                bag = u.setdefault("bag", {})
+                bag[rid] = int(bag.get(rid, 0)) + 1
+        else:
+            keep_eq.append(inst)
+    if "equipments" in u:
+        u["equipments"] = keep_eq
+    if u.get("leaderUID") in uids:
+        u["leaderUID"] = None
+
+    def _clean_team(team):
+        if isinstance(team, dict):
+            slots = [x for x in (team.get("slots") or []) if x not in uids]
+            team["slots"] = slots
+            if team.get("leaderUid") in uids:
+                team["leaderUid"] = slots[0] if slots else None
+        elif isinstance(team, list):
+            team[:] = [x for x in team if x not in uids]
+
+    fr = u.get("formations")
+    if isinstance(fr, dict):
+        for team in fr.values():
+            _clean_team(team)
+    for single in ("arenaDefense", "ninjaWarFormation"):
+        if isinstance(u.get(single), dict):
+            _clean_team(u[single])
+    # referencias de slot/pet nos personagens restantes
+    for c in u.get("characters", []):
+        if c.get("petUid") in uids:
+            c["petUid"] = None
+    u["characters"] = [c for c in u.get("characters", []) if c["uid"] not in uids]
+    return removed_eq, [{"itemId": k, "quantity": v} for k, v in returned.items()]
+
+
+@router.post("/star/upgrade")         # UpgradeCharacterStarWithItems / WithSacrifices -> UpgradeCharacterStarResponse
 async def star_upgrade(request: Request):
-    """Evolucao de estrela modo 'items': consome silver + itens da bag (tiers oficiais) e sobe 1 tier.
-    Tiers modo 'sacrifice' usam outro endpoint (sacrificio de cartas) -> retorna erro aqui."""
-    body = await request.json()
+    """Evolucao de estrela pelos tiers OFICIAIS (data/star_requirements.json):
+      - mode 'items': consome silver + itens da bag;
+      - mode 'sacrifice': body {characterUid, sacrifices:[characterUid...]} (List<string>, 3.3.2).
+        O tier define o requisito (sacrifice.star + qty, ou sacrifice.characterId + qty) e
+        eventual item extra (ex.: 4+2 -> 5 pede sacrifice {characterId:6121,qty:1} + item 51).
+        Valida: qtd exata, personagem do requisito, nao ser o proprio alvo, nao bloqueado."""
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
     uid = body.get("characterUid") or body.get("characterUID") or body.get("uid")
     db = _db(); u = user_of(db, request)
     if u is None:
@@ -317,27 +391,75 @@ async def star_upgrade(request: Request):
     req = _star_tiers().get(cur_tier)
     if not req or not req.get("next"):
         return _star_fail(uid, "MAX_STAR", old=cur_star)
-    if req.get("mode") != "items":
-        return _star_fail(uid, "REQUIRES_SACRIFICE", old=cur_star)
+    mode = req.get("mode")
     silver_cost = int(req.get("silver") or 0)
-    need = {str(i["id"]): int(i["qty"]) for i in req.get("items", [])}
+    need_items = {str(i["id"]): int(i["qty"]) for i in req.get("items", []) or []}
+    if mode not in ("items", "sacrifice"):
+        return _star_fail(uid, "REQUIRES_SACRIFICE" if "sacrifice" in req else "INVALID_TIER",
+                          old=cur_star)
+    if mode == "sacrifice":
+        sac_req = req.get("sacrifice") or {}
+        need_qty = int(sac_req.get("qty") or 0)
+        need_star = sac_req.get("star")
+        need_cid = sac_req.get("characterId")
+        sac_uids = _sacrifice_uids(body.get("sacrifices"))
+        if need_qty <= 0 or len(sac_uids) != need_qty or len(set(sac_uids)) != len(sac_uids):
+            return _star_fail(uid, "INVALID_SACRIFICE", old=cur_star)
+        if uid in sac_uids:
+            return _star_fail(uid, "INVALID_SACRIFICE", old=cur_star)
+        by_uid = {c["uid"]: c for c in u.get("characters", [])}
+        sac_chars = []
+        for sid in sac_uids:
+            sc = by_uid.get(sid)
+            if sc is None:
+                return _star_fail(uid, "CHARACTER_NOT_FOUND", old=cur_star)
+            if sc.get("locked"):
+                return _star_fail(uid, "CHARACTER_LOCKED", old=cur_star)
+            se = find_entry(sc["id"]) or {}
+            if need_cid is not None:
+                if str(sc["id"]) != str(need_cid):
+                    return _star_fail(uid, "INVALID_SACRIFICE", old=cur_star)
+            elif need_star is not None:
+                if _tier_key(char_star(sc, se) or 2) != str(need_star):
+                    return _star_fail(uid, "INVALID_SACRIFICE", old=cur_star)
+            sac_chars.append(sc)
     if int(u.get("silver") or 0) < silver_cost:
         return _star_fail(uid, "INSUFFICIENT_SILVER", old=cur_star)
     bag = u.setdefault("bag", {})
-    for iid, qty in need.items():
+    for iid, qty in need_items.items():
         if int(bag.get(iid, 0)) < qty:
             return _star_fail(uid, "INSUFFICIENT_ITEMS", old=cur_star)
-    # consome silver + itens e sobe o tier
+    # consome silver + itens (+ sacrificios) e sobe o tier
     u["silver"] = int(u.get("silver") or 0) - silver_cost
-    for iid, qty in need.items():
+    for iid, qty in need_items.items():
         bag[iid] = int(bag.get(iid, 0)) - qty
+    removed_eq, returned_runes = [], []
+    if mode == "sacrifice":
+        removed_eq, returned_runes = _remove_sacrificed(u, sac_chars)
     new_star = _tier_float(req["next"])
     ch["star"] = new_star
     _save(db)
     return {"success": True, "characterUid": uid, "oldStar": float(cur_star), "newStar": new_star,
             "silverSpent": silver_cost, "currentSilver": u["silver"],
-            "removedEquipmentIds": [], "returnedRunes": [], "error": None,
+            "removedEquipmentIds": removed_eq, "returnedRunes": returned_runes, "error": None,
             "character": _user_character(ch)["character"]}
+
+
+@router.post("/decompose-batch")      # DecompositionApi.DecomposeCharactersAsync(ids) -> DecomposeBatchResponse
+async def decompose_batch(request: Request):
+    """Decomposicao de personagens: quantidade por estrela e item de recompensa NAO
+    MEDIDOS (DecomporCharacterRewardCalculator le tabela em runtime; nenhuma captura
+    oficial do endpoint). Erro explicito, sem consumir personagem nem inventar reward."""
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    ids = (body or {}).get("ids") if isinstance(body, dict) else None
+    ids = [str(x) for x in ids] if isinstance(ids, list) else []
+    return {"success": False, "removedCount": 0, "rewards": [], "updatedResources": {},
+            "decomposedIds": [], "goneIds": [], "removedEquipmentIds": [], "partial": False,
+            "error": "CHARACTER_DECOMPOSE_REWARD_NOT_MEASURED", "code": None,
+            "details": [{"ids": ids}]}
 
 
 @router.get("/paths")                 # CharacterPathsResponse (caminhos de asset por id; vazio = cliente usa os locais)
