@@ -1,10 +1,10 @@
-"""Servidor privado Ninja Return Legends 3.3.2 (fluxo de conta/sessao + sistemas).
+"""Servidor privado Ninja Return Legends v3.2.5 - fase 2 (fluxo de conta/sessao).
 
-Campos de resposta: DTOs medidos no metadata 3.3.2 (auto-property -> PascalCase;
-campo publico -> nome declarado/camelCase; ver HANDOFF.md). Rotas: route_map +
-literais 3.3.2. Corpo das requisicoes lido de forma tolerante; token sem validacao
-de assinatura. Rotas sem handler dedicado respondem NOT_IMPLEMENTED (autostub,
-incluido por ULTIMO) e sao registradas em unimplemented.log.
+Campos de resposta: medidos em dump.cs (route_types.json). Rotas: medidas por
+desassembly (route_map.json). NAO verificado contra o cliente real: formato exato
+do corpo das requisicoes (lido de forma tolerante), validacao de token (nao ha),
+casing do JSON (assumido camelCase). Rotas sem handler respondem NOT_IMPLEMENTED
+e sao registradas em unimplemented.log para guiar a proxima iteracao.
 """
 import json, os, time, uuid, base64
 from pathlib import Path
@@ -430,33 +430,6 @@ app.include_router(journeys.router)   # campanha real (campaignconfig), ANTES do
 
 import spirits
 app.include_router(spirits.router)    # sistema Spirits (3.3.2): shapes medidos, ANTES do autostub
-
-import pets
-app.include_router(pets.router)       # pets/user (*): ANTES do home (home tem stub /api/pets/user)
-import bag
-app.include_router(bag.router)        # /api/bag (BagItemDto completo): ANTES do home
-import formation
-app.include_router(formation.router)  # /api/formation (times, arena, ninja-war)
-import survival
-app.include_router(survival.router)   # /api/survival (estado/batalha)
-import store
-app.include_router(store.router)      # /api/store/* + trade/current: ANTES do static_official
-import runes
-app.include_router(runes.router)      # /api/runes/*
-import atlas
-app.include_router(atlas.router)      # /api/atlas/*
-import tower
-app.include_router(tower.router)      # /api/tower/*
-import vip
-app.include_router(vip.router)        # /api/vip, /api/user/vip*
-import profile
-app.include_router(profile.router)    # /api/profile/*
-import events
-app.include_router(events.router)     # event-calendar + energy/purchase
-import dojo
-app.include_router(dojo.router)       # /api/dojo/* (formacoes + NOT_MEASURED)
-import duel5
-app.include_router(duel5.router)      # /api/duel5/* (NOT_MEASURED)
 
 import home
 app.include_router(home.router)       # carga da home/formacao (3.3.2): team, pets/user, bag, energy, configs
