@@ -252,10 +252,15 @@ async def exp_add(request: Request):
         u["silver"] = int(u.get("silver", 0)) - 100
     ch["level"] = level; ch["exp"] = exp
     _save(db)
+    # O campo 'character' e do tipo CharacterStateResponse (shape aninhado: stars{}/team{}/
+    # flags{}/attributes{}). _user_character devolve o shape ANTIGO achatado (estrelas/stats),
+    # que o cliente nao consegue desserializar -> "Erro ao evoluir personagem". Ate termos o
+    # CharacterStateResponse completo medido, devolvemos null (o level-up ja persistiu acima;
+    # o cliente re-busca via characters/team/all). Isso reproduz o comportamento que funcionava.
     return {"success": True, "characterUid": uid, "expAdded": exp_total, "newLevel": level,
             "newExp": exp, "silverSpent": silver_spent, "currentSilver": int(u.get("silver", 0)),
             "removedEquipmentIds": [], "returnedRunes": [], "error": None,
-            "character": _user_character(ch)["character"]}
+            "character": None}
 
 
 def _star_tiers():
@@ -439,10 +444,13 @@ async def star_upgrade(request: Request):
     new_star = _tier_float(req["next"])
     ch["star"] = new_star
     _save(db)
+    # character e CharacterStateResponse (aninhado); _user_character devolve o shape achatado
+    # que o cliente nao desserializa. Devolvemos null ate ter o CharacterStateResponse medido
+    # (o upgrade ja persistiu; o cliente re-busca via team/all).
     return {"success": True, "characterUid": uid, "oldStar": float(cur_star), "newStar": new_star,
             "silverSpent": silver_cost, "currentSilver": u["silver"],
             "removedEquipmentIds": removed_eq, "returnedRunes": returned_runes, "error": None,
-            "character": _user_character(ch)["character"]}
+            "character": None}
 
 
 @router.post("/decompose-batch")      # DecompositionApi.DecomposeCharactersAsync(ids) -> DecomposeBatchResponse
