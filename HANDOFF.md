@@ -28,6 +28,39 @@ O workspace tem `fastapi 0.165.2 / starlette 1.7.0` (versões quebradas) onde `i
 ## Regra de ouro (preferência do dono)
 **Nada de dado de jogo inventado.** Offsets/custos/shapes/fórmulas são medidos de artefato/runtime ou marcados como desconhecidos com receita pra achar. "unknown" distinguível de zero real. Quando faltar dado, pedir ao dono.
 
+## ARMADILHAS DE DESSERIALIZAÇÃO DO CLIENTE (4 bugs resolvidos 2026-12-21)
+O cliente usa Newtonsoft com modelos TIPADOS e NÃO-nuláveis. Um único campo `null` onde o
+cliente espera um value-type (int/float), ou um objeto no shape ERRADO, quebra a desserialização
+da resposta INTEIRA — e o jogo mostra uma mensagem genérica ("Não foi possível carregar os
+recursos necessários", "Erro ao evoluir personagem") que **não aponta** o campo. Regra geral:
+servir **exatamente** o shape/tipo medido; preferir **omitir** um campo ou devolver objeto `null`
+a mandar `"campo": null` num int/float ou um objeto no shape errado. Diagnóstico: `adb logcat`
+filtrando `Falha ao desserializar` / `[ApiClient]` mostra o campo e o path exatos.
+
+Casos medidos nesta sessão:
+1. **História não abria** (`journeys/config`): `enemies[].slot` vinha `null` (int não-nulável) →
+   crash em `journeys[6].stages[0].enemies[0].slot`. Fix: `journeys.py::_sanitize_config` garante
+   `slot`/`level` int (preenche slot faltante com formação escalonada). O OFICIAL **omite** o campo
+   slot quando null (não manda null); nós preenchemos — ambos funcionam.
+2. **Segunda batalha errada/difícil**: o rebuild `3b34511` (reconstrução dos boss bundles) alterou
+   **51 jornadas**, incl. `[2-1]` virou 4 waves e perdeu o 6014. Fix: restaurada a config OFICIAL
+   (`/tmp/oficiais6/.../journeys_config_completo.json`) em `journeys_config_completo.json` E
+   `journeys_official.json`. NÃO reconstruir jornadas dos bundles de novo — usar a captura oficial.
+3. **"Não ganhei sushi" no tutorial**: o sushi (item 301) NÃO é drop de batalha — vem do **claim
+   de 7 dias** (Dia 1 = 6035 + 300×20 + **301×20**). Medido em `NRLegends_tutorial_completo.zip`
+   (conta6, `060_POST_rewards_seven-day_claim`). O servidor concede certo; era confusão de origem.
+4. **"Erro ao evoluir personagem"** (`characters/exp/add` e `characters/star/upgrade`): devolviam o
+   campo `character` via `_user_character` (shape ACHATADO: `estrelas`/`stats`) mas o tipo esperado
+   é **`CharacterStateResponse`** (aninhado: `stars{}`/`team{}`/`flags{}`/`attributes{base,equipment,
+   suit,affinity}`). Fix provisório: `character: null` (level-up/upgrade já persistem; cliente
+   re-busca via `team/all`). PENDENTE: construir o `CharacterStateResponse` real medido (ver
+   `equipment.py::_char_state`, que já faz isso) para a tela atualizar na hora.
+
+Por que o Dec20 "funcionava" nesses casos: endpoints hoje implementados (chests/open, exp/add,
+star/upgrade) NÃO existiam no Dec20 → caíam no **autostub permissivo** (`{success:true}` /
+`character:null`) e o cliente seguia. Os módulos novos do OpenCode são mais ESTRITOS. Ao religar
+um endpoint novo, garantir que o shape bate 100% com o DTO do cliente, senão regride.
+
 ## Casing dos DTOs (MEDIDO no metadata 3.3.2)
 Newtonsoft serializa pelo nome declarado: **auto-property** (`<X>k__BackingField`) → **PascalCase**; **campo público** → nome declarado (quase sempre camelCase). Consequências:
 - **PascalCase**: `Game.API.Rewards.*` (RewardsStatusResponse, ClaimRewardResponse, RewardItemDto, SevenDay/Mensal/Survival configs...), `Game.API.Profile.*` (todos), `Atlas*`, `EventCalendar*`.
