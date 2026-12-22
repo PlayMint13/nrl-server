@@ -698,7 +698,40 @@ def _finalize_journey(user, base_exp, items, drop_chars, drop_pets, reward_wave)
             "baseExp": base_exp, "vipExp": 0, "expDetails": exp_details}
 
 
-def _battle_obj(bid, body, status, phase, final, total_waves, cur_wave_index, next_phase, result, user):
+def _reward_bank(journey_name, total_silver, base_exp, items, drop_chars, drop_pets, total_waves):
+    """battle.rewardBank no shape OFICIAL (040). itemsTimeline = lista FLAT de itemIds (1 por
+    unidade de amount) na ordem de exibicao — e o que DRIVA a animacao de reveal dos drops
+    (ex.: sushi). Sem isso o cliente credita o item mas nao anima o ganho. MEDIDO no 040:
+    waveSilverShares/waveItemShares por onda, creditedWaves vazio, completion sem expDetails."""
+    timeline = []
+    for it in (items or []):
+        iid = str(it.get("itemId") or it.get("id") or "")
+        amt = int(it.get("amount") or 0)
+        if iid and amt > 0:
+            timeline += [iid] * amt
+    tw = max(1, int(total_waves or 1))
+    if tw <= 1:
+        wave_silver = [int(total_silver)]
+        wave_items = [len(timeline)]
+    else:
+        # multi-wave: prata distribuida por onda (mesma regra do _wave_silver); itens exibidos
+        # na ultima onda (igual ao fluxo wave0_items=[] p/ multi-wave).
+        wave_silver = [_wave_silver(total_silver, w, tw) for w in range(tw)]
+        wave_items = [0] * (tw - 1) + [len(timeline)]
+    return {
+        "journeyName": journey_name,
+        "totalSilver": int(total_silver),
+        "waveSilverShares": wave_silver,
+        "itemsTimeline": timeline,
+        "waveItemShares": wave_items,
+        "creditedWaves": {},
+        "completion": {"characters": drop_chars or [], "pets": drop_pets or [],
+                       "baseExp": int(base_exp), "vipExp": 0, "vipSilverBonus": 0, "items": []},
+    }
+
+
+def _battle_obj(bid, body, status, phase, final, total_waves, cur_wave_index, next_phase, result, user,
+                reward_bank=None):
     return {"battleId": bid, "ownerUserId": (user.get("userId", "") if user else ""),
             "battleType": body.get("battleType") or "JOURNEY", "targetId": body.get("targetId") or "",
             "status": status, "currentPhaseId": phase["battlePhaseId"], "nextPhaseId": next_phase,
@@ -706,7 +739,8 @@ def _battle_obj(bid, body, status, phase, final, total_waves, cur_wave_index, ne
             "createdAt": _now_iso(), "lastUpdatedAt": _now_iso(), "expiresAt": None,
             "opponentUserId": body.get("opponentUserId") or "", "serverId": body.get("serverId") or "S1",
             "reviveSilverCost": 0, "isElite": bool(body.get("isElite")), "totalWaves": total_waves,
-            "currentWaveIndex": cur_wave_index, "rewardBank": {"journeyName": body.get("journeyName")},
+            "currentWaveIndex": cur_wave_index,
+            "rewardBank": reward_bank if reward_bank is not None else {"journeyName": body.get("journeyName")},
             "lockedTeamSnapshot": phase["initialSnapshot"], "currentSnapshot": final,
             "battleStats": phase["phaseStats"]}
 
@@ -780,7 +814,9 @@ def run_battle(body, user=None):
         if is_journey and result == "PLAYER_WIN":
             completion = _finalize_journey(user, base_exp, items, drop_chars, drop_pets, reward_wave)
 
-    battle = _battle_obj(bid, body, status, phase, final, total_waves, cur_wave, next_phase, result, user)
+    rbank = _reward_bank(body.get("journeyName"), total_silver, base_exp, items, drop_chars, drop_pets, total_waves)
+    battle = _battle_obj(bid, body, status, phase, final, total_waves, cur_wave, next_phase, result, user,
+                         reward_bank=rbank)
     return {"success": True, "error": None, "code": None, "battle": battle, "phase": phase,
             "rankedReward": None, "journeyRewardWave": reward_wave, "journeyCompletion": completion,
             "journeyStageRank": stage_rank, "journeyRewardsAccumulated": None,
@@ -826,7 +862,12 @@ async def resolve(battle_id: str, request: Request):
              "playerTeam": st.get("playerRaw"), "serverId": st.get("serverId")}
     players = _mk_players(st.get("playerRaw"), jbody)
     enemies_raw = _enemies_from_journey(journey, wave) if journey else []
-    enemies = [_mk_card(e, "ENEMY", i) for i, e in enumerate(enemies_raw)]
+    _jn = st.get("journeyName") or st.get("targetId") or "journey"
+    enemies = []
+    for i, e in enumerate(enemies_raw):
+        e = dict(e)
+        e["battleCardId"] = "journey_%s_w%d_slot_%d" % (_jn, wave, int(e.get("slot", i)))
+        enemies.append(_mk_card(e, "ENEMY", i))
 
     final_wave = wave >= total_waves - 1
     phase, result, reward_wave, stage_rank, final = _phase_and_reward(
@@ -847,7 +888,10 @@ async def resolve(battle_id: str, request: Request):
         status, next_phase, cur_wave = "IN_PROGRESS", "phase_%03d" % (wave + 2), wave + 1
         st["currentWave"] = wave + 1
 
-    battle = _battle_obj(battle_id, jbody, status, phase, final, total_waves, cur_wave, next_phase, result, u)
+    rbank = _reward_bank(st.get("journeyName"), int(st.get("totalSilver") or 0), int(st.get("baseExp") or 0),
+                         st.get("items") or [], st.get("chars") or [], st.get("pets") or [], total_waves)
+    battle = _battle_obj(battle_id, jbody, status, phase, final, total_waves, cur_wave, next_phase, result, u,
+                         reward_bank=rbank)
     save(db)
     return {"success": True, "error": None, "code": None, "battle": battle, "phase": phase,
             "rankedReward": None, "journeyRewardWave": reward_wave, "journeyCompletion": completion,
