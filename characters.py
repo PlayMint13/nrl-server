@@ -224,14 +224,69 @@ def final_stats(entry, star, level):
     return statlib.as_character_stats(out)
 
 
-def _user_character(ch):
+_EQUIP_ATTR_KEYS = ["attack", "hp", "defense", "precision", "criticalChance", "durability",
+                    "evasion", "armorBreak", "armor", "speed", "criticalMultiplier", "cured"]
+# baseStats(bonus) -> attributes: SO os aditivos inteiros (MEDIDO no 002, 6 equipamentos:
+# os decimais critical/precision/evasion/durability NAO entram em attributes, ficam so em baseStats).
+_BONUS_TO_ATTR = {"attackBonus": "attack", "hpBonus": "hp", "defenseBonus": "defense",
+                  "armorBonus": "armor", "armorBreakBonus": "armorBreak",
+                  "speedBonus": "speed", "curedBonus": "cured"}
+
+
+def _equip_attributes(base_stats):
+    at = {k: 0 for k in _EQUIP_ATTR_KEYS}
+    for bk, ak in _BONUS_TO_ATTR.items():
+        v = (base_stats or {}).get(bk)
+        if v:
+            at[ak] = v
+    return at
+
+
+def _full_equipment_dto(inst):
+    """UserEquipmentResponse COMPLETO (shape MEDIDO em team/all 002): o cliente monta a
+    formacao/roster a partir disso. Dados vem do equipments_catalog (name/type/baseStar/
+    stats/upgrades). Sem isso (equipmentUID apontando p/ equipamento incompleto) o cliente
+    quebra ao montar o personagem -> formacao nao carrega -> drag pulado."""
+    ecat = _equip_cat().get(str(inst["id"])) or {}
+    base_stats = ecat.get("stats") or {}
+    return {
+        "uid": inst["uid"], "id": str(inst["id"]),
+        "name": ecat.get("name"), "type": ecat.get("type"),
+        "level": int(inst.get("level") or 1), "exp": int(inst.get("exp") or 0),
+        "star": str(inst.get("star") or ecat.get("baseStar") or 2),
+        "ownerUID": inst.get("ownerUID"),
+        "attributes": _equip_attributes(base_stats),
+        "runes": [], "unlockedRuneSlots": [],
+        "baseStar": int(ecat.get("baseStar") or 2),
+        "baseStats": base_stats,
+        "upgrades": ecat.get("upgrades") or [],
+    }
+
+
+def _equipments_of(user, ch):
+    """Lista UserEquipmentResponse COMPLETA das instancias do personagem, na ordem
+    weapon, armor, bandana (team/all 002). Vazio se user None."""
+    if user is None:
+        return []
+    eq = ch.get("equip") or {}
+    by_uid = {x["uid"]: x for x in (user.get("equipments") or []) if x.get("ownerUID") == ch["uid"]}
+    out = []
+    for euid in (eq.get("weapon"), eq.get("armor"), eq.get("bandana")):
+        x = by_uid.get(euid)
+        if x is not None:
+            out.append(_full_equipment_dto(x))
+    return out
+
+
+def _user_character(ch, user=None):
     e = find_entry(ch["id"]) or {"name": ch["id"], "values": {}, "stats": {}}
     star = char_star(ch, e)
     st = final_stats(e, star, ch["level"])
-    # equipamentos concedidos no saque (pack4): ch["equip"] = {armor,weapon,bandana} UIDs
+    # equipamentos concedidos: ch["equip"] = {weapon,armor,bandana} UIDs
     eq = ch.get("equip") or {}
     equipment = ({"armorId": eq.get("armor"), "weaponId": eq.get("weapon"), "bandanaId": eq.get("bandana")}
                  if eq else e.get("equipment", {"armorId": None, "weaponId": None, "bandanaId": None}))
+    equipments_list = _equipments_of(user, ch)
     return {
         "character": {"uid": ch["uid"], "id": ch["id"], "name": e.get("name", ch["id"]),
                       "elementType": e.get("elementType"),
@@ -240,10 +295,10 @@ def _user_character(ch):
                       "suitBonus": e.get("suitBonus", []), "affinityPoints": 0,
                       "equipment": equipment,
                       "values": e.get("values", {"silver": 0, "exp": 0}), "bloqueado": ch["locked"],
-                      "equipedSlot": ch["slot"] if ch["slot"] is not None else -1, "petUid": None,
+                      "equipedSlot": ch["slot"] if ch["slot"] is not None else -1, "petUid": "",
                       "skillLevels": {"MAIN": {"level": 1, "points": 0}, "SPECIAL": {"level": 1, "points": 0},
                                       "PASSIVE": {"level": 1, "points": 0}}},
-        "equipments": [], "finalStats": st, "guildLab": None,
+        "equipments": equipments_list, "finalStats": st, "guildLab": None,
         "progression": {"combatPower": 0, "sellValue": 0, "weightByStar": 0},
         "leaderSkill": None}
 
@@ -260,7 +315,7 @@ def team_all(request: Request):
         ensure_team(u); _save(db)          # conta sem time -> concede os starters
     chars = (u or {}).get("characters", [])
     return {"success": True, "total": len(chars), "leaderUID": (u or {}).get("leaderUID"),
-            "data": [_user_character(c) for c in chars]}
+            "data": [_user_character(c, u) for c in chars]}
 
 
 @router.post("/team/save")            # SaveTeamFormationResponse

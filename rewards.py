@@ -132,6 +132,7 @@ async def seven_day_claim(request: Request):
             # nao so o ultimo. Cada um com os 3 equipamentos default (via grant).
             for _ in range(amt):
                 ch = charlib.grant(u, iid)
+                ch["locked"] = True          # MEDIDO: Kakashi do claim 060 vem bloqueado:true
                 chars_out.append(charlib.official_char_entry(u, ch))
         else:
             bag_add(u, iid, amt)
