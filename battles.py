@@ -586,7 +586,14 @@ def _mk_players(praw, body):
                         "slot": fh.get("slot", 5),
                         "characterUid": fh.get("battleCardId") or "friend_tutorial",
                         "battleCardId": fh.get("battleCardId") or "friend_tutorial"}]
-    return [_mk_card(c, "PLAYER", i) for i, c in enumerate(praw)]
+    # battleCardId no formato OFICIAL (snapshot 040): player_slot_<slot>_<idx>. O cliente usa
+    # esse id pra mapear cartas no reveal/rounds; gerado pelo servidor (autoritativo).
+    out = []
+    for i, c in enumerate(praw):
+        c = dict(c)
+        c["battleCardId"] = "player_slot_%d_%d" % (int(c.get("slot", i)), i)
+        out.append(_mk_card(c, "PLAYER", i))
+    return out
 
 
 def _reward_split(total_silver, items, enemy_keys, boss_pos):
@@ -721,7 +728,15 @@ def run_battle(body, user=None):
     eraw = _resolve_enemies(target_id, body.get("difficulty"), body=body) if is_journey else []
     if not eraw:
         eraw = body.get("enemyTeam") or []
-    enemies = [_mk_card(e, "ENEMY", i) for i, e in enumerate(eraw)]
+    # battleCardId no formato OFICIAL (snapshot 040): journey_<journeyName>_w<wave>_slot_<slot>.
+    # As chaves de itemsByEnemy usam esse id; a animacao de reveal solta o drop de cada inimigo
+    # casando a chave com o battleCardId. Com id generico (e1/e2) o cliente nao mapeia o drop.
+    _jn = body.get("journeyName") or target_id or "journey"
+    enemies = []
+    for i, e in enumerate(eraw):
+        e = dict(e)
+        e["battleCardId"] = "journey_%s_w0_slot_%d" % (_jn, int(e.get("slot", i)))
+        enemies.append(_mk_card(e, "ENEMY", i))
 
     journey = _find_journey(body) if is_journey else None
     total_waves = len(journey["stages"]) if (journey and journey.get("stages")) else int(body.get("totalWaves") or 1)
