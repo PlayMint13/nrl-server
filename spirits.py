@@ -26,6 +26,7 @@
 #   - custo/atributos do war-scream generate
 #   - recompensa do decompose-batch (DecomporSpiritRewardCalculator)
 import json
+import random
 import uuid
 from pathlib import Path
 from fastapi import APIRouter, Request
@@ -250,7 +251,47 @@ async def spirits_search(request: Request):
 
 @router.post("/api/spirits/claim-scroll")
 async def spirits_claim_scroll(request: Request):
-    return {"success": False, "claimed": [], "error": "SCROLL_TABLE_NOT_MEASURED"}
+    # ClaimScrollRequest {scrollPartIds:string[], amount:int} ->
+    # ClaimScrollResponse {success, claimed:[{spiritId, spiritUid}], error}.
+    #
+    # A tabela OFICIAL de drop (qual pergaminho -> qual pool -> taxa) NAO FOI MEDIDA.
+    # Conta normal: continua recusando com SCROLL_TABLE_NOT_MEASURED (nao inventamos taxas).
+    # Conta de TESTE (u["debugUnlockAll"]): pool de teste EXPLICITO sobre os ids REAIS do
+    # catalogo (8500-8509), uniforme — NAO sao as taxas oficiais. So pra destravar o teste.
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+
+    db = load()
+    u = find_user_loose(db, request)
+    if not u:
+        return {"success": False, "claimed": [], "error": "USER_NOT_FOUND"}
+    if not u.get("debugUnlockAll"):
+        return {"success": False, "claimed": [], "error": "SCROLL_TABLE_NOT_MEASURED"}
+
+    catalog_ids = [str(c["id"]) for c in _load_catalog() if c.get("id") is not None]
+    if not catalog_ids:
+        return {"success": False, "claimed": [], "error": "SPIRIT_CATALOG_EMPTY"}
+
+    try:
+        amount = int(body.get("amount") or 1)
+    except (TypeError, ValueError):
+        amount = 1
+    amount = max(1, min(amount, 10))   # Pesquisar=1, Pesquisar 10x=10
+
+    spirits = _user_spirits(u)
+    claimed = []
+    for _ in range(amount):
+        sid = random.choice(catalog_ids)   # TEST_POOL_NOT_OFFICIAL_RATES
+        entry = _new_entry(sid)
+        spirits.append(entry)
+        claimed.append({"spiritId": sid, "spiritUid": entry["uid"]})
+
+    save(db)
+    return {"success": True, "claimed": claimed, "error": None}
 
 
 # ---- decompose-batch (FORMULA MEDIDA no binario) -------------------------------
