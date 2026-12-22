@@ -294,7 +294,12 @@ def _snap_card(c):
         "speed": c["speed"], "attack": c["attack"], "defense": c["defense"], "armor": c["armor"],
         "armorBreak": c["armorBreak"], "criticalChance": c["critChance"], "criticalMultiplier": c["critMult"],
         "evasion": c["evasion"], "precision": c["precision"], "durability": c["cured"], "damageReduction": 0.0,
-        "alive": c["alive"], "star": float(c["star"]), "level": c["level"], "effects": []}
+        "alive": c["alive"], "star": float(c["star"]), "level": c["level"], "effects": [],
+        # campos do snapshot MEDIDOS no 040 (faltavam): skillIds do personagem (_card_skills) +
+        # energy/revivable/reviveHpPercent/healingTakenBonus com os valores observados.
+        "basicSkillId": c.get("basic") or "", "basicSkillId2": c.get("basic") or "",
+        "specialSkillId": c.get("special") or "", "energy": 0, "healingTakenBonus": 0,
+        "revivable": True, "reviveHpPercent": 0.3}
 
 
 def _snapshot(players, enemies):
