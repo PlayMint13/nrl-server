@@ -89,11 +89,12 @@ def claim_response(success=True, rewards=None, characters=None, error=None, **ex
 
 
 def reward_entry(item_id, amount, typ="ItemData", **extra):
-    """RewardItemDto — MEDIDO na captura oficial (060 seven-day claim): JSON minusculo
-    {itemId, amount, type}. (A nota antiga de PascalCase estava errada: TODAS as respostas
-    de rewards sao camelCase.)"""
-    e = {"itemId": str(item_id), "charactersId": None, "amount": int(amount), "vip2x": False,
-         "type": typ, "starOverride": None, "maxStarsOverride": None, "petId": None,
-         "minSpeed": None, "maxSpeed": None, "petUids": None}
+    """RewardItemDto (camelCase). CRITICO: starOverride/maxStarsOverride/minSpeed/maxSpeed sao
+    System.Single (float NAO-anulavel) no cliente; mandar null quebra a desserializacao INTEIRA
+    da resposta com HTTP 200 ('Error converting value null to type System.Single', MEDIDO no
+    logcat em rewards[0].starOverride). O oficial 060 OMITE esses campos (manda so {itemId,
+    amount, type}), deixando o cliente usar o default. Entao so enviamos campos com valor:
+    qualquer None e descartado (value-types usam o default do cliente; nunca viram null)."""
+    e = {"itemId": str(item_id), "amount": int(amount), "type": typ}
     e.update(extra)
-    return e
+    return {k: v for k, v in e.items() if v is not None}
