@@ -2,6 +2,21 @@
 
 Atualizado 2026-12-22.
 
+## ANIMAÇÃO DO SUSHI (reveal da carta) — RESOLVIDO E VERIFICADO NO JOGO (2026-12-22, commit 3a81d2a)
+A "animação do sushi" que faltava NÃO é o item sushi (301): é a **carta do personagem Sushi (6157, 5★)**
+revelada na cena cliente `[UI]NewCardGot` (passo de tutorial `newbie.card_revealed`, `TutorialCardReveal`
+cardId 6157 — medido no APK v3.3.2, pacote RE do usuário). Essa carta vem de um **drop de personagem da
+batalha 1-2 "Iniciando com tudo"** via `journeyCompletion.characters` (MEDIDO: oficial conta6 046 concede
+um personagem na 1-2). Meu config não concedia personagem nenhum ali → sem carta pra revelar → sem animação.
+FIX: adicionado `{"charactersId":"6157","amount":1,"chance":1}` aos rewards de **`BossData_Anbu[2-1]`** em
+**`data/journeys_official.json`** (a batalha do sushi resolve pra esse `name`). `_roll_reward_list` separa o
+drop de personagem; `_finalize_journey` concede via `charlib.grant`; o cliente revela no NewCardGot.
+ARMADILHA IMPORTANTE: a batalha carrega rewards de **`journeys_official.json`** (via `_JO_BY_NAME`/
+`_JO_BY_MISSION`, battles.py:62), NÃO de `journeys_config.json` (battles.py:48, só stages/inimigos) nem de
+`journeys_config_completo.json` (não é carregado). Editar os dois últimos não tem efeito nos rewards.
+NOTA: `animationHints` do servidor é `null` e está CORRETO — o README do RE confirma grep=0 nas capturas
+oficiais; o reveal é 100% client-side, o backend só precisa conceder o personagem + emitir o skillId certo.
+
 ## TUTORIAL — 3 BUGS RESOLVIDOS E VERIFICADOS NO JOGO (2026-12-22)
 
 Fluxo do tutorial (sorteio → arrastar carta → batalha com sushi → evoluir → claim 7 dias) testado
