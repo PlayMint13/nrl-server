@@ -73,35 +73,27 @@ def bag_take(user, item_id, qty):
     return True
 
 
-_CLAIM_KEY_MAP = {
-    "rewards": "Rewards", "missedRewards": "MissedRewards", "cosmetics": "Cosmetics",
-    "characters": "Characters", "isCritical": "IsCritical", "fortunaGained": "FortunaGained",
-    "guildFortuna": "GuildFortuna", "randomReward": "RandomReward",
-    "newGoldBalance": "NewGoldBalance", "claimedStages": "ClaimedStages",
-    "claimedQuests": "ClaimedQuests", "claimedBags": "ClaimedBags",
-    "claimedMilestones": "ClaimedMilestones",
-}
-
-
 def claim_response(success=True, rewards=None, characters=None, error=None, **extra):
-    """ClaimRewardResponse (3.3.2): TODOS os campos sao auto-properties (backing fields)
-    -> JSON PascalCase: Success, Rewards, MissedRewards, Cosmetics, Characters, IsCritical,
-    FortunaGained, GuildFortuna, RandomReward, NewGoldBalance, ClaimedStages, ClaimedQuests,
-    ClaimedBags, ClaimedMilestones, Error."""
-    r = {"Success": bool(success), "Rewards": rewards or [], "MissedRewards": [],
-         "Cosmetics": [], "Characters": characters or [], "IsCritical": False,
-         "FortunaGained": 0, "GuildFortuna": 0, "RandomReward": None,
-         "NewGoldBalance": None, "ClaimedStages": [], "ClaimedQuests": [],
-         "ClaimedBags": [], "ClaimedMilestones": [], "Error": error}
+    """ClaimRewardResponse — MEDIDO na captura oficial (060 seven-day claim): JSON minusculo
+    {success, rewards, characters}. (A nota antiga de PascalCase estava ERRADA e fazia o cliente
+    ler 'success' como null -> 'Nao foi possivel coletar a recompensa'.) Mantemos os demais
+    campos em camelCase; o cliente ignora os que nao usa."""
+    r = {"success": bool(success), "rewards": rewards or [], "missedRewards": [],
+         "cosmetics": [], "characters": characters or [], "isCritical": False,
+         "fortunaGained": 0, "guildFortuna": 0, "randomReward": None,
+         "newGoldBalance": None, "claimedStages": [], "claimedQuests": [],
+         "claimedBags": [], "claimedMilestones": [], "error": error}
     for k, v in extra.items():
-        r[_CLAIM_KEY_MAP.get(k, k)] = v
+        r[k] = v
     return r
 
 
 def reward_entry(item_id, amount, typ="ItemData", **extra):
-    """RewardItemDto (3.3.2, auto-properties -> PascalCase)."""
-    e = {"ItemId": str(item_id), "CharactersId": None, "Amount": int(amount), "Vip2x": False,
-         "Type": typ, "StarOverride": None, "MaxStarsOverride": None, "PetId": None,
-         "MinSpeed": None, "MaxSpeed": None, "PetUids": None}
+    """RewardItemDto — MEDIDO na captura oficial (060 seven-day claim): JSON minusculo
+    {itemId, amount, type}. (A nota antiga de PascalCase estava errada: TODAS as respostas
+    de rewards sao camelCase.)"""
+    e = {"itemId": str(item_id), "charactersId": None, "amount": int(amount), "vip2x": False,
+         "type": typ, "starOverride": None, "maxStarsOverride": None, "petId": None,
+         "minSpeed": None, "maxSpeed": None, "petUids": None}
     e.update(extra)
     return e
