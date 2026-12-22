@@ -325,6 +325,55 @@ async def debug_reset(request: Request):
     return {"ok": True, "cleared_users": nu, "cleared_sessions": ns}
 
 
+@app.post("/api/_debug/grant")
+async def debug_grant(request: Request):
+    """Ferramenta de DEV (nao e dado de jogo): enche uma conta de teste de recursos pra
+    testar os sistemas (invocar/evoluir/equipar/etc.) sem grind. Acha a conta por
+    x-user-id (sessao) ou por ?nickname=/?userId=. Defaults parrudos; aceita body opcional
+    {gold, silver, energy, charCount, characters:[ids], itemAmount}."""
+    if request.query_params.get("t") != RESET_TOKEN:
+        return {"ok": False, "error": "forbidden"}
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    db = load()
+    u = find_user(db, request)
+    if u is None:
+        uid = request.query_params.get("userId"); nick = request.query_params.get("nickname")
+        for x in db.get("users", {}).values():
+            if (uid and x.get("userId") == uid) or (nick and x.get("nickname") == nick):
+                u = x; break
+    if u is None:
+        return {"ok": False, "error": "user_not_found (passe ?nickname= ou ?userId=, ou x-user-id)"}
+    u["gold"] = int(body.get("gold", 10_000_000))
+    u["silver"] = int(body.get("silver", 10_000_000))
+    u["energy"] = int(body.get("energy", 9999))
+    import characters as _charlib
+    char_ids = body.get("characters")
+    if char_ids is None:
+        cat = _charlib.catalog()
+        char_ids = [c["id"] for c in cat if c.get("isInSummonPool")][: int(body.get("charCount", 25))]
+    existing = {c["id"] for c in u.get("characters", [])}
+    granted = 0
+    for cid in char_ids:
+        if str(cid) not in existing:
+            _charlib.grant(u, str(cid)); granted += 1
+    amt = int(body.get("itemAmount", 999))
+    bag = u.setdefault("bag", {}); item_count = 0
+    items_file = BASE / "data" / "items_catalog.json"
+    if items_file.exists():
+        for it in json.loads(items_file.read_text(encoding="utf-8")):
+            iid = str(it.get("id") or "")
+            if iid:
+                bag[iid] = int(bag.get(iid, 0)) + amt; item_count += 1
+    save(db)
+    return {"ok": True, "userId": u["userId"], "nickname": u.get("nickname"),
+            "gold": u["gold"], "silver": u["silver"], "energy": u["energy"],
+            "characters_granted": granted, "characters_total": len(u.get("characters", [])),
+            "items_granted": item_count}
+
+
 # ---- servidor ----------------------------------------------------------------
 @app.get("/api/server/status")
 def server_status():
