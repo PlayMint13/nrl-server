@@ -125,10 +125,45 @@ import characters
 app.include_router(characters.router)
 
 
+def _migrate_character_exp(db):
+    """Migra contas antigas: ch['exp'] passa a ser exp TOTAL CUMULATIVO (Personagem.SetExp
+    @0x4004ef4 espera total acumulado). Antes guardavamos so o progresso dentro do nivel
+    (curva aproximada 100*nivel). total = ExpTotal(nivel) + exp_intra, com teto no
+    maxLevel do tier. Idempotente via ch['expCum']."""
+    changed = False
+    try:
+        import equipment as eqmod
+        for u in (db.get("users") or {}).values():
+            for ch in (u.get("characters") or []):
+                if ch.get("expCum"):
+                    continue
+                try:
+                    entry = characters.find_entry(str(ch.get("id"))) or {}
+                    star = characters.char_star(ch, entry)
+                    tier = eqmod._tier_key(star)
+                    max_level = (eqmod._CHAR_STARS.get(tier) or (100, 1.0, 0))[0]
+                    lvl = int(ch.get("level") or 1)
+                    total = eqmod._equip_total_exp_for_level(lvl) + int(ch.get("exp") or 0)
+                    cap = eqmod._equip_total_exp_for_level(max_level)
+                    ch["exp"] = min(total, cap)
+                    ch["expCum"] = True
+                    changed = True
+                except Exception:
+                    continue
+    except Exception:
+        return False
+    return changed
+
+
 def load():
     global _DB_CACHE
     if _DB_CACHE is None:
         _DB_CACHE = _db_from_origin()
+        if _migrate_character_exp(_DB_CACHE):
+            try:
+                _db_to_origin(_DB_CACHE)   # persiste a migracao 1x (exp cumulativo)
+            except Exception:
+                pass
     return _DB_CACHE
 
 

@@ -13,10 +13,16 @@ ENDPOINTS (MEDIDOS por disasm do build nrl_r2, EquipmentApi):
 SHAPES: UserEquipmentResponse/attributes MEDIDOS (capturas conta2_equipment_detalhe_*).
   Rune equipada (EquipmentRuneResponse): {slot, runeId, name, attribute, amount} — attribute/
   amount vem do item de runa (bag_items_catalog, isRune=true, attributeType+amount).
-NAO MEDIDO: o objeto `character` (CharacterStateResponse) das respostas de equip/unequip nao
-  foi capturado; devolvo um minimo estruturalmente valido (o cliente pode re-buscar team/all).
+  CharacterStateResponse (3.3.2): shape completo medido no typedump/il2cpp_complete (tipo 58):
+    {uid,id,name,level,totalExp,expCurrentLevel,expToNextLevel,maxLevelForStar,stars{value,
+     visual,powerBonus,silverPriceForNextEvolution},team{equipedSlot},flags{isLocked,
+     isReadyToEvolve},attributes{base,equipment,runes,pet,guildLab,final},progression{
+     combatPower,sellValue,weightByStar},equipment:[CharacterEquipmentResponse],pet}.
+  exp/totalExp do DTO sao exp TOTAL CUMULATIVO (Personagem..ctor(dto) @0x28cf344 chama
+  ExpSystem.SetExp(int) @0x4004ef4, que espera total acumulado).
 """
 import json
+import math
 import uuid
 from pathlib import Path
 from fastapi import APIRouter, Request
@@ -54,22 +60,35 @@ _UPGRADE_STAR_SILVER = {
     "4": 15000, "4+1": 17000, "4+2": 20000,
     "5": 25000, "5+1": 30000, "5+2": 35000, "5+3": 50000,
 }
-# nivel maximo do equipamento por tier (itemStars.maxLevel)
-_EQUIP_MAXLEVEL = {
-    "2": 10, "2+1": 20, "3": 30, "3+1": 40, "4": 60, "4+1": 70, "4+2": 80,
-    "5": 100, "5+1": 110, "5+2": 120, "5+3": 130, "6": 160,
-}
-# StarUtils.characterStars (.cctor @0x268b180): powerBonus e silver p/ evolucao de PERSONAGEM.
+# StarUtils.characterStars (.cctor @0x268b180): 12 entradas (maxLevel, powerBonus,
+# silverPriceForNextEvolution) por tier — MEDIDO do binario (tabela completa; 6* silver=40000).
 # Validado: 5* Tobirama -> powerBonus 1.25, silverPriceForNextEvolution 15000.
 _CHAR_STARS = {
-    "2": (1.0, 1000), "2+1": (1.03, 2000), "3": (1.04, 3000), "3+1": (1.05, 4000),
-    "4": (1.1, 5000), "4+1": (1.15, 7000), "4+2": (1.2, 10000),
-    "5": (1.25, 15000), "5+1": (1.3, 20000), "5+2": (1.35, 25000), "5+3": (1.4, 30000),
-    "6": (1.5, None),
+    "2": (10, 1.0, 1000), "2+1": (20, 1.03, 2000), "3": (30, 1.04, 3000), "3+1": (40, 1.05, 4000),
+    "4": (60, 1.1, 5000), "4+1": (70, 1.15, 7000), "4+2": (80, 1.2, 10000),
+    "5": (100, 1.25, 15000), "5+1": (110, 1.3, 20000), "5+2": (120, 1.35, 25000),
+    "5+3": (130, 1.4, 30000), "6": (160, 1.5, 40000),
 }
+# nivel maximo do equipamento por tier (mesma coluna maxLevel de itemStars/characterStars)
+_EQUIP_MAXLEVEL = {k: v[0] for k, v in _CHAR_STARS.items()}
 
 _ATTR_KEYS = ["attack", "defense", "hp", "speed", "armor", "armorBreak",
               "criticalChance", "criticalMultiplier", "evasion", "precision", "durability", "cured"]
+
+# CharacterAttributeSetResponse (tipo 63): campos e tipos exatos do DTO 3.3.2.
+_ATTR_INT_KEYS = ("hp", "attack", "defense", "armor", "armorBreak")
+_ATTR_FLOAT_KEYS = ("speed", "criticalChance", "criticalMultiplier", "evasion",
+                    "precision", "durability", "damageReduction", "cured")
+_ATTR_SET_KEYS = _ATTR_INT_KEYS + _ATTR_FLOAT_KEYS
+
+# runa (bag_items_catalog: attributeType + amount) -> (campo do attribute set, divisor).
+# Chances: amount vem inteiro (ex.: Critico 10); a conversao %->fracao (amount/100) NAO foi
+# medida no binario — usada aqui so para nao somar 10.0 a uma chance 0..1.
+_RUNE_ATTR_MAP = {
+    "Armor": ("armor", 1.0), "Critico": ("criticalChance", 100.0),
+    "Tenacidade": ("durability", 100.0), "Evasao": ("evasion", 100.0),
+    "Hp": ("hp", 1.0), "Precisao": ("precision", 100.0), "Penetracao": ("armorBreak", 1.0),
+}
 
 
 def _equip_exp_for_level(k):
@@ -80,7 +99,6 @@ def _equip_exp_for_level(k):
         m = _EXP_ADD + (k - 100) * _EXP_R100
     else:
         m = _EXP_ADD + (k - 130) * _EXP_R130
-    import math
     return int(math.floor(_EXP_MULT * (_EXP_BASE ** (k - 1)) * m + 0.5))
 
 
@@ -101,44 +119,157 @@ def _equipment_level_for_exp(total_exp, max_level=160):
     return lvl
 
 
+def _star_value(star):
+    """float da estrela; aceita 2, '2', 4.2, '4.2' e '4+2' (formato visual)."""
+    try:
+        return float(star)
+    except (TypeError, ValueError):
+        try:
+            return float(str(star).replace("+", "."))
+        except Exception:
+            return 2.0
+
+
+def _tier_key(star):
+    """float/str da estrela -> chave de tier: 2.0->'2', 2.1->'2+1', 4.2->'4+2'.
+    Formato visual usado em stars.visual / TeamCharacterEntry.estrelas (FromVisual)."""
+    s = str(star)
+    try:
+        f = float(s)
+    except Exception:
+        return s
+    base = int(f)
+    sub = int(round((f - base) * 10))
+    return f"{base}+{sub}" if sub else str(base)
+
+
+def _sell_value(entry, star, level):
+    """CalcularValorVenda @0x28cfbdc: nivel*300 + values.silver + floor(powerBonus*250.0)."""
+    tier = _tier_key(star)
+    pb = (_CHAR_STARS.get(tier) or (0, 0.0, 0))[1]
+    silver = int(((entry or {}).get("values") or {}).get("silver") or 0)
+    return int(level) * 300 + silver + int(math.floor(pb * 250.0))
+
+
+def _zero_attr_set():
+    d = {k: 0 for k in _ATTR_INT_KEYS}
+    d.update({k: 0.0 for k in _ATTR_FLOAT_KEYS})
+    return d
+
+
+def _to_attr_set(src):
+    """Converte CharacterStatsData (final_stats) ou EquipmentAttributesResponse
+    (_attributes) para CharacterAttributeSetResponse (3.3.2)."""
+    src = src or {}
+
+    def pick(*keys):
+        for k in keys:
+            if k in src and src[k] is not None:
+                return float(src[k] or 0)
+        return 0.0
+
+    return {
+        "hp": int(pick("hp")),
+        "attack": int(pick("attack")),
+        "defense": int(pick("defense")),
+        "speed": float(pick("speed")),
+        "armor": int(pick("armor")),
+        "armorBreak": int(pick("armorBreak")),
+        "criticalChance": float(pick("criticalChance")),
+        "criticalMultiplier": float(pick("criticalMultiplier", "criticalDamage")),
+        "evasion": float(pick("evasion", "evasionChance")),
+        "precision": float(pick("precision", "precisionChance")),
+        "durability": float(pick("durability", "durabilityChance")),
+        "damageReduction": float(pick("damageReduction")),
+        "cured": float(pick("cured")),
+    }
+
+
+def _add_attr_sets(*sets):
+    out = _zero_attr_set()
+    for s in sets:
+        for k in _ATTR_SET_KEYS:
+            out[k] += (s or {}).get(k, 0) or 0
+    for k in _ATTR_INT_KEYS:
+        out[k] = int(out[k])
+    for k in _ATTR_FLOAT_KEYS:
+        out[k] = float(out[k])
+    return out
+
+
 def _char_state(user, ch):
-    """CharacterStateResponse — estrutura MEDIDA (capturas equip). base vem de final_stats,
-    equipment = soma dos equipamentos equipados. suit/affinity/progression: estrutura
-    presente, valores do dado do personagem quando houver (nao inventados)."""
+    """CharacterStateResponse 3.3.2 (shape completo, tipo 58 do typedump).
+    exp/totalExp = exp TOTAL CUMULATIVO (ch['exp']). attributes.final = base + equipment
+    + runes + pet + guildLab (AplicarConsolidatedState @0x28d0478 exige final nao-nulo e
+    le progression.sellValue [prog+0x14] e progression.combatPower [prog+0x10])."""
     if ch is None:
         return None
     import characters as cl
-    e = cl.find_entry(ch["id"]) or {"name": str(ch.get("id"))}
+    e = cl.find_entry(ch["id"]) or {"name": str(ch.get("id")), "values": {}}
     star = cl.char_star(ch, e)
+    sv = _star_value(star)
+    tier = _tier_key(star)
+    max_level, pb, next_silver = _CHAR_STARS.get(tier, (100, 1.0, 0))
     level = int(ch.get("level") or 1)
-    base = cl.final_stats(e, star, level)
-    eq_attr = {k: 0 for k in _ATTR_KEYS}
-    for euid in (ch.get("equip") or {}).values():
-        inst = _find_equip(user, euid)
-        if inst:
-            at = _attributes(_EQCAT.get(str(inst.get("id"))), inst.get("star"))
-            for k in _ATTR_KEYS:
-                eq_attr[k] = (eq_attr[k] or 0) + (at.get(k) or 0)
-    try:
-        star_val = int(float(star))
-    except Exception:
-        star_val = 0
-    tier = _tier_key(star)                       # ex.: 5.0->"5", 3.1->"3+1"
-    pb, next_silver = _CHAR_STARS.get(tier, (None, None))
+    total_exp = int(ch.get("exp") or 0)
+    exp_current = total_exp - _equip_total_exp_for_level(level)
+    if exp_current < 0:
+        exp_current = 0
+
+    # base = stats finais do (estrela, nivel) pela regra do servidor (stats.py)
+    base_set = _to_attr_set(cl.final_stats(e, star, level))
+
+    # equipment/runes = soma dos equipamentos EQUIPADOS (ch['equip'] = weapon/armor/bandana)
+    eq_set = _zero_attr_set()
+    rune_set = _zero_attr_set()
+    equipment = []
+    eq = ch.get("equip") or {}
+    for slot_idx, key in enumerate(("weapon", "armor", "bandana")):
+        inst = _find_equip(user, eq.get(key))
+        if not inst:
+            continue
+        cat = _EQCAT.get(str(inst.get("id"))) or {}
+        eq_set = _add_attr_sets(eq_set, _to_attr_set(_attributes(cat, inst.get("star"))))
+        for r in inst.get("runes") or []:
+            rune = _RUNES.get(str(r.get("runeId"))) or {}
+            mapped = _RUNE_ATTR_MAP.get(rune.get("attributeType"))
+            if mapped:
+                rk, div = mapped
+                rune_set[rk] += float(rune.get("amount") or 0) / div
+        # CharacterEquipmentResponse {uid,id,name,slot,level,rarity}; slot 0/1/2 =
+        # weapon/armor/bandana (ordem de UID0/1/2) e rarity = tier da estrela: NAO MEDIDOS
+        # no fluxo do cliente (campo string; AplicarConsolidatedState nao le state.equipment).
+        equipment.append({
+            "uid": inst.get("uid"), "id": str(inst.get("id")), "name": cat.get("name") or "",
+            "slot": slot_idx, "level": int(inst.get("level") or 1),
+            "rarity": _tier_key(inst.get("star") or cat.get("baseStar") or 2),
+        })
+    for k in _ATTR_INT_KEYS:
+        rune_set[k] = int(rune_set[k])
+    for k in _ATTR_FLOAT_KEYS:
+        rune_set[k] = float(rune_set[k])
+
+    pet_set = _zero_attr_set()
+    guild_set = _zero_attr_set()
+    final_set = _add_attr_sets(base_set, eq_set, rune_set, pet_set, guild_set)
+
     return {
         "uid": ch.get("uid"), "id": str(ch.get("id")), "name": e.get("name", str(ch.get("id"))),
-        "level": level, "totalExp": int(ch.get("exp") or 0),
-        "expCurrentLevel": int(ch.get("exp") or 0), "expToNextLevel": cl._char_exp_to_next(level),
-        "maxLevelForStar": _EQUIP_MAXLEVEL.get(tier, 100),
-        "stars": {"value": star_val, "visual": str(star_val), "powerBonus": pb,
-                  "silverPriceForNextEvolution": next_silver},
-        "team": {"equipedSlot": ch.get("slot") if ch.get("slot") is not None else -1},
+        "level": level, "totalExp": total_exp,
+        "expCurrentLevel": int(exp_current),
+        "expToNextLevel": 0 if level >= max_level else int(_equip_exp_for_level(level)),
+        "maxLevelForStar": int(max_level),
+        "stars": {"value": float(sv), "visual": tier,
+                  "powerBonus": float(pb), "silverPriceForNextEvolution": int(next_silver)},
+        "team": {"equipedSlot": ch.get("slot")},
         "flags": {"isLocked": bool(ch.get("locked")), "isReadyToEvolve": False},
-        "skillLevels": ch.get("skillLevels") or {},
-        "attributes": {"base": base, "equipment": eq_attr,
-                       "suit": {"tier": 0, "lines": e.get("suitBonus", []) or [], "attack": 0, "defense": 0, "hp": 0},
-                       "affinity": {"points": int(ch.get("affinityPoints") or 0), "tier": 0,
-                                    "nextMilestone": 150, "lines": []}},
+        "attributes": {"base": base_set, "equipment": eq_set, "runes": rune_set,
+                       "pet": pet_set, "guildLab": guild_set, "final": final_set},
+        "progression": {"combatPower": 0,   # 0 = unset (SetServerPower @0x28cfb64 exige >=1); sem formula medida
+                        "sellValue": _sell_value(e, star, level),
+                        "weightByStar": 0},  # sem uso medido no cliente
+        "equipment": equipment,
+        "pet": None,
     }
 
 # stats do catalogo -> campos de EquipmentAttributesResponse (MEDIDO na captura id4)
@@ -191,7 +322,11 @@ def _rune_entry(slot, rune_id):
 
 def _attributes(cat, star):
     stats = (cat or {}).get("stats") or {}
-    return {resp: stats.get(src, 0) for resp, src in _STAT_MAP}
+    # EquipmentAttributesResponse: SO os bonus aditivos inteiros (*Bonus) entram. Os decimais
+    # (precision/critical/durability/evasion/criticalMultiplier) ficam 0 no attributes, mesmo
+    # com valor no catalogo. MEDIDO em team/all 002 E conta2_equipment_detalhe_id4 (catalogo
+    # precision=0.1 -> attributes.precision=0). Todas as 12 chaves preservadas.
+    return {resp: (stats.get(src, 0) if src.endswith("Bonus") else 0) for resp, src in _STAT_MAP}
 
 
 def _equip_dto(inst):
@@ -199,22 +334,9 @@ def _equip_dto(inst):
     runes = [_rune_entry(r["slot"], r["runeId"]) for r in inst.get("runes", []) or []]
     return {"uid": inst.get("uid"), "id": str(inst.get("id")), "name": cat.get("name"),
             "type": cat.get("type"), "level": int(inst.get("level") or 1),
-            "exp": int(inst.get("exp") or 0), "star": str(inst.get("star") or cat.get("baseStar") or 2),
+            "exp": int(inst.get("exp") or 0), "star": _tier_key(inst.get("star") or cat.get("baseStar") or 2),
             "ownerUID": inst.get("ownerUID") or "", "attributes": _attributes(cat, inst.get("star")),
             "runes": runes, "unlockedRuneSlots": list(inst.get("unlockedRuneSlots", []) or [])}
-
-
-def _char_state_min(ch):
-    """CharacterStateResponse minimo (NAO medido). Campos documentados preenchidos;
-    sub-objetos presentes p/ nao quebrar o cliente. Pra estado completo, o cliente
-    re-busca characters/team/all."""
-    if ch is None:
-        return None
-    return {"uid": ch.get("uid"), "id": str(ch.get("id")), "name": "",
-            "level": int(ch.get("level") or 1), "totalExp": int(ch.get("exp") or 0),
-            "expCurrentLevel": int(ch.get("exp") or 0), "expToNextLevel": 0,
-            "maxLevelForStar": 0, "stars": None, "team": None, "flags": None,
-            "attributes": None, "progression": None, "equipment": [], "pet": None}
 
 
 def _fail(code, err):
@@ -438,17 +560,6 @@ async def equipment_xp(uid: str, request: Request):
 
 
 # ---------- upgrade de estrela do equipamento ----------
-def _tier_key(star):
-    s = str(star)
-    try:
-        f = float(s)
-        base = int(f)
-        sub = round(f - base, 1)
-        return f"{base}+1" if abs(sub - 0.1) < 0.01 else str(base)
-    except Exception:
-        return s
-
-
 @router.post("/users/me/equipments/{uid}/upgrade-star")
 async def upgrade_star(uid: str, request: Request):
     from main import load, save, find_user

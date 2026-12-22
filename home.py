@@ -24,19 +24,38 @@ from fastapi import APIRouter, Request
 router = APIRouter()
 
 
-def _team_char_entry(ch):
-    """Mapeia o char guardado (uid,id,level,exp,slot,star) p/ TeamCharacterEntry 3.3.2."""
+def _team_char_entry(ch, user=None):
+    """Mapeia o char guardado (uid,id,level,exp,slot,star) p/ TeamCharacterEntry 3.3.2.
+    exp = TOTAL CUMULATIVO (CriarPersonagemFromApi(TeamCharacterEntry) @0x2b93340 chama
+    SetExp(entry.exp)); estrelas = formato VISUAL (StarVisualConverter.FromVisual
+    @0x26ecbe4: "2", "2+1", "4+2"...); equipments = TeamEquipmentEntry do ch['equip']."""
     entry = characters.find_entry(ch["id"]) or {}
     star = characters.char_star(ch, entry)
+    equipments = []
+    eq = ch.get("equip") or {}
+    if user is not None and eq:
+        by_uid = {str(x.get("uid")): x for x in (user.get("equipments") or [])}
+        for key in ("weapon", "armor", "bandana"):
+            inst = by_uid.get(str(eq.get(key)))
+            if inst is None:
+                continue
+            runes = [{"slot": int(r.get("slot") or 0), "runeId": str(r.get("runeId"))}
+                     for r in (inst.get("runes") or [])]
+            equipments.append({
+                "uid": inst.get("uid"), "id": str(inst.get("id")),
+                "exp": int(inst.get("exp") or 0),
+                "star": characters._tier_key(inst.get("star") or characters._equip_base_star(inst.get("id"))),
+                "ownerUID": ch["uid"], "runes": runes,
+            })
     return {
         "uid": ch["uid"],
         "id": ch["id"],
         "nivel": ch.get("level", 1),
-        "exp": ch.get("exp", 0),
-        "estrelas": ("" if star is None else str(star)),  # 3.3.2: string
+        "exp": int(ch.get("exp") or 0),
+        "estrelas": characters._tier_key(star) if star is not None else "2",
         "equipedSlot": ch["slot"] if ch.get("slot") is not None else -1,
-        "petUID": None,
-        "equipments": [],
+        "petUID": ch.get("petUid"),
+        "equipments": equipments,
         "leaderSkill": None,
     }
 
@@ -70,9 +89,36 @@ async def team_leader(request: Request):
     return {"success": True}
 
 
-@router.post("/api/team/slots")            # SaveSlotsResponse
-def team_slots():
-    return {"success": True, "error": None, "used": 0, "cap": 0, "level": 0}
+@router.post("/api/team/slots")            # SaveSlotsResponse (SaveSlotsAsync)
+async def team_slots(request: Request):
+    """body {slots:[{uid, equipedSlot}]}: persiste o slot de cada personagem (limpa os
+    demais) e devolve SaveSlotsResponse {success,error,used,cap,level}."""
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    db = load()
+    u = _find_user_path(db, request, None)
+    slots = (body or {}).get("slots") if isinstance(body, dict) else None
+    slots = slots if isinstance(slots, list) else []
+    if u is not None:
+        chars = u.get("characters", []) or []
+        for c in chars:
+            c["slot"] = None
+        by_uid = {c["uid"]: c for c in chars}
+        for s in slots:
+            if not isinstance(s, dict):
+                continue
+            c = by_uid.get(str(s.get("uid")))
+            if c is None:
+                continue
+            try:
+                c["slot"] = int(s.get("equipedSlot"))
+            except (TypeError, ValueError):
+                c["slot"] = None
+        save(db)
+    return {"success": True, "error": None, "used": len(slots), "cap": 5, "level": 1}
 
 
 @router.get("/api/team/{user_id}")         # TeamResponse (time real do DB)
@@ -94,10 +140,36 @@ def team_get(user_id: str, request: Request):
     return {
         "success": True,
         "leaderUID": u.get("leaderUID"),
-        "characters": [_team_char_entry(c) for c in chars],
+        "characters": [_team_char_entry(c, u) for c in chars],
         "pets": [],
-        "spirit": None,
+        "spirit": None,   # 3.3.2 TeamResponse.spirit e TeamSpiritEntry; null quando nao ha spirit
     }
+
+
+# ---- SYSTEM UNLOCKS (3.3.2) ----------------------------------------------------
+# SystemUnlocksApi.FetchAsync @0x2afe1fc -> GET /api/unlocks (16x no live test);
+# SystemUnlocksResponse {success, error, systems: Dictionary<string, SystemUnlockDto>}.
+# Sem config oficial de unlocks no servidor/data/official -> systems vazio (nao inventar).
+@router.get("/api/unlocks")
+def system_unlocks():
+    return {"success": True, "error": None, "systems": {}}
+
+
+# ---- RANKING POWER (3.3.2) -----------------------------------------------------
+# RankingApi.UpdatePowerAsync -> POST /api/ranking/power body {power} -> UpdatePowerResponse
+# {success, error, power}. O servidor nao calcula combatPower (sem formula medida): ecoa o
+# valor enviado pelo cliente.
+@router.post("/api/ranking/power")
+async def ranking_power(request: Request):
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    try:
+        power = int((body or {}).get("power") or 0)
+    except (TypeError, ValueError):
+        power = 0
+    return {"success": True, "error": None, "power": power}
 
 
 def _find_user_path(db, request, user_id):

@@ -49,7 +49,7 @@ def _star_row(star):
     if k in STARS:
         return STARS[k]
     try:
-        f = float(star)
+        f = float(str(star).replace("+", "."))
     except (TypeError, ValueError):
         return STARS.get("2")
     if str(f) in STARS:

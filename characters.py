@@ -13,6 +13,7 @@ import json, uuid, random
 from pathlib import Path
 from fastapi import APIRouter, Request
 import stats as statlib
+import equipment as equipmod
 
 BASE = Path(__file__).parent
 router = APIRouter(prefix="/api/characters")
@@ -83,7 +84,8 @@ def grant(user, char_id, with_equipment=True):
     personagem vem SEMPRE com 3 instancias de equipamento). As instancias vao em
     user["equipments"] e ch["equip"]={weapon,armor,bandana} guarda os UIDs. Sem isso o
     cliente nao consegue registrar a carta ganha (claim falha; drag do tutorial e pulado)."""
-    ch = {"uid": str(uuid.uuid4()), "id": str(char_id), "level": 1, "exp": 0, "locked": False, "slot": None}
+    ch = {"uid": str(uuid.uuid4()), "id": str(char_id), "level": 1, "exp": 0, "expCum": True,
+          "locked": False, "slot": None}
     if with_equipment:
         uids = []
         for eid, star in _char_default_equip(char_id):
@@ -107,10 +109,9 @@ def official_char_entry(user, ch):
     nessas respostas."""
     e = find_entry(ch["id"]) or {}
     star = char_star(ch, e)
-    try:
-        star_s = str(int(float(star)))
-    except Exception:
-        star_s = str(star)
+    # estrelas em formato VISUAL (2, 2+1, 4+2) — o cliente faz float.Parse/FromVisual
+    # nesse campo (Personagem..ctor(dto) @0x28cf344 -> helper @0x28cf9ec).
+    star_s = _tier_key(star) if star is not None else "2"
     eq = ch.get("equip") or {}
     by_uid = {x["uid"]: x for x in (user.get("equipments") or []) if x.get("ownerUID") == ch["uid"]}
     equipments = []
@@ -118,7 +119,7 @@ def official_char_entry(user, ch):
         x = by_uid.get(euid)
         if x is not None:
             equipments.append({"exp": int(x.get("exp") or 0), "id": str(x["id"]),
-                               "star": str(x.get("star") or _equip_base_star(x["id"])),
+                               "star": _tier_key(x.get("star") or _equip_base_star(x["id"])),
                                "ownerUID": ch["uid"], "uid": x["uid"]})
     return {
         "character": {
@@ -224,82 +225,42 @@ def final_stats(entry, star, level):
     return statlib.as_character_stats(out)
 
 
-_EQUIP_ATTR_KEYS = ["attack", "hp", "defense", "precision", "criticalChance", "durability",
-                    "evasion", "armorBreak", "armor", "speed", "criticalMultiplier", "cured"]
-# baseStats(bonus) -> attributes: SO os aditivos inteiros (MEDIDO no 002, 6 equipamentos:
-# os decimais critical/precision/evasion/durability NAO entram em attributes, ficam so em baseStats).
-_BONUS_TO_ATTR = {"attackBonus": "attack", "hpBonus": "hp", "defenseBonus": "defense",
-                  "armorBonus": "armor", "armorBreakBonus": "armorBreak",
-                  "speedBonus": "speed", "curedBonus": "cured"}
-
-
-def _equip_attributes(base_stats):
-    at = {k: 0 for k in _EQUIP_ATTR_KEYS}
-    for bk, ak in _BONUS_TO_ATTR.items():
-        v = (base_stats or {}).get(bk)
-        if v:
-            at[ak] = v
-    return at
-
-
-def _full_equipment_dto(inst):
-    """UserEquipmentResponse COMPLETO (shape MEDIDO em team/all 002): o cliente monta a
-    formacao/roster a partir disso. Dados vem do equipments_catalog (name/type/baseStar/
-    stats/upgrades). Sem isso (equipmentUID apontando p/ equipamento incompleto) o cliente
-    quebra ao montar o personagem -> formacao nao carrega -> drag pulado."""
-    ecat = _equip_cat().get(str(inst["id"])) or {}
-    base_stats = ecat.get("stats") or {}
-    return {
-        "uid": inst["uid"], "id": str(inst["id"]),
-        "name": ecat.get("name"), "type": ecat.get("type"),
-        "level": int(inst.get("level") or 1), "exp": int(inst.get("exp") or 0),
-        "star": str(inst.get("star") or ecat.get("baseStar") or 2),
-        "ownerUID": inst.get("ownerUID"),
-        "attributes": _equip_attributes(base_stats),
-        "runes": [], "unlockedRuneSlots": [],
-        "baseStar": int(ecat.get("baseStar") or 2),
-        "baseStats": base_stats,
-        "upgrades": ecat.get("upgrades") or [],
-    }
-
-
-def _equipments_of(user, ch):
-    """Lista UserEquipmentResponse COMPLETA das instancias do personagem, na ordem
-    weapon, armor, bandana (team/all 002). Vazio se user None."""
-    if user is None:
-        return []
-    eq = ch.get("equip") or {}
-    by_uid = {x["uid"]: x for x in (user.get("equipments") or []) if x.get("ownerUID") == ch["uid"]}
-    out = []
-    for euid in (eq.get("weapon"), eq.get("armor"), eq.get("bandana")):
-        x = by_uid.get(euid)
-        if x is not None:
-            out.append(_full_equipment_dto(x))
-    return out
-
-
 def _user_character(ch, user=None):
+    """UserCharacterResponse 3.3.2: {character:UserCharacterData, equipments:[UserEquipmentResponse],
+    finalStats:CharacterStatsData, guildLab, progression:CharacterProgressionResponse, leaderSkill}.
+    character.exp = exp TOTAL CUMULATIVO (SetExp); character.estrelas = formato visual."""
     e = find_entry(ch["id"]) or {"name": ch["id"], "values": {}, "stats": {}}
     star = char_star(ch, e)
     st = final_stats(e, star, ch["level"])
-    # equipamentos concedidos: ch["equip"] = {weapon,armor,bandana} UIDs
+    # equipamentos concedidos no saque (pack4): ch["equip"] = {armor,weapon,bandana} UIDs
     eq = ch.get("equip") or {}
     equipment = ({"armorId": eq.get("armor"), "weaponId": eq.get("weapon"), "bandanaId": eq.get("bandana")}
                  if eq else e.get("equipment", {"armorId": None, "weaponId": None, "bandanaId": None}))
-    equipments_list = _equipments_of(user, ch)
+    eq_list = []
+    if user is not None:
+        by_uid = {str(x.get("uid")): x for x in (user.get("equipments") or [])}
+        for key in ("weapon", "armor", "bandana"):
+            inst = by_uid.get(str(eq.get(key)))
+            if inst is not None:
+                eq_list.append(equipmod._equip_dto(inst))
+    try:
+        base_star = int(float(e.get("baseStar") or 2))
+    except Exception:
+        base_star = 2
     return {
         "character": {"uid": ch["uid"], "id": ch["id"], "name": e.get("name", ch["id"]),
                       "elementType": e.get("elementType"),
-                      "baseStar": e.get("baseStar"), "estrelas": star, "level": ch["level"], "exp": ch["exp"], "stats": st,
-                      "equipmentUID0": eq.get("weapon"), "equipmentUID1": eq.get("armor"), "equipmentUID2": eq.get("bandana"),
+                      "baseStar": base_star, "estrelas": _tier_key(star) if star is not None else "2",
+                      "level": ch["level"], "exp": int(ch.get("exp") or 0), "stats": st,
                       "suitBonus": e.get("suitBonus", []), "affinityPoints": 0,
                       "equipment": equipment,
                       "values": e.get("values", {"silver": 0, "exp": 0}), "bloqueado": ch["locked"],
-                      "equipedSlot": ch["slot"] if ch["slot"] is not None else -1, "petUid": "",
+                      "equipedSlot": ch["slot"] if ch["slot"] is not None else -1, "petUid": None,
                       "skillLevels": {"MAIN": {"level": 1, "points": 0}, "SPECIAL": {"level": 1, "points": 0},
                                       "PASSIVE": {"level": 1, "points": 0}}},
-        "equipments": equipments_list, "finalStats": st, "guildLab": None,
-        "progression": {"combatPower": 0, "sellValue": 0, "weightByStar": 0},
+        "equipments": eq_list, "finalStats": st, "guildLab": None,
+        "progression": {"combatPower": 0, "sellValue": equipmod._sell_value(e, star, ch["level"]),
+                        "weightByStar": 0},
         "leaderSkill": None}
 
 
@@ -357,15 +318,33 @@ def _item_exp(iid):
 
 
 def _char_exp_to_next(level):
-    """APROXIMADO (nao medido): exp p/ subir UM nivel de carta. A curva real de EXP de
-    carta nao esta na captura (so silverPerLevelUp=100). Marcar e refinar quando capturada."""
-    return 100 * int(level)
+    """Exp para subir do nivel `level` ao seguinte — MESMA curva do equipamento
+    (CharacterExpSystem.GetLevelWithExp @0x2667b58 -> ExpSystem<>.GetExpForLevelUlong
+    @0x4005314; ver equipment._equip_exp_for_level)."""
+    return equipmod._equip_exp_for_level(int(level))
 
 
-@router.post("/exp/add")              # AddCharacterExp -> AddCharacterExpResponse
+def _sacrifice_exp(entry, star, level):
+    """Exp de sacrificio de personagem (Personagem.get_ExpConsumiveis @0x28ce338):
+    int(values.exp * (1 + 0.1*(Nivel-1)) * starPowerBonus). values.exp do catalogo;
+    starPowerBonus da tabela StarUtils.characterStars (_CHAR_STARS)."""
+    values = (entry or {}).get("values") or {}
+    base = float(values.get("exp") or 0)
+    pb = (equipmod._CHAR_STARS.get(_tier_key(star)) or (0, 1.0, 0))[1]
+    return int(base * (1.0 + 0.1 * (int(level) - 1)) * float(pb))
+
+
+@router.post("/exp/add")              # AddCharacterExp -> AddCharacterExpResponse (tipo 4321)
 async def exp_add(request: Request):
-    """Enhance (passo [63] do tutorial): soma expValue dos itens na carta, sobe nivel
-    cobrando 100 de prata/nivel. Curva de exp-por-nivel APROXIMADA (nao medida)."""
+    """Enhance (passo [63] do tutorial). items:[{itemId,quantity,type}]:
+      - FOOD: expValue do item na bag (catalogo oficial);
+      - CHARACTER: itemId = UID de personagem sacrificado; exp = ExpConsumiveis
+        (values.exp * (1+0.1*(nivel-1)) * powerBonus); o sacrificado e removido
+        (_remove_sacrificed: equipamentos removidos, runas voltam, formacoes limpas).
+    Curva de nivel = ExpSystem<>.GetExpForLevelUlong (a mesma do equipamento); ch['exp']
+    e exp TOTAL CUMULATIVO (SetExp @0x4004ef4); custo 100 prata/nivel. Cliente le
+    expAdded/character(CharacterStateResponse)/silverSpent/currentSilver/removedEquipmentIds/
+    returnedRunes (<ExecutarEvolucao>d__63.MoveNext @0x299896c)."""
     body = await request.json()
     uid = body.get("characterUid") or body.get("characterUID") or body.get("uid")
     items = body.get("items") or []
@@ -375,35 +354,81 @@ async def exp_add(request: Request):
             "character": None}
     if u is None:
         return {**fail, "error": "USER_NOT_FOUND"}
-    ch = next((c for c in u.get("characters", []) if c["uid"] == uid), None)
+    chars = u.get("characters", []) or []
+    ch = next((c for c in chars if c["uid"] == uid), None)
     if ch is None:
         return {**fail, "error": "CHARACTER_NOT_FOUND"}
     bag = u.setdefault("bag", {})
-    exp_total = 0
+    exp_gain = 0
+    sac_uids = []
+    food_uses = []
     for it in items:
         iid = str(it.get("itemId") or it.get("id") or "")
+        typ = str(it.get("type") or "FOOD").upper()
         qty = int(it.get("quantity") or it.get("amount") or 0)
+        if typ == "CHARACTER":
+            if not iid or iid == uid or iid in sac_uids:
+                return {**fail, "error": "INVALID_SACRIFICE"}
+            sc = next((c for c in chars if c["uid"] == iid), None)
+            if sc is None:
+                return {**fail, "error": "CHARACTER_NOT_FOUND"}
+            if sc.get("locked"):
+                return {**fail, "error": "CHARACTER_LOCKED"}
+            se = find_entry(sc["id"]) or {}
+            exp_gain += _sacrifice_exp(se, char_star(sc, se), int(sc.get("level") or 1))
+            sac_uids.append(iid)
+            continue
         have = int(bag.get(iid, 0))
         use = min(have, qty) if have else qty   # consome da bag se houver
-        exp_total += _item_exp(iid) * use
+        exp_gain += _item_exp(iid) * use
+        food_uses.append((iid, use, have))
+    # so consome a bag depois de validar todos os itens (erro nao deixa estado parcial)
+    for iid, use, have in food_uses:
         if have:
-            bag[iid] = have - use
-    level = int(ch.get("level", 1)); exp = int(ch.get("exp", 0)) + exp_total
-    silver_spent = 0
-    while exp >= _char_exp_to_next(level) and int(u.get("silver", 0)) >= 100:
-        exp -= _char_exp_to_next(level); level += 1; silver_spent += 100
-        u["silver"] = int(u.get("silver", 0)) - 100
-    ch["level"] = level; ch["exp"] = exp
+            bag[iid] = max(0, int(bag.get(iid, 0)) - use)
+
+    removed_eq, returned_runes = [], []
+    if sac_uids:
+        sac_set = set(sac_uids)
+        sac_chars = [c for c in chars if c["uid"] in sac_set]
+        removed_eq, returned_runes = _remove_sacrificed(u, sac_chars)
+
+    e = find_entry(ch["id"]) or {}
+    star = char_star(ch, e)
+    max_level = (equipmod._CHAR_STARS.get(_tier_key(star)) or (100, 1.0, 0))[0]
+    old_level = int(ch.get("level") or 1)
+    old_total = int(ch.get("exp") or 0)               # exp TOTAL CUMULATIVO
+    cap_total = equipmod._equip_total_exp_for_level(max_level)
+    new_total = old_total + exp_gain
+    if new_total > cap_total:
+        new_total = cap_total
+    new_level = equipmod._equipment_level_for_exp(new_total, max_level)
+    if new_level < old_level:
+        new_level = old_level
+    silver_spent = (new_level - old_level) * 100       # MEDIDO: 100 prata por nivel subido
+    silver_have = int(u.get("silver") or 0)
+    if silver_spent > silver_have:
+        allowed = silver_have // 100
+        new_level = old_level + allowed
+        silver_spent = allowed * 100
+        if new_level < max_level:
+            lim = equipmod._equip_total_exp_for_level(new_level + 1) - 1
+            if new_total > lim:
+                new_total = lim
+    u["silver"] = silver_have - silver_spent
+    exp_added = new_total - old_total
+    if exp_added < 0:
+        exp_added = 0
+    ch["level"] = new_level
+    ch["exp"] = new_total
+    ch["expCum"] = True
     _save(db)
-    # O campo 'character' e do tipo CharacterStateResponse (shape aninhado: stars{}/team{}/
-    # flags{}/attributes{}). _user_character devolve o shape ANTIGO achatado (estrelas/stats),
-    # que o cliente nao consegue desserializar -> "Erro ao evoluir personagem". Ate termos o
-    # CharacterStateResponse completo medido, devolvemos null (o level-up ja persistiu acima;
-    # o cliente re-busca via characters/team/all). Isso reproduz o comportamento que funcionava.
-    return {"success": True, "characterUid": uid, "expAdded": exp_total, "newLevel": level,
-            "newExp": exp, "silverSpent": silver_spent, "currentSilver": int(u.get("silver", 0)),
-            "removedEquipmentIds": [], "returnedRunes": [], "error": None,
-            "character": None}
+    new_exp = int(new_total - equipmod._equip_total_exp_for_level(new_level))
+    return {"success": True, "characterUid": uid, "expAdded": exp_added, "newLevel": new_level,
+            "newExp": new_exp, "silverSpent": silver_spent,
+            "currentSilver": int(u.get("silver") or 0),
+            "removedEquipmentIds": removed_eq, "returnedRunes": returned_runes, "error": None,
+            "character": equipmod._char_state(u, ch)}
 
 
 def _star_tiers():
@@ -417,8 +442,11 @@ def _star_tiers():
 
 
 def _tier_key(star):
-    """float da estrela -> chave de tier: 2.0->'2', 2.1->'2+1', 4.2->'4+2'."""
-    star = float(star if star is not None else 2)
+    """float/str da estrela -> chave de tier: 2.0->'2', 2.1->'2+1', '4+2'->'4+2'."""
+    s = str(star if star is not None else 2)
+    if "+" in s:
+        return s
+    star = float(s)
     whole = int(star); frac = int(round((star - whole) * 10))
     return f"{whole}+{frac}" if frac else str(whole)
 
@@ -587,13 +615,12 @@ async def star_upgrade(request: Request):
     new_star = _tier_float(req["next"])
     ch["star"] = new_star
     _save(db)
-    # character e CharacterStateResponse (aninhado); _user_character devolve o shape achatado
-    # que o cliente nao desserializa. Devolvemos null ate ter o CharacterStateResponse medido
-    # (o upgrade ja persistiu; o cliente re-busca via team/all).
+    # character = CharacterStateResponse completo (3.3.2): o cliente aplica via
+    # Personagem.AplicarConsolidatedState (attributes.final + progression.sellValue).
     return {"success": True, "characterUid": uid, "oldStar": float(cur_star), "newStar": new_star,
             "silverSpent": silver_cost, "currentSilver": u["silver"],
             "removedEquipmentIds": removed_eq, "returnedRunes": returned_runes, "error": None,
-            "character": None}
+            "character": equipmod._char_state(u, ch)}
 
 
 @router.post("/decompose-batch")      # DecompositionApi.DecomposeCharactersAsync(ids) -> DecomposeBatchResponse
@@ -645,7 +672,11 @@ def base_info(user_id: str, uid: str):
     for u in db["users"].values():
         for c in u.get("characters", []):
             if c["uid"] == uid:
-                return {"success": True, "id": c["id"], "estrelas": None, "exp": c["exp"], "error": None}
+                e = find_entry(c["id"]) or {}
+                star = char_star(c, e)
+                return {"success": True, "id": c["id"],
+                        "estrelas": _tier_key(star) if star is not None else "2",
+                        "exp": int(c.get("exp") or 0), "error": None}
     return {"success": False, "id": None, "estrelas": None, "exp": 0, "error": "NOT_FOUND"}
 
 
@@ -673,13 +704,18 @@ async def sell_preview(request: Request):
 @router.post("/sell")                 # CharacterSellResponse
 async def sell(request: Request):
     body = await request.json(); db = _db(); u = user_of(db, request); sold = []; silver = 0
+    removed_eq, returned = [], []
     if u is not None:
-        keep = []
+        ids = set(body.get("characterIds", []) or [])
+        sold_chars = []
         for c in u.get("characters", []):
-            if c["uid"] in body.get("characterIds", []) and not c["locked"]:
-                sold.append(c["uid"]); silver += ((find_entry(c["id"]) or {}).get("values") or {}).get("silver", 0)
-            else:
-                keep.append(c)
-        u["characters"] = keep; u["silver"] = u.get("silver", 0) + silver; _save(db)
+            if c["uid"] in ids and not c["locked"]:
+                sold_chars.append(c)
+                sold.append(c["uid"])
+                silver += int(((find_entry(c["id"]) or {}).get("values") or {}).get("silver", 0) or 0)
+        if sold_chars:
+            removed_eq, returned = _remove_sacrificed(u, sold_chars)   # equipamentos/runas/leader
+        u["silver"] = int(u.get("silver", 0)) + silver; _save(db)
     return {"success": True, "data": {"silverAdded": silver, "currentSilver": (u or {}).get("silver", 0),
-            "soldCharacters": sold, "removedEquipmentIds": [], "returnedRunes": []}, "error": None, "code": None, "message": None}
+            "soldCharacters": sold, "removedEquipmentIds": removed_eq, "returnedRunes": returned},
+            "error": None, "code": None, "message": None}
