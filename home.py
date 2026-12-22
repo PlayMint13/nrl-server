@@ -149,10 +149,35 @@ def team_get(user_id: str, request: Request):
 # ---- SYSTEM UNLOCKS (3.3.2) ----------------------------------------------------
 # SystemUnlocksApi.FetchAsync @0x2afe1fc -> GET /api/unlocks (16x no live test);
 # SystemUnlocksResponse {success, error, systems: Dictionary<string, SystemUnlockDto>}.
-# Sem config oficial de unlocks no servidor/data/official -> systems vazio (nao inventar).
+# Config MEDIDA (conta1_unlocks.json: 11 sistemas com requirement/lockedMessage). `unlocked`
+# e computado por conta: requisito de nivel (nivel do user) ou de missao; a flag de debug
+# debugUnlockAll (setada por /_debug/grant) libera TODOS (conta de teste).
+import json as _json
+from pathlib import Path as _P
+try:
+    _UNLOCKS_CFG = _json.loads((_P(__file__).parent / "data" / "official" / "system_unlocks.json").read_text(encoding="utf-8")).get("systems", {})
+except Exception:
+    _UNLOCKS_CFG = {}
+
+
 @router.get("/api/unlocks")
-def system_unlocks():
-    return {"success": True, "error": None, "systems": {}}
+def system_unlocks(request: Request):
+    from main import load, find_user
+    u = find_user(load(), request)
+    debug_all = bool(u and u.get("debugUnlockAll"))
+    nivel = int((u or {}).get("nivel") or (u or {}).get("level") or 1)
+    out = {}
+    for key, cfg in _UNLOCKS_CFG.items():
+        req = cfg.get("requirement") or {}
+        if debug_all:
+            unlocked = True
+        elif req.get("kind") == "level":
+            unlocked = nivel >= int(req.get("level") or 0)
+        else:
+            # requisito de missao: sem progresso confiavel no servidor, mantem o default medido
+            unlocked = bool(cfg.get("unlocked"))
+        out[key] = {**cfg, "unlocked": unlocked}
+    return {"success": True, "error": None, "systems": out}
 
 
 # ---- RANKING POWER (3.3.2) -----------------------------------------------------

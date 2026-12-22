@@ -349,6 +349,8 @@ async def debug_grant(request: Request):
     u["gold"] = int(body.get("gold", 10_000_000))
     u["silver"] = int(body.get("silver", 10_000_000))
     u["energy"] = int(body.get("energy", 9999))
+    u["nivel"] = int(body.get("nivel", 100))         # nivel alto -> libera modos por nivel (arena/mount/guild/weekend)
+    u["debugUnlockAll"] = bool(body.get("unlockAll", True))  # libera TODOS os modos no /api/unlocks (conta de teste)
     import characters as _charlib
     char_ids = body.get("characters")
     if char_ids is None:
@@ -369,7 +371,8 @@ async def debug_grant(request: Request):
                 bag[iid] = int(bag.get(iid, 0)) + amt; item_count += 1
     save(db)
     return {"ok": True, "userId": u["userId"], "nickname": u.get("nickname"),
-            "gold": u["gold"], "silver": u["silver"], "energy": u["energy"],
+            "gold": u["gold"], "silver": u["silver"], "energy": u["energy"], "nivel": u["nivel"],
+            "unlockAllModes": u["debugUnlockAll"],
             "characters_granted": granted, "characters_total": len(u.get("characters", [])),
             "items_granted": item_count}
 
