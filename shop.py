@@ -41,10 +41,9 @@ _BANNER_FEATURED = "6193"                           # MEDIDO (showcase featuredI
 # ---- PACK4 ----
 _PACK4_4STAR = 8                                    # ASSUMIDO (1 amostra)
 _PACK4_3STAR = 1                                    # ASSUMIDO (1 amostra)
-# equipamento default concedido em cada carta sacada. OBSERVADO p/ 6046 (1 amostra):
-# armor id "1", weapon id "2", bandana id "9", todos star "2".
-_PULL_EQUIP = (("1", "armor"), ("2", "weapon"), ("9", "bandana"))
-_PULL_EQUIP_STAR = "2"
+# equipamento default: AGORA vem por personagem do catalogo (characters_catalog[cid].equipment),
+# via charlib.grant. O hardcode 1/2/9 (observado so pro 6046) foi removido - estava errado
+# pros demais (ex.: 6035 = weapon 4, armor 2, bandana 14, medido no summon oficial 015).
 
 
 def _pool_by_star():
@@ -107,33 +106,17 @@ def _pack4_draw(user):
 
 # ---------- grant + DTOs ----------
 def _grant_pulled(user, cid, star):
-    """Concede a carta + 3 equipamentos default. equipedSlot fica -1 (banco)."""
-    ch = charlib.grant(user, cid)        # grant seta slot=None -> equipedSlot -1
-    ch["star"] = float(star)
-    equips, uids = [], []
-    for eid, slotname in _PULL_EQUIP:
-        euid = str(uuid.uuid4())
-        equips.append({"uid": euid, "id": eid, "star": _PULL_EQUIP_STAR, "exp": 0,
-                       "ownerUID": ch["uid"], "slot": slotname})
-        uids.append(euid)
-    ch["equip"] = {"armor": uids[0], "weapon": uids[1], "bandana": uids[2]}
-    user.setdefault("equipments", []).extend(equips)
-    return ch, equips, uids
+    """Concede a carta com os 3 equipamentos default DO CATALOGO (por personagem, via
+    charlib.grant). equipedSlot fica -1 (banco). O equipamento default NAO e fixo: vem de
+    characters_catalog[cid].equipment (medido), nao mais hardcoded 1/2/9."""
+    ch = charlib.grant(user, cid)        # grant seta slot=None (equipedSlot -1) + 3 equipamentos
+    return ch
 
 
-def _pulled_character_dto(ch, cid, star, uids):
-    base_star = int(_CAT.get(str(cid), {}).get("baseStar") or int(star) or 4)
-    return {"bloqueado": False, "equipedSlot": -1,
-            "equipmentUID0": uids[0], "equipmentUID1": uids[1], "equipmentUID2": uids[2],
-            "estrelas": str(base_star), "exp": 0, "id": str(cid), "petUid": "", "uid": ch["uid"]}
-
-
-def _purchase_result(user, ch, cid, star, equips, uids):
+def _purchase_result(user, ch, cid, star):
     p = user["pack4"]
     return {"success": True,
-            "characters": [{"character": _pulled_character_dto(ch, cid, star, uids),
-                            "equipments": [{"exp": 0, "id": e["id"], "star": e["star"],
-                                            "ownerUID": e["ownerUID"], "uid": e["uid"]} for e in equips]}],
+            "characters": [charlib.official_char_entry(user, ch)],
             "tokenRemaining": 0, "grantedCharacterId": str(cid), "star": int(star),
             "packDrawnIds": list(p["drawnIds"]), "packDrawnStars": list(p["drawnStars"]),
             "packRemainingIds": list(p["remainingIds"]), "packRemainingStars": list(p["remainingStars"]),
@@ -167,10 +150,10 @@ async def purchase_pack4(request: Request):
     if drawn is None:
         return _fail("PACK_EMPTY")
     cid, star = drawn
-    ch, equips, uids = _grant_pulled(u, cid, star)
+    ch = _grant_pulled(u, cid, star)
     u["gold"] = max(0, int(u.get("gold") or 0) - _COST_PACK4)
     save(db)
-    return _purchase_result(u, ch, cid, star, equips, uids)
+    return _purchase_result(u, ch, cid, star)
 
 
 @router.post("/purchase/random-5star")   # pacote 5 estrelas garantido (shape NAO capturado)
@@ -181,10 +164,10 @@ async def purchase_5star(request: Request):
         return _fail("USER_NOT_FOUND")
     cid = random.choice(_POOL.get(5) or [_BANNER_FEATURED])
     star = int(_CAT.get(str(cid), {}).get("baseStar") or 5)
-    ch, equips, uids = _grant_pulled(u, cid, star)
+    ch = _grant_pulled(u, cid, star)
     u["gold"] = max(0, int(u.get("gold") or 0) - _COST_5STAR)
     save(db)
-    res = _purchase_result(u, ch, cid, star, equips, uids)
+    res = _purchase_result(u, ch, cid, star)
     res.pop("packDrawnIds", None); res.pop("packRemainingIds", None)
     return res
 
@@ -214,10 +197,10 @@ async def purchase_banner(request: Request):
     # (o shape real do banner NAO foi capturado).
     cid = _BANNER_FEATURED if random.random() < 0.5 else random.choice(_POOL.get(5) or [_BANNER_FEATURED])
     star = int(_CAT.get(str(cid), {}).get("baseStar") or 5)
-    ch, equips, uids = _grant_pulled(u, cid, star)
+    ch = _grant_pulled(u, cid, star)
     u["gold"] = max(0, int(u.get("gold") or 0) - _COST_BANNER)
     u["summonPity"] = 0
     save(db)
-    res = _purchase_result(u, ch, cid, star, equips, uids)
+    res = _purchase_result(u, ch, cid, star)
     res.pop("packDrawnIds", None); res.pop("packRemainingIds", None)   # banner nao e pack4
     return res

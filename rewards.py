@@ -25,38 +25,6 @@ router = APIRouter()
 DATA = Path(__file__).parent / "data" / "official"
 
 
-def _claim_char_entry(ch):
-    """Entrada de 'characters' no ClaimRewardResponse — shape MEDIDO na captura oficial
-    (060 seven-day claim): {character:{9 campos minusculos}, equipments:[...]}. O
-    charlib._user_character devolve o shape achatado com campos extras (name/stats/...) que
-    o cliente NAO desserializa -> 'Nao foi possivel coletar a recompensa'. Aqui montamos o
-    shape exato. equipments fica [] (o personagem concedido nao tem equipamento no servidor;
-    o cliente trata lista vazia)."""
-    import characters as cl
-    e = cl.find_entry(ch["id"]) or {}
-    star = cl.char_star(ch, e)
-    try:
-        star_s = str(int(float(star)))
-    except Exception:
-        star_s = str(star)
-    eq = ch.get("equip") or {}
-    return {
-        "character": {
-            "bloqueado": bool(ch.get("locked")),
-            "equipedSlot": ch.get("slot") if ch.get("slot") is not None else -1,
-            "equipmentUID0": eq.get("armor"),
-            "equipmentUID1": eq.get("weapon"),
-            "equipmentUID2": eq.get("bandana"),
-            "estrelas": star_s,
-            "exp": int(ch.get("exp") or 0),
-            "id": str(ch["id"]),
-            "petUid": "",
-            "uid": ch["uid"],
-        },
-        "equipments": [],
-    }
-
-
 def _cfg(name, default):
     try:
         return json.loads((DATA / name).read_text(encoding="utf-8"))
@@ -164,7 +132,7 @@ async def seven_day_claim(request: Request):
             for _ in range(amt):
                 last = charlib.grant(u, iid)
             if last is not None:
-                chars_out.append(_claim_char_entry(last))
+                chars_out.append(charlib.official_char_entry(u, last))
         else:
             bag_add(u, iid, amt)
         rewards_out.append(reward_entry(iid, amt, typ or "ItemData"))

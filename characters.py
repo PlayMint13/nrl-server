@@ -27,6 +27,38 @@ def find_entry(cid):
     return next((c for c in catalog() if c["id"] == cid), None)
 
 
+_EQUIP_CAT_FILE = BASE / "data" / "equipments_catalog.json"
+_EQUIP_CAT = None
+
+
+def _equip_cat():
+    global _EQUIP_CAT
+    if _EQUIP_CAT is None:
+        raw = json.loads(_EQUIP_CAT_FILE.read_text()) if _EQUIP_CAT_FILE.exists() else []
+        _EQUIP_CAT = {str(e["id"]): e for e in raw}
+    return _EQUIP_CAT
+
+
+def _equip_base_star(eid):
+    """baseStar do equipamento (string), MEDIDO do equipments_catalog. Default '2'."""
+    return str((_equip_cat().get(str(eid)) or {}).get("baseStar") or 2)
+
+
+def _char_default_equip(char_id):
+    """Equipamento default do personagem, MEDIDO do catalogo (campo 'equipment').
+    Ordem OFICIAL dos UIDs: UID0=weapon, UID1=armor, UID2=bandana (medido no summon
+    oficial 6035=[4,2,14] e no claim 060). Devolve [(eid, star), ...] nessa ordem,
+    pulando slots ausentes. star vem do baseStar do equipamento no catalogo."""
+    e = find_entry(str(char_id)) or {}
+    eq = e.get("equipment") or {}
+    out = []
+    for field in ("weaponId", "armorId", "bandanaId"):
+        eid = eq.get(field)
+        if eid is not None:
+            out.append((str(eid), _equip_base_star(eid)))
+    return out
+
+
 def _db():
     from main import load
     return load()
@@ -42,11 +74,67 @@ def user_of(db, request: Request):
     return db["users"].get(uid) or next((u for u in db["users"].values() if u["accountUserId"] == uid), None)
 
 
-def grant(user, char_id):
-    """Cria uma instancia de personagem para o usuario. Usado por user/create (starter) e futuras recompensas."""
-    ch = {"uid": str(uuid.uuid4()), "id": char_id, "level": 1, "exp": 0, "locked": False, "slot": None}
+def grant(user, char_id, with_equipment=True):
+    """Cria uma instancia de personagem para o usuario. Usado por user/create (starter),
+    saque do pack4 e recompensas (claim).
+
+    with_equipment=True (padrao): anexa os 3 equipamentos default do personagem, como o
+    servidor oficial faz em TODA concessao (medido no summon 015 e no claim 060 — o
+    personagem vem SEMPRE com 3 instancias de equipamento). As instancias vao em
+    user["equipments"] e ch["equip"]={weapon,armor,bandana} guarda os UIDs. Sem isso o
+    cliente nao consegue registrar a carta ganha (claim falha; drag do tutorial e pulado)."""
+    ch = {"uid": str(uuid.uuid4()), "id": str(char_id), "level": 1, "exp": 0, "locked": False, "slot": None}
+    if with_equipment:
+        uids = []
+        for eid, star in _char_default_equip(char_id):
+            euid = str(uuid.uuid4())
+            user.setdefault("equipments", []).append(
+                {"uid": euid, "id": eid, "star": star, "exp": 0, "ownerUID": ch["uid"]})
+            uids.append(euid)
+        # uids na ordem [weapon, armor, bandana] -> UID0/1/2
+        ch["equip"] = {"weapon": uids[0] if len(uids) > 0 else None,
+                       "armor": uids[1] if len(uids) > 1 else None,
+                       "bandana": uids[2] if len(uids) > 2 else None}
     user.setdefault("characters", []).append(ch)
     return ch
+
+
+def official_char_entry(user, ch):
+    """Entrada {character, equipments} no shape OFICIAL MEDIDO (summon 015 / claim 060):
+    character com exatamente 9 campos minusculos; equipments com as 3 instancias do
+    personagem. UID0=weapon, UID1=armor, UID2=bandana. Usado por claim (rewards.py) e,
+    unificando, pelo summon (shop.py). O shape achatado de _user_character NAO desserializa
+    nessas respostas."""
+    e = find_entry(ch["id"]) or {}
+    star = char_star(ch, e)
+    try:
+        star_s = str(int(float(star)))
+    except Exception:
+        star_s = str(star)
+    eq = ch.get("equip") or {}
+    by_uid = {x["uid"]: x for x in (user.get("equipments") or []) if x.get("ownerUID") == ch["uid"]}
+    equipments = []
+    for euid in (eq.get("weapon"), eq.get("armor"), eq.get("bandana")):
+        x = by_uid.get(euid)
+        if x is not None:
+            equipments.append({"exp": int(x.get("exp") or 0), "id": str(x["id"]),
+                               "star": str(x.get("star") or _equip_base_star(x["id"])),
+                               "ownerUID": ch["uid"], "uid": x["uid"]})
+    return {
+        "character": {
+            "bloqueado": bool(ch.get("locked")),
+            "equipedSlot": ch.get("slot") if ch.get("slot") is not None else -1,
+            "equipmentUID0": eq.get("weapon"),
+            "equipmentUID1": eq.get("armor"),
+            "equipmentUID2": eq.get("bandana"),
+            "estrelas": star_s,
+            "exp": int(ch.get("exp") or 0),
+            "id": str(ch["id"]),
+            "petUid": "",
+            "uid": ch["uid"],
+        },
+        "equipments": equipments,
+    }
 
 
 # Starters mostrados na tela de escolha: Shikamaru, Choji, Hinata.
@@ -148,7 +236,7 @@ def _user_character(ch):
         "character": {"uid": ch["uid"], "id": ch["id"], "name": e.get("name", ch["id"]),
                       "elementType": e.get("elementType"),
                       "baseStar": e.get("baseStar"), "estrelas": star, "level": ch["level"], "exp": ch["exp"], "stats": st,
-                      "equipmentUID0": eq.get("armor"), "equipmentUID1": eq.get("weapon"), "equipmentUID2": eq.get("bandana"),
+                      "equipmentUID0": eq.get("weapon"), "equipmentUID1": eq.get("armor"), "equipmentUID2": eq.get("bandana"),
                       "suitBonus": e.get("suitBonus", []), "affinityPoints": 0,
                       "equipment": equipment,
                       "values": e.get("values", {"silver": 0, "exp": 0}), "bloqueado": ch["locked"],
