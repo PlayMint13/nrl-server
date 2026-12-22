@@ -110,6 +110,26 @@ def rewards_status(request: Request):
 
 # ---- seven-day ----------------------------------------------------------------
 
+def _seven_day_state(u):
+    sd = u.setdefault("sevenDay", {"claimed": []})
+    sd.setdefault("claimed", [])
+    return sd
+
+
+@router.get("/api/rewards/seven-day/config")   # DINAMICO: reflete progresso do usuario
+def seven_day_config_get(request: Request):
+    from main import load
+    u = find_user_loose(load(), request)
+    days = _seven_day_config().get("days", [])
+    if u is None:
+        return {"success": True, "currentDay": 0, "isCollectedToday": False, "days": days}
+    sd = _seven_day_state(u)
+    # currentDay (0-indexado) = quantos dias ja coletados = proximo dia a coletar.
+    current = min(len(sd["claimed"]), len(days))
+    collected_today = (sd.get("lastClaimDate") == today_utc())
+    return {"success": True, "currentDay": current, "isCollectedToday": collected_today, "days": days}
+
+
 @router.post("/api/rewards/seven-day/claim")      # ClaimSevenDayAsync -> ClaimRewardResponse
 async def seven_day_claim(request: Request):
     from main import load, save
@@ -119,10 +139,14 @@ async def seven_day_claim(request: Request):
     if u is None:
         return claim_response(False, error="USER_NOT_FOUND")
     days = _seven_day_config().get("days", [])
-    sd = u.setdefault("sevenDay", {"claimed": []})
-    day = next((d for d in days if d.get("day") not in sd["claimed"]), None)
+    sd = _seven_day_state(u)
+    # GATING: 1 coleta por dia real, em sequencia (dia 1..7). Impede coletar os 7 de uma vez.
+    if sd.get("lastClaimDate") == today_utc():
+        return claim_response(False, error="ALREADY_CLAIMED_TODAY")
+    day_num = len(sd["claimed"]) + 1          # proximo dia sequencial (1-indexado)
+    day = next((d for d in days if d.get("day") == day_num), None)
     if day is None:
-        return claim_response(False, error="ALREADY_CLAIMED")
+        return claim_response(False, error="ALL_CLAIMED")
     rewards_out = []
     chars_out = []
     for r in day.get("rewards", []):
@@ -137,7 +161,8 @@ async def seven_day_claim(request: Request):
         else:
             bag_add(u, iid, amt)
         rewards_out.append(reward_entry(iid, amt, typ or "ItemData"))
-    sd["claimed"].append(day.get("day"))
+    sd["claimed"].append(day_num)
+    sd["lastClaimDate"] = today_utc()
     save(db)
     return claim_response(True, rewards=rewards_out, characters=chars_out,
                           newGoldBalance=int(u.get("gold") or 0))
