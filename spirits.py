@@ -255,9 +255,10 @@ async def spirits_claim_scroll(request: Request):
     # ClaimScrollResponse {success, claimed:[{spiritId, spiritUid}], error}.
     #
     # A tabela OFICIAL de drop (qual pergaminho -> qual pool -> taxa) NAO FOI MEDIDA.
-    # Conta normal: continua recusando com SCROLL_TABLE_NOT_MEASURED (nao inventamos taxas).
-    # Conta de TESTE (u["debugUnlockAll"]): pool de teste EXPLICITO sobre os ids REAIS do
-    # catalogo (8500-8509), uniforme — NAO sao as taxas oficiais. So pra destravar o teste.
+    # Decisao do dono do servidor (privado): pool proprio sobre os ids REAIS do catalogo
+    # (8500-8509), UNIFORME — NAO sao as taxas oficiais (marcado TEST_POOL_NOT_OFFICIAL_RATES).
+    # Vale pra todas as contas. Se um dia houver capturas de invocacoes oficiais, troca-se
+    # o random.choice uniforme por uma tabela ponderada medida (por tier de pergaminho).
     from main import load, save
     try:
         body = await request.json()
@@ -269,8 +270,6 @@ async def spirits_claim_scroll(request: Request):
     u = find_user_loose(db, request)
     if not u:
         return {"success": False, "claimed": [], "error": "USER_NOT_FOUND"}
-    if not u.get("debugUnlockAll"):
-        return {"success": False, "claimed": [], "error": "SCROLL_TABLE_NOT_MEASURED"}
 
     catalog_ids = [str(c["id"]) for c in _load_catalog() if c.get("id") is not None]
     if not catalog_ids:
