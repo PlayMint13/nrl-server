@@ -175,9 +175,14 @@ def set_starter(user, chosen_id):
     # de tipo: sorteia round-robin por elementType, pegando 1 de cada tipo primeiro,
     # entao a formacao nunca sai toda de um tipo so (ex.: sempre entra o Cure).
     pool = [c for c in TUTORIAL_COMPANIONS if c != chosen_id]
-    for i, cid in enumerate(_pick_varied(pool, 2), start=1):
+    # Slots MEDIDOS do oficial (027 team/save): starter 0 + companheiros 1 e 4 -> deixa o
+    # slot 2 (fila da FRENTE) LIVRE. A carta do sorteio entra ali (frente), e o DragHint do
+    # tutorial pede pra arrasta-la pra fila de TRAS. Se os 3 ficassem em 0,1,2 (frente cheia),
+    # a carta cairia atras e o drag guiado nao ativa.
+    _COMP_SLOTS = [1, 4]
+    for cid, slot in zip(_pick_varied(pool, 2), _COMP_SLOTS):
         comp = grant(user, cid)
-        comp["slot"] = i
+        comp["slot"] = slot
     return user
 
 
