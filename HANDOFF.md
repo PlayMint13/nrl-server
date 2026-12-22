@@ -28,6 +28,22 @@ O workspace tem `fastapi 0.165.2 / starlette 1.7.0` (versões quebradas) onde `i
 ## Regra de ouro (preferência do dono)
 **Nada de dado de jogo inventado.** Offsets/custos/shapes/fórmulas são medidos de artefato/runtime ou marcados como desconhecidos com receita pra achar. "unknown" distinguível de zero real. Quando faltar dado, pedir ao dono.
 
+## EQUIPAMENTO DEFAULT EM TODA CONCESSÃO (2026-12-22, captura NinjaReturnLegends_tutorial_capture)
+Medido no summon oficial (015) e no claim (060): TODO personagem concedido vem com **3 equipamentos**.
+Shape da entrada `characters[]` (claim E summon): `{character:{bloqueado, equipedSlot:-1, equipmentUID0/1/2,
+estrelas:"<str>", exp, id:"<str>", petUid:"", uid}, equipments:[{exp, id:"<str>", star:"<str>", ownerUID, uid}×3]}`.
+Ordem MEDIDA: **UID0=weapon, UID1=armor, UID2=bandana**. O equipamento default é **por personagem**, do
+`characters_catalog[id].equipment` (`{armorId, weaponId, bandanaId}`); star = baseStar do equip no catálogo
+(ex.: 6035 → weapon 4 / armor 2 / bandana 14, todos star "2"). `characters.grant()` agora anexa isso em toda
+concessão e guarda em `user["equipments"]`; `characters.official_char_entry(user, ch)` monta o shape acima e é
+usado por `rewards.py` (claim) e `shop.py` (summon). Removido o hardcode `_PULL_EQUIP=1/2/9` (só valia p/ 6046).
+CONSEQUÊNCIA: corrige o claim de 7 dias (personagem com `equipments:[]`/`equipmentUID:null` NÃO desserializava)
+E o passo DragHint do tutorial — o `DragHint` (passo 43 de `newbie.first_time`) arrasta de `formation.slot_last_gained`;
+sem a carta bem-formada no banco o cliente não resolve `slot_last_gained` e o passo é pulado. Claim também passou a
+listar TODOS os personagens concedidos (060 = 4× 6035 = 4 entradas), não só o último.
+DADO DO TUTORIAL: `DragHint` não tem skip nem timeout (bloqueia até `formation.slot_swapped`). Prêmio da jornada
+(animação do sushi) vem em `battles/start` → `journeyRewardWave.itemsTotal` (verificado: [2-1] já inclui 301×2).
+
 ## ARMADILHAS DE DESSERIALIZAÇÃO DO CLIENTE (4 bugs resolvidos 2026-12-21)
 O cliente usa Newtonsoft com modelos TIPADOS e NÃO-nuláveis. Um único campo `null` onde o
 cliente espera um value-type (int/float), ou um objeto no shape ERRADO, quebra a desserialização
