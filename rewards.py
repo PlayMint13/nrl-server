@@ -128,11 +128,11 @@ async def seven_day_claim(request: Request):
     for r in day.get("rewards", []):
         iid = str(r.get("itemId")); amt = int(r.get("amount", 1)); typ = r.get("type")
         if typ == "PersonagemData":
-            last = None
+            # concede amt personagens e lista TODOS (oficial 060: 4x 6035 = 4 entradas),
+            # nao so o ultimo. Cada um com os 3 equipamentos default (via grant).
             for _ in range(amt):
-                last = charlib.grant(u, iid)
-            if last is not None:
-                chars_out.append(charlib.official_char_entry(u, last))
+                ch = charlib.grant(u, iid)
+                chars_out.append(charlib.official_char_entry(u, ch))
         else:
             bag_add(u, iid, amt)
         rewards_out.append(reward_entry(iid, amt, typ or "ItemData"))
