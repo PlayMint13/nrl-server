@@ -349,6 +349,15 @@ async def debug_grant(request: Request):
     u["gold"] = int(body.get("gold", 10_000_000))
     u["silver"] = int(body.get("silver", 10_000_000))
     u["energy"] = int(body.get("energy", 9999))
+
+    # resourcesOnly=True: so recursos (gold/silver/energy), SEM mexer em nivel, unlocks,
+    # personagens ou itens — pra encher uma conta normal que vai ser testada "na raca".
+    if bool(body.get("resourcesOnly", False)):
+        save(db)
+        return {"ok": True, "userId": u["userId"], "nickname": u.get("nickname"),
+                "gold": u["gold"], "silver": u["silver"], "energy": u["energy"],
+                "resourcesOnly": True}
+
     u["nivel"] = int(body.get("nivel", 100))         # nivel alto -> libera modos por nivel (arena/mount/guild/weekend)
     u["debugUnlockAll"] = bool(body.get("unlockAll", True))  # libera TODOS os modos no /api/unlocks (conta de teste)
     import characters as _charlib
