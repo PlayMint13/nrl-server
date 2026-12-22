@@ -1,6 +1,35 @@
 # HANDOFF — nrl-server (Ninja Return Legends, servidor privado)
 
-Atualizado 2026-12-21. Continuação no OpenCode.
+Atualizado 2026-12-22.
+
+## TUTORIAL — 3 BUGS RESOLVIDOS E VERIFICADOS NO JOGO (2026-12-22)
+
+Fluxo do tutorial (sorteio → arrastar carta → batalha com sushi → evoluir → claim 7 dias) testado
+de ponta a ponta na build real. Os três sintomas finais foram corrigidos:
+
+### 1. Claim de 7 dias dava "Não foi possível coletar" (itens iam pra mochila, personagem não) — commit `35f57dd`
+CAUSA (cravada no logcat `[ApiClient]`): `Error converting value {null} to type 'System.Single'` em
+`rewards[0].starOverride`. O campo `StarOverride` (e `maxStarsOverride`/`minSpeed`/`maxSpeed`) no
+`RewardItemDto` é `float` NÃO-anulável no cliente; mandar `null` quebra a desserialização do
+`ClaimRewardResponse` INTEIRO, mesmo com HTTP 200. O oficial 060 OMITE esses campos.
+FIX: `common.reward_entry` agora só envia campos com valor (descarta todo `None`); nunca manda null
+em value-type. Isto é a classe de bug recorrente (null em value-type) — vale pra qualquer resposta.
+
+### 2. Dava pra coletar os 7 dias de uma vez (coleta infinita) — commit `1b32c76`
+FIX: `rewards.seven_day_claim` agora gated por 1 coleta por dia real (grava `sevenDay.lastClaimDate`,
+coleta o próximo dia sequencial; `ALREADY_CLAIMED_TODAY`/`ALL_CLAIMED`). GET `/api/rewards/seven-day/config`
+virou DINÂMICO em `rewards.py` (currentDay = dias coletados, isCollectedToday) — removido do `static_official`.
+
+### 3. O "arrastar a carta" do tutorial era pulado — commit `8b3b04e`
+DragHint (passo 43 de `newbie.first_time`): arrasta `formation.slot_last_gained` → fila de TRÁS.
+CAUSA: `characters.set_starter` punha os 3 iniciais nos slots 0,1,2 (fila da frente cheia) → a carta do
+sorteio caía atrás e não havia o que arrastar. FIX: iniciais nos slots **0,1,4** (MEDIDO no oficial 027),
+deixando o slot 2 da frente livre; a carta do sorteio entra na frente e o drag-pra-trás ativa.
+OBS: só vale pra CONTA NOVA (set_starter roda no onboarding).
+
+Antes destes, nesta mesma rodada: patch 3.3.2 do OpenCode aplicado (commit `7715c66`:
+CharacterStateResponse completo, exp cumulativo+migração, exp/add FOOD/CHARACTER, team/slots, unlocks,
+ranking/power) + fix KS no `_attributes` (equipamento: só bônus aditivos inteiros, decimais=0, medido 002).
 
 ## Contexto
 - Jogo: **Ninja Return Legends** (NRL), pkg `com.QuantumGames.NinjaServidorNaruto`, Unity 6000.0.85f1 IL2CPP, **v3.3.2** (Android, device `nrl_r2.apk`, metadata SHA `2c1bd9c...`, TutorialManager TypeDefIndex **3693**).
