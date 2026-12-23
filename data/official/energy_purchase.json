@@ -1,0 +1,5 @@
+{
+  "_source": "MEDIDO capturas A7 (045/174/175 energy/purchase, ninja-api 3.3.2): +120 energia por compra; custo gold escala por compra do dia -> 20,30,50 MEDIDO (compras 1,2,3). 70,90,120 = mesma curva da mochila, NAO confirmado alem do 3o. txnId obrigatorio (idempotencia, 024 falha sem ele). purchasesToday reseta diariamente.",
+  "amountPerPurchase": 120,
+  "costByPurchase": [20, 30, 50, 70, 90, 120]
+}
