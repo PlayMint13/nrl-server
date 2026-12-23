@@ -45,7 +45,7 @@ def _convert_unit_cost(level):
     by = cfg.get("costByLevel") or {}
     if str(level) in by:
         return int(by[str(level)])
-    return 4 ** int(level)    # HIPOTESE (nao confirmada; encaixa no unico ponto nivel3=64)
+    return 4 ** int(level)    # 4^nivel CONFIRMADO (capturas A4 nv1-4: 4,16,64,256)
 
 
 def _rune_list(u):
