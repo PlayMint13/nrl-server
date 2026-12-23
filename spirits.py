@@ -30,7 +30,7 @@ import random
 import uuid
 from pathlib import Path
 from fastapi import APIRouter, Request
-from common import find_user_loose, now_iso, bag_count, bag_take, bag_add
+from common import find_user_loose, now_iso, bag_count, bag_take, bag_add, today_utc
 
 router = APIRouter()
 DATA = Path(__file__).parent / "data"
@@ -155,12 +155,36 @@ async def spirits_lock(request: Request):
     return {"success": True, "isLocked": s["isLocked"], "error": None}
 
 
+# Curva MEDIDA (8 level-ups oficiais A2): Pedras de Alma (item 36) CUMULATIVAS p/ atingir
+# o nivel, a partir do nivel 1. Medido: L2=4,L3=5,L4=6,L5=8,L6=9,L7=11,L8=13,L11=18.
+# L9,L10 INTERPOLADOS (13->18 em 3 passos); L12+ EXTRAPOLADOS (+2/nivel). Flag.
+_SPIRIT_CUM = {1: 0, 2: 4, 3: 5, 4: 6, 5: 8, 6: 9, 7: 11, 8: 13, 9: 15, 10: 16, 11: 18}
+_SPIRIT_MAX_MEASURED = 11
+
+
+def _spirit_cum(level):
+    level = int(level)
+    if level in _SPIRIT_CUM:
+        return _SPIRIT_CUM[level]
+    if level < 1:
+        return 0
+    return _SPIRIT_CUM[_SPIRIT_MAX_MEASURED] + 2 * (level - _SPIRIT_MAX_MEASURED)   # extrapolado
+
+
+def _spirit_level_for(cum_items):
+    lvl = 1
+    while _spirit_cum(lvl + 1) <= cum_items:
+        lvl += 1
+        if lvl > 200:
+            break
+    return lvl
+
+
 @router.post("/api/spirits/level-up")
 async def spirits_level_up(request: Request):
-    """LevelUpSpiritResponse {success,newLevel,itemsConsumed,remainingItems}.
-    Item de exp conhecido: 36 Pedra de Alma (500 Exp cada, medido no catalogo).
-    Curva de exp por nivel NAO MEDIDA -> erro explicito, sem inventar nivel."""
-    from main import load
+    """LevelUpSpiritResponse {success,newLevel,itemsConsumed,remainingItems}. Consome Pedra de
+    Alma (item 36). Curva CUMULATIVA medida (L2-8,L11); L9,L10 interpolados, L12+ extrapolados."""
+    from main import load, save
     try:
         body = await request.json()
     except Exception:
@@ -174,10 +198,31 @@ async def spirits_level_up(request: Request):
     s = _find_spirit(u, body.get("spiritUid"))
     if s is None:
         return {"success": False, "newLevel": 0, "itemsConsumed": 0, "remainingItems": 0,
-                "error": "SPIRIT_NOT_FOUND"}
-    return {"success": False, "newLevel": int(s.get("nivel") or 1), "itemsConsumed": 0,
-            "remainingItems": bag_count(u, SOUL_STONE_ITEM),
-            "error": "LEVEL_CURVE_NOT_MEASURED"}
+                "error": "BIJUU_NOT_FOUND"}
+    try:
+        offered = int(body.get("itemQuantity") or 0)
+    except (TypeError, ValueError):
+        offered = 0
+    have = bag_count(u, SOUL_STONE_ITEM)
+    cur_level = int(s.get("nivel") or 1)
+    if offered <= 0 or have <= 0:
+        return {"success": False, "newLevel": cur_level, "itemsConsumed": 0,
+                "remainingItems": have, "error": "INSUFFICIENT_ITEMS"}
+
+    usable = min(offered, have)
+    cur_cum = _spirit_cum(cur_level)
+    new_level = _spirit_level_for(cur_cum + usable)
+    if new_level <= cur_level:
+        return {"success": False, "newLevel": cur_level, "itemsConsumed": 0,
+                "remainingItems": have, "error": "NOT_ENOUGH_FOR_LEVEL"}
+
+    consumed = _spirit_cum(new_level) - cur_cum
+    bag_take(u, SOUL_STONE_ITEM, consumed)
+    s["nivel"] = new_level
+    s["exp"] = _spirit_cum(new_level)
+    save(db)
+    return {"success": True, "newLevel": new_level, "itemsConsumed": consumed,
+            "remainingItems": bag_count(u, SOUL_STONE_ITEM), "error": None}
 
 
 @router.post("/api/spirits/absorb")
@@ -232,15 +277,71 @@ async def spirits_war_scream_confirm(request: Request):
     return {"success": True, "attributes": s["warScream"]}
 
 
-def _not_measured_generate():
-    return {"success": False, "isProposal": False, "attributes": [], "code": None,
-            "error": "WAR_SCREAM_GEN_NOT_MEASURED", "goldSpent": 0, "newGoldBalance": None,
-            "dailyRolls": None, "nextCost": None}
+# War-scream MEDIDO (6 capturas generate): rola 1 atributo {type:0, value, amount} com
+# amount = round(value*25/3) (13->108,17->142,15->125,2->17 batem). Custo por roll do dia:
+# [0,30,50,...] (0,30,50 medido; 70,90,120 extrapolado). value: faixa exata NAO medida -> [1,20].
+_WS_COST = [0, 30, 50, 70, 90, 120]
 
 
-@router.post("/api/spirits/war-scream/generate")
-async def spirits_war_scream_generate():
-    return _not_measured_generate()
+def _ws_cost(daily_rolls):
+    i = max(0, min(int(daily_rolls), len(_WS_COST) - 1))
+    return int(_WS_COST[i])
+
+
+@router.post("/api/spirits/war-scream/generate")   # GenerateWarScreamResponse
+async def spirits_war_scream_generate(request: Request):
+    """MEDIDO: 1 atributo {type:0, value, amount=round(value*25/3)}; custo por roll do dia
+    [0,30,50,...]; expectedCost tem que bater (senao PRICE_CHANGED)."""
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "isProposal": False, "attributes": [], "code": None,
+                "error": "USER_NOT_FOUND", "goldSpent": 0, "newGoldBalance": None,
+                "dailyRolls": None, "nextCost": None}
+    s = _find_spirit(u, body.get("spiritUid"))
+    if s is None:
+        return {"success": False, "isProposal": False, "attributes": [], "code": None,
+                "error": "BIJUU_NOT_FOUND", "goldSpent": 0, "newGoldBalance": int(u.get("gold") or 0),
+                "dailyRolls": None, "nextCost": None}
+
+    ws = u.setdefault("warScreamDaily", {"date": today_utc(), "rolls": {}})
+    if ws.get("date") != today_utc():
+        ws["date"] = today_utc()
+        ws["rolls"] = {}
+    uid = str(body.get("spiritUid"))
+    rolls = int((ws["rolls"]).get(uid, 0))
+    cost = _ws_cost(rolls)
+    gold = int(u.get("gold") or 0)
+
+    try:
+        expected = int(body.get("expectedCost"))
+    except (TypeError, ValueError):
+        expected = None
+    if expected is not None and expected != cost:
+        return {"success": False, "code": "PRICE_CHANGED",
+                "error": "O preço do grito mudou. Confira e tente de novo.",
+                "nextCost": cost, "newGoldBalance": gold}
+    if gold < cost:
+        return {"success": False, "isProposal": False, "attributes": [], "code": "INSUFFICIENT_GOLD",
+                "error": "INSUFFICIENT_GOLD", "goldSpent": 0, "newGoldBalance": gold,
+                "dailyRolls": rolls, "nextCost": cost}
+
+    value = random.randint(1, 20)                  # faixa exata nao medida
+    amount = round(value * 25 / 3)                 # MEDIDO: 13->108,17->142,15->125,2->17
+    attr = {"type": 0, "value": value, "amount": amount}
+    u["gold"] = gold - cost
+    ws["rolls"][uid] = rolls + 1
+    s["warScreamProposal"] = [attr]
+    save(db)
+    return {"success": True, "isProposal": False, "attributes": [attr], "goldSpent": cost,
+            "newGoldBalance": int(u["gold"]), "dailyRolls": rolls + 1,
+            "nextCost": _ws_cost(rolls + 1), "error": None}
 
 
 try:
