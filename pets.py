@@ -247,8 +247,8 @@ async def pets_promote(request: Request):
 @router.post("/api/pets/decompose-batch")  # DecomposePetsAsync(ids)
 async def pets_decompose_batch(request: Request):
     """Decompose de pets. Quantidade MEDIDA (DecomporPetRewardCalculator.CalcularQuantidade
-    @0x26DCC9C: floor(Nivel / 1.7) + 3). Item de recompensa = 11 (Token Besta) INFERIDO
-    (sem captura real de decompose; confirmar com uma captura). Pet nao encontrado = ITEM_NOT_FOUND."""
+    @0x26DCC9C: floor(Nivel / 1.7) + 3, nivel1->3 confere com captura). Item de recompensa = 10
+    (MEDIDO captura A5 parte2). Pet nao encontrado = ITEM_NOT_FOUND."""
     import math
     from main import load, save
     from common import bag_add, bag_count
@@ -281,11 +281,11 @@ async def pets_decompose_batch(request: Request):
             return _fail("ITEM_NOT_FOUND", f"Pet não encontrado: {pid}")
         targets.append(pet)
 
-    reward_item = "11"              # Token Besta (inferido)
+    reward_item = "10"              # MEDIDO (captura A5 parte2: decompose nivel1 -> item 10 x3)
     total = 0
     for pet in targets:
         nivel = int(pet.get("nivel") or 1)
-        total += math.floor(nivel / 1.7) + 3      # CalcularQuantidade medido
+        total += math.floor(nivel / 1.7) + 3      # CalcularQuantidade medido (nivel1->3 confere)
 
     uids = {p.get("petUID") for p in targets}
     # desequipa pets dos personagens e remove da lista
@@ -321,3 +321,76 @@ async def pets_consume_boss_token(request: Request):
     save(db)
     return {"success": True, "itemId": TOKEN_PET_ITEM, "remainingQuantity": have - 1,
             "charged": True, "error": None, "message": None}
+
+
+# ---- pets/fronteira (Fronteira das Bestas) MEDIDO (capturas A5 parte2) ----------
+# state medido: {success, currentStage, pendingStage, difficulty, entryItemId:"11",
+#   entryOpen, auto:{lockedMessage, runsToday, dailyLimit}}. start exige item 11
+#   (FRONTEIRA_NO_ENTRY); complete sem start -> FRONTEIRA_NOT_STARTED. Rewards de start/
+#   complete NAO capturados (player sem entrada) -> avanco de stage sem reward medido (flag).
+FRONTEIRA_ENTRY_ITEM = "11"
+_FRONTEIRA_AUTO_MSG = "A Batalha Automática da Fronteira é exclusiva para VIP 6 ativo."
+
+
+def _fronteira(u):
+    return u.setdefault("petsFronteira", {"currentStage": 0, "pendingStage": None, "difficulty": None})
+
+
+def _fronteira_state_resp(u):
+    fr = _fronteira(u)
+    return {"success": True, "currentStage": int(fr.get("currentStage") or 0),
+            "pendingStage": fr.get("pendingStage"), "difficulty": fr.get("difficulty"),
+            "entryItemId": FRONTEIRA_ENTRY_ITEM,
+            "entryOpen": bag_count(u, FRONTEIRA_ENTRY_ITEM) > 0,
+            "auto": {"lockedMessage": _FRONTEIRA_AUTO_MSG, "runsToday": 0, "dailyLimit": 40}}
+
+
+@router.get("/api/pets/fronteira/state")
+def pets_fronteira_state(request: Request):
+    from main import load
+    u = find_user_loose(load(), request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    return _fronteira_state_resp(u)
+
+
+@router.post("/api/pets/fronteira/start")
+async def pets_fronteira_start(request: Request):
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    if bag_count(u, FRONTEIRA_ENTRY_ITEM) <= 0:
+        return {"success": False, "error": "FRONTEIRA_NO_ENTRY"}
+    fr = _fronteira(u)
+    bag_take(u, FRONTEIRA_ENTRY_ITEM, 1)
+    fr["pendingStage"] = int(fr.get("currentStage") or 0) + 1
+    fr["difficulty"] = body.get("difficulty")
+    save(db)
+    return {**_fronteira_state_resp(u), "error": None}
+
+
+@router.post("/api/pets/fronteira/complete")
+async def pets_fronteira_complete(request: Request):
+    from main import load, save
+    try:
+        await request.json()
+    except Exception:
+        pass
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    fr = _fronteira(u)
+    if fr.get("pendingStage") is None:
+        return {"success": False, "error": "FRONTEIRA_NOT_STARTED"}
+    fr["currentStage"] = int(fr["pendingStage"])
+    fr["pendingStage"] = None
+    fr["difficulty"] = None
+    save(db)
+    # rewards de conclusao NAO capturados (sem entrada no oficial) -> vazio (flag)
+    return {**_fronteira_state_resp(u), "rewards": [], "error": None}
