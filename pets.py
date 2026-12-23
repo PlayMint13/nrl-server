@@ -245,10 +245,63 @@ async def pets_promote(request: Request):
 
 
 @router.post("/api/pets/decompose-batch")  # DecomposePetsAsync(ids)
-async def pets_decompose_batch():
-    return {"success": False, "removedCount": 0, "rewards": [], "updatedResources": {},
-            "decomposedIds": [], "goneIds": [], "removedEquipmentIds": [], "partial": False,
-            "error": "DECOMPOSE_FORMULA_NOT_MEASURED", "code": None, "details": []}
+async def pets_decompose_batch(request: Request):
+    """Decompose de pets. Quantidade MEDIDA (DecomporPetRewardCalculator.CalcularQuantidade
+    @0x26DCC9C: floor(Nivel / 1.7) + 3). Item de recompensa = 11 (Token Besta) INFERIDO
+    (sem captura real de decompose; confirmar com uma captura). Pet nao encontrado = ITEM_NOT_FOUND."""
+    import math
+    from main import load, save
+    from common import bag_add, bag_count
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    ids = (body or {}).get("ids") if isinstance(body, dict) else None
+    ids = [str(x) for x in ids] if isinstance(ids, list) else []
+
+    def _fail(err, msg=None):
+        out = {"success": False, "removedCount": 0, "rewards": [], "updatedResources": {},
+               "decomposedIds": [], "goneIds": [], "removedEquipmentIds": [], "partial": False,
+               "error": err, "code": None, "details": []}
+        if msg:
+            out["message"] = msg
+        return out
+
+    if not ids:
+        return _fail("VALIDATION_ERROR")
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return _fail("USER_NOT_FOUND")
+
+    targets = []
+    for pid in ids:
+        pet = _find_pet(u, pid)
+        if pet is None:
+            return _fail("ITEM_NOT_FOUND", f"Pet não encontrado: {pid}")
+        targets.append(pet)
+
+    reward_item = "11"              # Token Besta (inferido)
+    total = 0
+    for pet in targets:
+        nivel = int(pet.get("nivel") or 1)
+        total += math.floor(nivel / 1.7) + 3      # CalcularQuantidade medido
+
+    uids = {p.get("petUID") for p in targets}
+    # desequipa pets dos personagens e remove da lista
+    for c in u.get("characters", []):
+        if c.get("petUid") in uids:
+            c["petUid"] = None
+    u["pets"] = [p for p in _user_pets(u) if p.get("petUID") not in uids]
+    if total > 0:
+        bag_add(u, reward_item, total)
+    save(db)
+
+    return {"success": True, "removedCount": len(targets),
+            "rewards": [{"type": "item", "id": reward_item, "amount": total}],
+            "updatedResources": {f"mochilaItem{reward_item}": bag_count(u, reward_item)},
+            "decomposedIds": [p.get("petUID") for p in targets], "goneIds": [],
+            "removedEquipmentIds": [], "partial": False, "error": None}
 
 
 @router.post("/api/pets/consume-boss-token")   # PetBossTokenApi.ConsumeAsync

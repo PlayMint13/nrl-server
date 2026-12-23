@@ -1,0 +1,128 @@
+{
+ "_source": "MEDIDO captura 452 GET pets/promote/config (ninja-api.nrlegends.com 3.3.2) verbatim",
+ "config": {
+  "promoteQuality": 10,
+  "requiredStar": 5,
+  "starSpeed3": 120,
+  "starSpeed4": 220,
+  "starSpeed5": 320,
+  "standardTalent": [
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10,
+   10
+  ],
+  "precisionScale": 4000,
+  "durabilityScale": 5820,
+  "maxDamageReduction": 0.75,
+  "maxBuff": 0.16,
+  "promotionStoneItemId": "998",
+  "levels": [
+   {
+    "level": 1,
+    "requiredSpeed": 320,
+    "cost": 1,
+    "damageReduction": 0.02,
+    "precision": 0,
+    "durability": 0
+   },
+   {
+    "level": 2,
+    "requiredSpeed": 360,
+    "cost": 2,
+    "damageReduction": 0,
+    "precision": 0.02,
+    "durability": 0
+   },
+   {
+    "level": 3,
+    "requiredSpeed": 400,
+    "cost": 3,
+    "damageReduction": 0,
+    "precision": 0,
+    "durability": 0.02
+   },
+   {
+    "level": 4,
+    "requiredSpeed": 440,
+    "cost": 6,
+    "damageReduction": 0.04,
+    "precision": 0,
+    "durability": 0
+   },
+   {
+    "level": 5,
+    "requiredSpeed": 480,
+    "cost": 9,
+    "damageReduction": 0,
+    "precision": 0.04,
+    "durability": 0
+   },
+   {
+    "level": 6,
+    "requiredSpeed": 520,
+    "cost": 13,
+    "damageReduction": 0,
+    "precision": 0,
+    "durability": 0.04
+   },
+   {
+    "level": 7,
+    "requiredSpeed": 560,
+    "cost": 18,
+    "damageReduction": 0.06,
+    "precision": 0,
+    "durability": 0
+   },
+   {
+    "level": 8,
+    "requiredSpeed": 600,
+    "cost": 24,
+    "damageReduction": 0,
+    "precision": 0.06,
+    "durability": 0
+   },
+   {
+    "level": 9,
+    "requiredSpeed": 640,
+    "cost": 30,
+    "damageReduction": 0,
+    "precision": 0,
+    "durability": 0.06
+   },
+   {
+    "level": 10,
+    "requiredSpeed": 680,
+    "cost": 37,
+    "damageReduction": 0.04,
+    "precision": 0,
+    "durability": 0
+   },
+   {
+    "level": 11,
+    "requiredSpeed": 720,
+    "cost": 45,
+    "damageReduction": 0,
+    "precision": 0.04,
+    "durability": 0
+   },
+   {
+    "level": 12,
+    "requiredSpeed": 760,
+    "cost": 54,
+    "damageReduction": 0,
+    "precision": 0,
+    "durability": 0.04
+   }
+  ],
+  "maxLevel": 12
+ }
+}

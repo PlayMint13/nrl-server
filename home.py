@@ -223,12 +223,19 @@ def pets_user():
 
 @router.get("/api/pets/promote/config")    # MountPromoteConfigResponse
 def pets_promote_config():
-    return {"success": True, "error": None, "config": {
-        "promoteQuality": 0.0, "requiredStar": 0,
-        "starSpeed3": 0.0, "starSpeed4": 0.0, "starSpeed5": 0.0,
-        "standardTalent": [], "precisionScale": 0.0, "durabilityScale": 0.0,
-        "maxDamageReduction": 0.0, "maxBuff": 0.0, "maxLevel": 0, "levels": [],
-    }}
+    # MEDIDO da captura oficial 452 (data/official/pets_promote_config.json).
+    import json as _json
+    from pathlib import Path as _P
+    try:
+        cfg = _json.loads((_P(__file__).parent / "data" / "official" / "pets_promote_config.json").read_text(encoding="utf-8")).get("config", {})
+    except Exception:
+        cfg = {}
+    if not cfg:
+        cfg = {"promoteQuality": 0.0, "requiredStar": 0,
+               "starSpeed3": 0.0, "starSpeed4": 0.0, "starSpeed5": 0.0,
+               "standardTalent": [], "precisionScale": 0.0, "durabilityScale": 0.0,
+               "maxDamageReduction": 0.0, "maxBuff": 0.0, "maxLevel": 0, "levels": []}
+    return {"success": True, "error": None, "config": cfg}
 
 
 # ---- BAG ----------------------------------------------------------------------
