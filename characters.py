@@ -628,21 +628,90 @@ async def star_upgrade(request: Request):
             "character": equipmod._char_state(u, ch)}
 
 
+def _decompose_cfg():
+    try:
+        return json.loads((BASE / "data" / "official" / "character_decompose.json").read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _clone_amount(star, by_star):
+    """CloneRewardUtils.GetCloneReward: lookup por faixa de estrela inteira.
+    Fora do medido -> clamp para o vizinho medido mais proximo (aproximado)."""
+    try:
+        s = int(float(star))
+    except (TypeError, ValueError):
+        return 0, False
+    if str(s) in by_star:
+        return int(by_star[str(s)]), True
+    known = sorted(int(k) for k in by_star)
+    if not known:
+        return 0, False
+    lo = [k for k in known if k <= s]
+    use = lo[-1] if lo else known[0]        # clamp p/ baixo; abaixo do minimo usa o menor
+    return int(by_star[str(use)]), False
+
+
 @router.post("/decompose-batch")      # DecompositionApi.DecomposeCharactersAsync(ids) -> DecomposeBatchResponse
 async def decompose_batch(request: Request):
-    """Decomposicao de personagens: quantidade por estrela e item de recompensa NAO
-    MEDIDOS (DecomporCharacterRewardCalculator le tabela em runtime; nenhuma captura
-    oficial do endpoint). Erro explicito, sem consumir personagem nem inventar reward."""
+    """Decomposicao de personagens. Recompensa = item 50 (clone), quantidade por estrela
+    MEDIDA de capturas oficiais (2->0,3->1,4->2,5->15); 1 e 6+ clampados ao vizinho medido.
+    Personagem equipado nao pode ser decomposto (ITEM_EQUIPPED, medido captura 033)."""
+    from main import load, save
+    from common import find_user_loose, bag_add, bag_count
     try:
         body = await request.json()
     except Exception:
         body = {}
     ids = (body or {}).get("ids") if isinstance(body, dict) else None
     ids = [str(x) for x in ids] if isinstance(ids, list) else []
-    return {"success": False, "removedCount": 0, "rewards": [], "updatedResources": {},
-            "decomposedIds": [], "goneIds": [], "removedEquipmentIds": [], "partial": False,
-            "error": "CHARACTER_DECOMPOSE_REWARD_NOT_MEASURED", "code": None,
-            "details": [{"ids": ids}]}
+
+    def _fail(err, msg=None):
+        out = {"success": False, "removedCount": 0, "rewards": [], "updatedResources": {},
+               "decomposedIds": [], "goneIds": [], "removedEquipmentIds": [], "partial": False,
+               "error": err, "code": None, "details": [{"ids": ids}]}
+        if msg:
+            out["message"] = msg
+        return out
+
+    if not ids:
+        return _fail("VALIDATION_ERROR")
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return _fail("USER_NOT_FOUND")
+
+    chars_by_uid = {c["uid"]: c for c in u.get("characters", [])}
+    targets = []
+    for cid in ids:
+        ch = chars_by_uid.get(cid)
+        if ch is None:
+            return _fail("CHARACTER_NOT_FOUND", f"Personagem nao encontrado: {cid}")
+        if ch.get("slot") is not None:
+            return _fail("ITEM_EQUIPPED", f"Personagem equipado nao pode ser decomposto: {cid}")
+        targets.append(ch)
+
+    cfg = _decompose_cfg()
+    by_star = cfg.get("byStar") or {}
+    reward_item = str(cfg.get("rewardItemId") or "50")
+
+    total = 0
+    for ch in targets:
+        entry = find_entry(str(ch.get("id")))
+        amt, _exact = _clone_amount(char_star(ch, entry), by_star)
+        total += amt
+
+    removed_eq, _returned = _remove_sacrificed(u, targets)
+    if total > 0:
+        bag_add(u, reward_item, total)
+    save(db)
+
+    new_total = bag_count(u, reward_item)
+    return {"success": True, "removedCount": len(targets),
+            "rewards": [{"type": "item", "id": reward_item, "amount": total}],
+            "updatedResources": {f"mochilaItem{reward_item}": new_total},
+            "decomposedIds": [c["uid"] for c in targets], "goneIds": [],
+            "removedEquipmentIds": removed_eq, "partial": False, "error": None}
 
 
 @router.get("/paths")                 # CharacterPathsResponse (caminhos de asset por id; vazio = cliente usa os locais)
