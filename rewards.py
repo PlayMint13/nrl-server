@@ -392,3 +392,18 @@ _MILESTONES = _cfg("milestones.json", {}).get("milestones", [])
 @router.get("/api/milestones")
 def milestones_list():
     return {"success": True, "milestones": _MILESTONES, "error": None}
+
+
+@router.post("/api/friends/gift/send-all")
+async def friends_gift_send_all(request: Request):
+    # MEDIDO (captura context): acao diaria. 1x/dia -> ok; senao erro oficial.
+    from main import load, save
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    st = _state(u)
+    if st.get("friendsGiftDate") == today_utc():
+        return {"success": False, "error": "Você já enviou energia para todos os amigos hoje."}
+    st["friendsGiftDate"] = today_utc()
+    save(db)
+    return {"success": True, "error": None}
