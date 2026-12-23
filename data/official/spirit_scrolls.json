@@ -1,7 +1,20 @@
 {
-  "_source": "MEDIDO 15 capturas A2 claim-scroll: scrollPartIds=partes (itens 37-48 obtidos no search); consome 1 de cada parte x amount e concede amount espiritos do pool do pergaminho. Pools e pesos = frequencia observada (amostra pequena). 3o pergaminho (高) e pesos exatos NAO totalmente capturados.",
-  "recipes": {
-    "37,38": {"8500": 7, "8501": 4, "8502": 2},
-    "39,40,41,42": {"8503": 2, "8504": 5, "8505": 1}
+ "_source": "MEDIDO claim-scroll agregado dos 3 zips. 3 pergaminhos: [37,38],[39-42],[43-48]. Pesos = frequencia observada agregada.",
+ "recipes": {
+  "43,44,45,46,47,48": {
+   "8506": 10,
+   "8507": 9,
+   "8508": 4
+  },
+  "39,40,41,42": {
+   "8503": 15,
+   "8505": 11,
+   "8504": 19
+  },
+  "37,38": {
+   "8502": 14,
+   "8500": 38,
+   "8501": 25
   }
+ }
 }

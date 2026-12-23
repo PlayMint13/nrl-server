@@ -279,7 +279,7 @@ async def spirits_war_scream_confirm(request: Request):
 
 # War-scream MEDIDO (6 capturas generate): rola 1 atributo {type:0, value, amount} com
 # amount = round(value*25/3) (13->108,17->142,15->125,2->17 batem). Custo por roll do dia:
-# [0,30,50,...] (0,30,50 medido; 70,90,120 extrapolado). value: faixa exata NAO medida -> [1,20].
+# [0,30,50,70,90,120] CONFIRMADO (capturas ate roll 9). value: faixa exata NAO medida -> [1,20].
 _WS_COST = [0, 30, 50, 70, 90, 120]
 
 
