@@ -26,6 +26,25 @@ router = APIRouter()
 _DATA = Path(__file__).parent / "data" / "official"
 _CFG = json.loads((_DATA / "store_trade_current.json").read_text(encoding="utf-8"))
 
+# Lojas MEDIDAS (data/official/stores/*.json, capturas A6): storeId -> state.
+_STORES = {}
+_stores_dir = _DATA / "stores"
+if _stores_dir.is_dir():
+    for _f in _stores_dir.glob("*.json"):
+        try:
+            _st = json.loads(_f.read_text(encoding="utf-8")).get("state") or {}
+            if _st.get("storeId"):
+                _STORES[str(_st["storeId"])] = _st
+        except Exception:
+            pass
+
+# Refresh MEDIDO das capturas (erro "Insufficient <cur> to refresh shop. Required: 100"):
+# lojas refreshaveis e a moeda do refresh (custo 100). Demais = "cannot be refreshed manually".
+_REFRESH = {
+    "dojo_shop": ("3039", 100), "tower_shop": ("3108", 100), "ShopSurvival": ("3", 100),
+    "StoreRankingConfig": ("medals", 100), "GhostKingdomConfig": ("lua", 100),
+}
+
 # currency string do config -> campo do user (quando for moeda de saldo)
 _CURR_FIELD = {"gold": "gold", "silver": "silver", "energy": "energy"}
 
@@ -34,16 +53,27 @@ def _event():
     return _CFG.get("event") or {}
 
 
-def _selected_items():
-    return ((_CFG.get("state") or {}).get("selectedItems")) or []
+def _store_state_cfg(store_id):
+    """State de config de uma loja: evento de troca OU uma das lojas medidas."""
+    if store_id == str(((_CFG.get("state") or {}).get("storeId")) or ""):
+        return _CFG.get("state") or {}
+    return _STORES.get(store_id)
+
+
+def _selected_items(store_id):
+    return ((_store_state_cfg(store_id) or {}).get("selectedItems")) or []
 
 
 def _store_id():
     return str(((_CFG.get("state") or {}).get("storeId")) or "")
 
 
-def _user_store(u):
-    return u.setdefault("storeTrade", {"usage": {}, "purchasedItems": [], "refreshCount": 0})
+def _user_store(u, store_id=None):
+    """Estado por conta e por loja (usage/purchased/refresh)."""
+    if store_id is None or store_id == _store_id():
+        return u.setdefault("storeTrade", {"usage": {}, "purchasedItems": [], "refreshCount": 0})
+    stores = u.setdefault("stores", {})
+    return stores.setdefault(store_id, {"usage": {}, "purchasedItems": [], "refreshCount": 0})
 
 
 def _balance(u, currency):
@@ -59,12 +89,14 @@ def _spend(u, currency, amount):
     return bag_take(u, currency, amount)
 
 
-def _state_response(u):
-    cfg_state = _CFG.get("state") or {}
-    st = _user_store(u) if u else {"usage": {}, "purchasedItems": [], "refreshCount": 0}
+def _state_response(u, store_id=None):
+    cfg_state = _store_state_cfg(store_id) if store_id else (_CFG.get("state") or {})
+    cfg_state = cfg_state or {}
+    sid = str(cfg_state.get("storeId") or store_id or "")
+    st = _user_store(u, sid) if u else {"usage": {}, "purchasedItems": [], "refreshCount": 0}
     usage = st.get("usage") or {}
     selected = []
-    for it in _selected_items():
+    for it in (cfg_state.get("selectedItems") or []):
         copy = dict(it)
         copy["currentUsage"] = int(usage.get(str(it.get("itemId")), 0) or (it.get("currentUsage") or 0))
         selected.append(copy)
@@ -91,10 +123,10 @@ def store_trade_current(request: Request):
 @router.get("/api/store/{store_id}/state")  # GetShopStateResponse
 def store_state(store_id: str, request: Request):
     from main import load
-    if store_id != _store_id():
+    if _store_state_cfg(store_id) is None:
         return {"success": False, "state": None, "error": "STORE_NOT_FOUND"}
     u = find_user_loose(load(), request)
-    return {"success": True, "state": _state_response(u), "error": None}
+    return {"success": True, "state": _state_response(u, store_id), "error": None}
 
 
 def _purchase_fail(u, item_id, qty, code):
@@ -120,9 +152,9 @@ async def store_purchase(request: Request):
         qty = 0
     if not store_id or not item_id or qty <= 0:
         return _purchase_fail(None, item_id, qty, "VALIDATION_ERROR")
-    if store_id != _store_id():
+    if _store_state_cfg(store_id) is None:
         return _purchase_fail(None, item_id, qty, "STORE_NOT_FOUND")
-    entry = next((it for it in _selected_items() if str(it.get("itemId")) == item_id), None)
+    entry = next((it for it in _selected_items(store_id) if str(it.get("itemId")) == item_id), None)
     if entry is None:
         return _purchase_fail(None, item_id, qty, "ITEM_NOT_FOUND")
     if not entry.get("active", True):
@@ -131,7 +163,7 @@ async def store_purchase(request: Request):
     u = find_user_loose(db, request)
     if u is None:
         return _purchase_fail(None, item_id, qty, "USER_NOT_FOUND")
-    st = _user_store(u)
+    st = _user_store(u, store_id)
     usage = st.setdefault("usage", {})
     cur_usage = int(usage.get(item_id, 0) or 0)
     limit = int(entry.get("limit") or 0)
@@ -181,10 +213,31 @@ async def store_purchase(request: Request):
 
 @router.post("/api/store/{store_id}/refresh")   # StoreRefreshResponse
 def store_refresh(store_id: str, request: Request):
-    from main import load
-    u = find_user_loose(load(), request)
-    if store_id != _store_id():
+    """Refresh MEDIDO das capturas: lojas sem rotacao manual -> erro oficial; lojas
+    refreshaveis -> custo 100 da moeda do shop (dojo:3039, tower:3108, survival:3,
+    ranking:medals, ghost:lua). O POOL de re-roll NAO foi capturado, entao nao ha como
+    sortear itens novos: cobramos o custo e devolvemos o mesmo state (flag: sem re-roll real).
+    Para nao roubar moeda a toa, so cobra se o usuario tiver o custo; senao devolve o erro oficial."""
+    from main import load, save
+    db = load()
+    u = find_user_loose(db, request)
+    if _store_state_cfg(store_id) is None:
         return {"success": False, "state": None, "consumedCurrency": None,
                 "consumedAmount": 0, "error": "STORE_NOT_FOUND"}
-    return {"success": False, "state": _state_response(u), "consumedCurrency": None,
-            "consumedAmount": 0, "error": "STORE_REFRESH_NOT_MEASURED"}
+    if store_id not in _REFRESH:
+        return {"success": False, "state": _state_response(u, store_id), "consumedCurrency": None,
+                "consumedAmount": 0, "error": "This shop cannot be refreshed manually"}
+    currency, cost = _REFRESH[store_id]
+    if u is None:
+        return {"success": False, "state": None, "consumedCurrency": currency,
+                "consumedAmount": 0, "error": "USER_NOT_FOUND"}
+    if _balance(u, currency) < cost:
+        return {"success": False, "state": _state_response(u, store_id),
+                "consumedCurrency": currency, "consumedAmount": 0,
+                "error": f"Insufficient {currency} to refresh shop. Required: {cost}"}
+    _spend(u, currency, cost)
+    st = _user_store(u, store_id)
+    st["refreshCount"] = int(st.get("refreshCount") or 0) + 1
+    save(db)
+    return {"success": True, "state": _state_response(u, store_id),
+            "consumedCurrency": currency, "consumedAmount": cost, "error": None}

@@ -1,0 +1,125 @@
+{
+ "_source": "MEDIDO captura 392_A6_GET_store_StoreRankingConfig_state.json (ninja-api 3.3.2) verbatim",
+ "state": {
+  "storeId": "StoreRankingConfig",
+  "selectedItems": [
+   {
+    "costs": [
+     {
+      "currency": "medals",
+      "amount": 2000
+     }
+    ],
+    "itemType": "itemdata",
+    "fragmentPool": true,
+    "limit": 1,
+    "name": "Onoki",
+    "active": true,
+    "updatedAt": "2026-09-23T02:27:27.980Z",
+    "itemId": "3081",
+    "description": "Rápido como o Relâmpago.",
+    "rewardAmount": 7
+   },
+   {
+    "costs": [
+     {
+      "currency": "medals",
+      "amount": 2000
+     }
+    ],
+    "itemId": "3000",
+    "itemType": "itemdata",
+    "fragmentPool": true,
+    "limit": 1,
+    "name": "Obito Uchiha",
+    "active": true,
+    "updatedAt": "2026-09-23T02:42:50.594Z",
+    "description": "Diz que não é ninguém, mas vale muito.",
+    "rewardAmount": 10
+   },
+   {
+    "costs": [
+     {
+      "currency": "medals",
+      "amount": 1000
+     }
+    ],
+    "itemId": "10",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Pedra da Alma",
+    "active": true,
+    "rewardAmount": 5,
+    "description": "Material avançado para evoluir Bestas.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "medals",
+      "amount": 2000
+     }
+    ],
+    "itemId": "11",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Token Besta",
+    "active": true,
+    "rewardAmount": 2,
+    "description": "Material avançado da Fronteira Secreta.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "medals",
+      "amount": 1000
+     }
+    ],
+    "itemId": "300",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Estátua de ouro sapo",
+    "active": true,
+    "rewardAmount": 2,
+    "description": "Pode ser trocada por 2500 pratas.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "medals",
+      "amount": 1000
+     }
+    ],
+    "itemId": "301",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Sushi",
+    "active": true,
+    "rewardAmount": 3,
+    "description": "Dá 2500 de EXP.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "medals",
+      "amount": 2000
+     }
+    ],
+    "itemId": "35",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Pedra Lendária",
+    "active": true,
+    "rewardAmount": 50,
+    "description": "Material avançado para ninjas 5E+3.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   }
+  ],
+  "purchasedItems": [],
+  "refreshCount": 0,
+  "refreshCost": 100
+ }
+}

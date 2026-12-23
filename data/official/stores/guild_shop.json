@@ -1,0 +1,161 @@
+{
+ "_source": "MEDIDO captura 381_A6_GET_store_guild_shop_state.json (ninja-api 3.3.2) verbatim",
+ "state": {
+  "storeId": "guild_shop",
+  "selectedItems": [
+   {
+    "itemId": "139",
+    "itemType": "itemdata",
+    "name": "Magatama nível 1",
+    "description": "Usado para elevar equipamentos de 4★ para 4+1★",
+    "costs": [
+     {
+      "currency": "contribution",
+      "amount": 500
+     }
+    ],
+    "active": true,
+    "rewardAmount": 1,
+    "unlockLevel": 1,
+    "updatedAt": "2026-11-30T04:54:57.515Z"
+   },
+   {
+    "itemId": "3131",
+    "itemType": "itemdata",
+    "name": "Pergaminho de Renomear Aldeia",
+    "description": "Permite ao líder trocar o nome da aldeia (1 troca a cada 30 dias).",
+    "costs": [
+     {
+      "currency": "contribution",
+      "amount": 50000
+     }
+    ],
+    "active": true,
+    "rewardAmount": 1,
+    "limit": 1,
+    "unlockLevel": 1,
+    "updatedAt": "2026-11-30T04:54:58.113Z",
+    "currentUsage": 0
+   },
+   {
+    "itemId": "140",
+    "itemType": "itemdata",
+    "name": "Magatama nível 2",
+    "description": "Usado para elevar equipamentos de 4+1★ para 4+2★",
+    "costs": [
+     {
+      "currency": "contribution",
+      "amount": 800
+     }
+    ],
+    "active": true,
+    "rewardAmount": 1,
+    "unlockLevel": 2,
+    "updatedAt": "2026-11-30T04:54:57.641Z"
+   },
+   {
+    "itemId": "141",
+    "itemType": "itemdata",
+    "name": "Magatama nível 3",
+    "description": "Usado para elevar equipamentos de 4+2★ para 5★",
+    "costs": [
+     {
+      "currency": "contribution",
+      "amount": 1200
+     }
+    ],
+    "active": true,
+    "rewardAmount": 1,
+    "unlockLevel": 3,
+    "updatedAt": "2026-11-30T04:54:57.717Z"
+   },
+   {
+    "itemId": "35",
+    "itemType": "itemdata",
+    "name": "Pedra Lendária",
+    "description": "Usada para elevar ninjas de 5+3★ para 6★",
+    "costs": [
+     {
+      "currency": "contribution",
+      "amount": 150
+     }
+    ],
+    "active": true,
+    "rewardAmount": 10,
+    "limit": 3,
+    "unlockLevel": 4,
+    "updatedAt": "2026-11-30T04:54:58.042Z",
+    "currentUsage": 0
+   },
+   {
+    "itemId": "142",
+    "itemType": "itemdata",
+    "name": "Magatama nível 4",
+    "description": "Usado para elevar equipamentos de 5★ para 5+1★",
+    "costs": [
+     {
+      "currency": "contribution",
+      "amount": 1400
+     }
+    ],
+    "active": true,
+    "rewardAmount": 1,
+    "unlockLevel": 4,
+    "updatedAt": "2026-11-30T04:54:57.787Z"
+   },
+   {
+    "itemId": "143",
+    "itemType": "itemdata",
+    "name": "Magatama nível 5",
+    "description": "Usado para elevar equipamentos de 5+1★ para 5+2★",
+    "costs": [
+     {
+      "currency": "contribution",
+      "amount": 1800
+     }
+    ],
+    "active": true,
+    "rewardAmount": 1,
+    "unlockLevel": 5,
+    "updatedAt": "2026-11-30T04:54:57.863Z"
+   },
+   {
+    "itemId": "144",
+    "itemType": "itemdata",
+    "name": "Magatama nível 6",
+    "description": "Usado para elevar equipamentos de 5+2★ para 5+3★",
+    "costs": [
+     {
+      "currency": "contribution",
+      "amount": 2000
+     }
+    ],
+    "active": true,
+    "rewardAmount": 1,
+    "unlockLevel": 6,
+    "updatedAt": "2026-11-30T04:54:57.923Z"
+   },
+   {
+    "itemId": "145",
+    "itemType": "itemdata",
+    "name": "Magatama nível 7",
+    "description": "Usado para elevar equipamentos de 5+3★ para 6★",
+    "costs": [
+     {
+      "currency": "contribution",
+      "amount": 2300
+     }
+    ],
+    "active": true,
+    "rewardAmount": 1,
+    "unlockLevel": 7,
+    "updatedAt": "2026-11-30T04:54:57.987Z"
+   }
+  ],
+  "purchasedItems": [],
+  "refreshCount": 0,
+  "guildDiscountPercent": 0,
+  "guildShopLevel": 0,
+  "contributionBalance": 0
+ }
+}

@@ -1,0 +1,125 @@
+{
+ "_source": "MEDIDO captura 384_A6_GET_store_ShopSurvival_state.json (ninja-api 3.3.2) verbatim",
+ "state": {
+  "storeId": "ShopSurvival",
+  "selectedItems": [
+   {
+    "costs": [
+     {
+      "currency": "3",
+      "amount": 200
+     }
+    ],
+    "itemId": "3038",
+    "itemType": "itemdata",
+    "limit": 1,
+    "active": true,
+    "rewardAmount": 10,
+    "fragmentPool": true,
+    "name": "Guy",
+    "updatedAt": "2026-09-23T02:42:50.594Z",
+    "description": "A chama da juventude nunca se apaga!"
+   },
+   {
+    "costs": [
+     {
+      "currency": "3",
+      "amount": 200
+     }
+    ],
+    "itemId": "3080",
+    "itemType": "itemdata",
+    "fragmentPool": true,
+    "limit": 1,
+    "name": "Mu",
+    "active": true,
+    "updatedAt": "2026-09-23T02:42:50.594Z",
+    "description": "Você não vê, mas ele já chegou.",
+    "rewardAmount": 7
+   },
+   {
+    "costs": [
+     {
+      "currency": "3",
+      "amount": 250
+     }
+    ],
+    "itemId": "169",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Certificado de Armadura de 4E +1",
+    "active": true,
+    "rewardAmount": 1,
+    "description": "Necessário para elevar equipamentos até 4E +1.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "3",
+      "amount": 400
+     }
+    ],
+    "itemId": "172",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Certificado de Armadura de 5E +1",
+    "active": true,
+    "rewardAmount": 1,
+    "description": "Necessário para elevar equipamentos até 5E +1.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "3",
+      "amount": 350
+     }
+    ],
+    "itemId": "171",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Certificado de Armadura de 5E",
+    "active": true,
+    "rewardAmount": 1,
+    "description": "Necessário para elevar equipamentos até 5E.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "3",
+      "amount": 100
+     }
+    ],
+    "itemId": "11",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Token Besta",
+    "active": true,
+    "rewardAmount": 2,
+    "description": "Material avançado da Fronteira Secreta.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "3",
+      "amount": 50
+     }
+    ],
+    "itemId": "301",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Sushi",
+    "active": true,
+    "rewardAmount": 3,
+    "description": "Dá 2500 de EXP.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   }
+  ],
+  "purchasedItems": [],
+  "refreshCount": 0,
+  "refreshCost": 100
+ }
+}

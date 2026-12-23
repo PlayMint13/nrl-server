@@ -1,0 +1,163 @@
+{
+ "_source": "MEDIDO captura 383_A6_GET_store_tower_shop_state.json (ninja-api 3.3.2) verbatim",
+ "state": {
+  "storeId": "tower_shop",
+  "selectedItems": [
+   {
+    "itemId": "3100",
+    "itemType": "itemdata",
+    "name": "Kurama-Naruto",
+    "description": "Nove caudas de chakra a seu favor. Sintetize o Kurama-Naruto.",
+    "costs": [
+     {
+      "currency": "3108",
+      "amount": 60
+     }
+    ],
+    "active": true,
+    "limit": 1,
+    "rewardAmount": 3,
+    "order": 1,
+    "updatedAt": "2026-10-05T01:54:15.637Z"
+   },
+   {
+    "description": "Suprima o poder da besta de cauda. Sintetize o Yamato da Floresta.",
+    "itemId": "3106",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Yamato da Floresta",
+    "order": 9,
+    "rewardAmount": 3,
+    "costs": [
+     {
+      "amount": 60,
+      "currency": "3108"
+     }
+    ],
+    "active": true
+   },
+   {
+    "itemId": "skin_6058_party",
+    "name": "Jiraiya Festeiro",
+    "description": "Skin do Jiraiya, o Herói. Só visual.",
+    "order": 7,
+    "itemType": "cosmetic",
+    "costs": [
+     {
+      "currency": "3108",
+      "amount": 900
+     }
+    ],
+    "active": true,
+    "limit": 1,
+    "rewardAmount": 1,
+    "updatedAt": "2026-10-10T19:54:02.121Z"
+   },
+   {
+    "itemId": "skin_6098_party",
+    "name": "Tsunade Festeira",
+    "description": "Skin da Tsunade Byakugou. Só visual.",
+    "order": 8,
+    "itemType": "cosmetic",
+    "costs": [
+     {
+      "currency": "3108",
+      "amount": 900
+     }
+    ],
+    "active": true,
+    "limit": 1,
+    "rewardAmount": 1,
+    "updatedAt": "2026-10-10T19:54:02.121Z"
+   },
+   {
+    "itemId": "10",
+    "itemType": "itemdata",
+    "name": "Pedra De Cristal",
+    "description": "Material avançado para evoluir Bestas.",
+    "costs": [
+     {
+      "currency": "3108",
+      "amount": 30
+     }
+    ],
+    "active": true,
+    "limit": 1,
+    "rewardAmount": 5,
+    "order": 4,
+    "updatedAt": "2026-10-05T01:54:15.637Z"
+   },
+   {
+    "itemId": "11",
+    "itemType": "itemdata",
+    "name": "Token Besta",
+    "description": "Material avançado da Fronteira Secreta.",
+    "costs": [
+     {
+      "currency": "3108",
+      "amount": 30
+     }
+    ],
+    "active": true,
+    "limit": 1,
+    "rewardAmount": 2,
+    "order": 5,
+    "updatedAt": "2026-10-05T01:54:15.637Z"
+   },
+   {
+    "itemId": "301",
+    "itemType": "itemdata",
+    "name": "Sushi",
+    "description": "Dá 2500 de EXP.",
+    "costs": [
+     {
+      "currency": "3108",
+      "amount": 25
+     }
+    ],
+    "active": true,
+    "limit": 1,
+    "rewardAmount": 3,
+    "order": 3,
+    "updatedAt": "2026-10-05T01:54:15.637Z"
+   },
+   {
+    "itemId": "302",
+    "itemType": "itemdata",
+    "name": "Niguiri",
+    "description": "Dá 1000 de EXP.",
+    "costs": [
+     {
+      "currency": "3108",
+      "amount": 15
+     }
+    ],
+    "active": true,
+    "limit": 1,
+    "rewardAmount": 5,
+    "order": 2,
+    "updatedAt": "2026-10-05T01:54:15.637Z"
+   },
+   {
+    "itemId": "35",
+    "itemType": "itemdata",
+    "name": "Pedra Lendária",
+    "description": "Material avançado para ninjas 5E+3.",
+    "costs": [
+     {
+      "currency": "3108",
+      "amount": 60
+     }
+    ],
+    "active": true,
+    "limit": 1,
+    "rewardAmount": 10,
+    "order": 6,
+    "updatedAt": "2026-10-05T01:54:15.637Z"
+   }
+  ],
+  "purchasedItems": [],
+  "refreshCount": 0,
+  "refreshCost": 100
+ }
+}

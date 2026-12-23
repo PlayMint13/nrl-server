@@ -1,0 +1,101 @@
+{
+ "_source": "MEDIDO captura 394_A6_GET_store_StoreVipConfig_state.json (ninja-api 3.3.2) verbatim",
+ "state": {
+  "storeId": "StoreVipConfig",
+  "selectedItems": [
+   {
+    "costs": [
+     {
+      "currency": "gold",
+      "amount": 0
+     }
+    ],
+    "itemId": "300_2",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Estátua de ouro sapo",
+    "active": true,
+    "rewardAmount": 1,
+    "updatedAt": "2026-10-05T03:01:46.254Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "gold",
+      "amount": 99
+     }
+    ],
+    "itemId": "17_6",
+    "itemType": "itemchestdata",
+    "limit": 1,
+    "name": "Baú de Runas",
+    "active": true,
+    "rewardAmount": 1,
+    "updatedAt": "2026-10-05T03:01:46.594Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "gold",
+      "amount": 99
+     }
+    ],
+    "itemId": "10_5",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Pedra da Alma",
+    "active": true,
+    "rewardAmount": 10,
+    "updatedAt": "2026-10-05T03:01:46.484Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "gold",
+      "amount": 50
+     }
+    ],
+    "itemId": "300_3",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Estátua de ouro sapo",
+    "active": true,
+    "rewardAmount": 5,
+    "updatedAt": "2026-10-05T03:01:46.322Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "gold",
+      "amount": 1500
+     }
+    ],
+    "itemId": "35_7",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Pedra Lendária",
+    "active": true,
+    "rewardAmount": 500,
+    "updatedAt": "2026-10-05T03:01:46.669Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "gold",
+      "amount": 99
+     }
+    ],
+    "itemId": "80_4",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Recarregue seu vigor e continue sua jornada!",
+    "active": true,
+    "rewardAmount": 240,
+    "updatedAt": "2026-10-05T03:01:46.419Z"
+   }
+  ],
+  "purchasedItems": [],
+  "refreshCount": 0,
+  "vipDiscountPercent": 0
+ }
+}

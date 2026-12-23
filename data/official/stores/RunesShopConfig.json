@@ -1,0 +1,146 @@
+{
+ "_source": "MEDIDO captura 385_A6_GET_store_RunesShopConfig_state.json (ninja-api 3.3.2) verbatim",
+ "state": {
+  "storeId": "RunesShopConfig",
+  "selectedItems": [
+   {
+    "costs": [
+     {
+      "currency": "gold",
+      "amount": 25
+     }
+    ],
+    "itemId": "25",
+    "itemType": "itemdata",
+    "name": "Picareta de Diamante",
+    "active": true,
+    "rewardAmount": 1,
+    "updatedAt": "2026-09-23T16:21:04.442Z",
+    "limit": 999999,
+    "description": "Abre um slot extra de runa no equipamento.",
+    "currentUsage": 0
+   },
+   {
+    "costs": [
+     {
+      "currency": "gold",
+      "amount": 20
+     }
+    ],
+    "itemId": "RuneA-1",
+    "itemType": "rune",
+    "name": "Armadura Nível 1",
+    "active": true,
+    "rewardAmount": 1,
+    "limit": 999999,
+    "description": "Aumenta a armadura, reduzindo o dano recebido.",
+    "updatedAt": "2026-09-23T16:21:04.442Z",
+    "currentUsage": 0
+   },
+   {
+    "costs": [
+     {
+      "currency": "gold",
+      "amount": 20
+     }
+    ],
+    "itemId": "RuneC-1",
+    "itemType": "rune",
+    "name": "Crítico Nível 1",
+    "active": true,
+    "rewardAmount": 1,
+    "limit": 999999,
+    "description": "Aumenta a chance de acertar um golpe crítico.",
+    "updatedAt": "2026-09-23T16:21:04.442Z",
+    "currentUsage": 0
+   },
+   {
+    "costs": [
+     {
+      "currency": "gold",
+      "amount": 20
+     }
+    ],
+    "itemId": "RuneD-1",
+    "itemType": "rune",
+    "name": "Durabilidade Nível 1",
+    "active": true,
+    "rewardAmount": 1,
+    "limit": 999999,
+    "description": "Reduz a chance de sofrer um golpe crítico.",
+    "updatedAt": "2026-09-23T16:21:04.442Z",
+    "currentUsage": 0
+   },
+   {
+    "costs": [
+     {
+      "currency": "gold",
+      "amount": 20
+     }
+    ],
+    "itemId": "RuneE-1",
+    "itemType": "rune",
+    "name": "Evasão Nível 1",
+    "active": true,
+    "rewardAmount": 1,
+    "limit": 999999,
+    "description": "Aumenta a chance de esquivar dos golpes inimigos.",
+    "updatedAt": "2026-09-23T16:21:04.442Z",
+    "currentUsage": 0
+   },
+   {
+    "costs": [
+     {
+      "currency": "gold",
+      "amount": 20
+     }
+    ],
+    "itemId": "RuneHP-1",
+    "itemType": "rune",
+    "name": "Hp Nível 1",
+    "active": true,
+    "rewardAmount": 1,
+    "limit": 999999,
+    "description": "Aumenta os pontos de vida do personagem.",
+    "updatedAt": "2026-09-23T16:21:04.442Z",
+    "currentUsage": 0
+   },
+   {
+    "costs": [
+     {
+      "currency": "gold",
+      "amount": 20
+     }
+    ],
+    "itemId": "RuneP-1",
+    "itemType": "rune",
+    "name": "Precisão Nível 1",
+    "active": true,
+    "rewardAmount": 1,
+    "limit": 999999,
+    "description": "Aumenta a chance de acertar os ataques no inimigo.",
+    "updatedAt": "2026-09-23T16:21:04.442Z",
+    "currentUsage": 0
+   },
+   {
+    "costs": [
+     {
+      "currency": "gold",
+      "amount": 20
+     }
+    ],
+    "itemId": "RuneSep-1",
+    "itemType": "rune",
+    "name": "Penetração Nível 1",
+    "active": true,
+    "rewardAmount": 1,
+    "limit": 999999,
+    "description": "Reduz a armadura do alvo, aumentando o dano causado.",
+    "updatedAt": "2026-09-23T16:21:04.442Z",
+    "currentUsage": 0
+   }
+  ],
+  "purchasedItems": [],
+  "refreshCount": 0
+ }
+}

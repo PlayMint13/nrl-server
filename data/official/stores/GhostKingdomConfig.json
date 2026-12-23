@@ -1,0 +1,125 @@
+{
+ "_source": "MEDIDO captura 393_A6_GET_store_GhostKingdomConfig_state.json (ninja-api 3.3.2) verbatim",
+ "state": {
+  "storeId": "GhostKingdomConfig",
+  "selectedItems": [
+   {
+    "costs": [
+     {
+      "currency": "lua",
+      "amount": 2000
+     }
+    ],
+    "itemId": "3078",
+    "itemType": "itemdata",
+    "fragmentPool": true,
+    "limit": 1,
+    "name": "Yugito",
+    "active": true,
+    "updatedAt": "2026-09-23T02:42:50.594Z",
+    "description": "Sete vidas e duas caudas.",
+    "rewardAmount": 5
+   },
+   {
+    "costs": [
+     {
+      "currency": "lua",
+      "amount": 2000
+     }
+    ],
+    "itemId": "3088",
+    "itemType": "itemdata",
+    "fragmentPool": true,
+    "limit": 1,
+    "name": "Zetsu",
+    "active": true,
+    "updatedAt": "2026-09-23T02:42:50.594Z",
+    "description": "Metade branca, metade preta, fofoca inteira.",
+    "rewardAmount": 5
+   },
+   {
+    "costs": [
+     {
+      "currency": "lua",
+      "amount": 2500
+     }
+    ],
+    "itemId": "136",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Tábua de Madeira de Lei de Runas",
+    "active": true,
+    "rewardAmount": 5,
+    "description": "Necessário para elevar equipamentos até 5E +2.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "lua",
+      "amount": 625
+     }
+    ],
+    "itemId": "132",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Ripa de Cortiça de Runas",
+    "active": true,
+    "rewardAmount": 5,
+    "description": "Necessário para elevar equipamentos até 4E +2.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "lua",
+      "amount": 1500
+     }
+    ],
+    "itemId": "134",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Tábua de Madeira de Runa",
+    "active": true,
+    "rewardAmount": 5,
+    "description": "Necessário para elevar equipamentos até 5E +1.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "lua",
+      "amount": 750
+     }
+    ],
+    "itemId": "116",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Tecido de Poliester",
+    "active": true,
+    "rewardAmount": 5,
+    "description": "Necessário para elevar equipamentos até 5E.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   },
+   {
+    "costs": [
+     {
+      "currency": "lua",
+      "amount": 1000
+     }
+    ],
+    "itemId": "10",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Pedra da Alma",
+    "active": true,
+    "rewardAmount": 5,
+    "description": "Material avançado para evoluir Bestas.",
+    "updatedAt": "2026-09-23T02:42:50.594Z"
+   }
+  ],
+  "purchasedItems": [],
+  "refreshCount": 0,
+  "refreshCost": 100
+ }
+}

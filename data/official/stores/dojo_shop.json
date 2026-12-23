@@ -1,0 +1,125 @@
+{
+ "_source": "MEDIDO captura 380_A6_GET_store_dojo_shop_state.json (ninja-api 3.3.2) verbatim",
+ "state": {
+  "storeId": "dojo_shop",
+  "selectedItems": [
+   {
+    "costs": [
+     {
+      "currency": "3039",
+      "amount": 2000
+     }
+    ],
+    "itemId": "3077",
+    "itemType": "itemdata",
+    "fragmentPool": true,
+    "limit": 1,
+    "name": "Han",
+    "active": true,
+    "updatedAt": "2026-09-23T02:42:50.594Z",
+    "description": "Vapor de sobra, paciência nenhuma.",
+    "rewardAmount": 7
+   },
+   {
+    "costs": [
+     {
+      "currency": "3039",
+      "amount": 2000
+     }
+    ],
+    "itemId": "3044",
+    "itemType": "itemdata",
+    "limit": 1,
+    "name": "Suigetsu Hidrificação",
+    "active": true,
+    "fragmentPool": true,
+    "updatedAt": "2026-09-23T02:42:50.594Z",
+    "description": "Ninguém sabe, mas a água sou eu.",
+    "rewardAmount": 7
+   },
+   {
+    "itemId": "3047",
+    "itemType": "itemdata",
+    "name": "Essencia Matatabi",
+    "active": true,
+    "costs": [
+     {
+      "amount": 500,
+      "currency": "3039"
+     }
+    ],
+    "limit": 1,
+    "rewardAmount": 5,
+    "updatedAt": "2026-09-23T02:42:50.594Z",
+    "description": "Treina habilidades de ninjas. Chance de crítico 2x e 5x."
+   },
+   {
+    "itemId": "3048",
+    "itemType": "itemdata",
+    "name": "Essencia Isobu",
+    "active": true,
+    "costs": [
+     {
+      "currency": "3039",
+      "amount": 500
+     }
+    ],
+    "limit": 1,
+    "rewardAmount": 5,
+    "updatedAt": "2026-09-23T02:42:50.594Z",
+    "description": "Treina habilidades de ninjas. Chance de crítico 2x e 5x."
+   },
+   {
+    "itemId": "3049",
+    "itemType": "itemdata",
+    "name": "Essencia Son Goku",
+    "active": true,
+    "limit": 1,
+    "rewardAmount": 5,
+    "costs": [
+     {
+      "amount": 500,
+      "currency": "3039"
+     }
+    ],
+    "updatedAt": "2026-09-23T02:42:50.594Z",
+    "description": "Treina habilidades de ninjas Chance de crítico 2x e 5x."
+   },
+   {
+    "itemId": "3050",
+    "itemType": "itemdata",
+    "name": "Essencia Kokuo",
+    "active": true,
+    "costs": [
+     {
+      "currency": "3039",
+      "amount": 500
+     }
+    ],
+    "rewardAmount": 5,
+    "limit": 1,
+    "updatedAt": "2026-09-23T02:42:50.594Z",
+    "description": "Treina habilidades de ninjas Chance de crítico 2x e 5x."
+   },
+   {
+    "itemId": "3051",
+    "itemType": "itemdata",
+    "name": "Essencia Chomei",
+    "active": true,
+    "limit": 1,
+    "rewardAmount": 5,
+    "costs": [
+     {
+      "currency": "3039",
+      "amount": 500
+     }
+    ],
+    "updatedAt": "2026-09-23T02:42:50.594Z",
+    "description": "Treina habilidades de ninjas Chance de crítico 2x e 5x."
+   }
+  ],
+  "purchasedItems": [],
+  "refreshCount": 0,
+  "refreshCost": 100
+ }
+}
