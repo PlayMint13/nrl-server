@@ -1,0 +1,6 @@
+{
+  "_source": "FORMULA MEDIDA do binario (BagExpandManager.CalcularCusto @0x288665C: custo = soma de purchaseCosts[clamp(slotsComprados+i,0,len-1)] para i em [0,quantidade), em gold). Os VALORES do array purchaseCosts NAO estao no binario: o cliente os carrega do servidor oficial via GET /api/daily-limits/panel/bag_expansion/summary -> PanelSummaryResponse.purchaseCosts[] (Fonte C, nao capturado). Os numeros abaixo sao ESCOLHIDOS PELO DONO (nao-oficiais) so pra destravar; edite baseGold/stepGold/maxExtraSlots, ou cole um 'purchaseCosts' explicito capturado do servidor oficial.",
+  "baseGold": 100000,
+  "stepGold": 100000,
+  "maxExtraSlots": 30
+}

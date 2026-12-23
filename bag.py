@@ -154,11 +154,66 @@ async def bag_sell(request: Request):
                                       "soldItems": sold}, "error": None}
 
 
-# ---- expansao de mochila (custo NAO MEDIDO) ------------------------------------
+# ---- expansao de mochila -------------------------------------------------------
+# FORMULA MEDIDA (BagExpandManager.CalcularCusto @0x288665C):
+#   custo(slotsComprados, quantidade) = soma_{i=0}^{qtd-1} purchaseCosts[clamp(slotsComprados+i, 0, len-1)]
+#   em gold. O array purchaseCosts NAO esta no binario: o cliente o carrega via
+#   GET /api/daily-limits/panel/bag_expansion/summary -> PanelSummaryResponse.purchaseCosts[]
+#   (Fonte C). Valores em data/official/bag_expansion.json (nao-oficiais; ver _source la).
+
+def _bag_expansion_cfg():
+    try:
+        return json.loads((_DATA / "bag_expansion.json").read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _purchase_costs():
+    """Array de custos indexado por slots extras ja comprados. Se houver 'purchaseCosts'
+    explicito na config (ex.: captura oficial), usa verbatim; senao gera de base/step."""
+    cfg = _bag_expansion_cfg()
+    explicit = cfg.get("purchaseCosts")
+    if isinstance(explicit, list) and explicit:
+        return [int(x) for x in explicit]
+    base = int(cfg.get("baseGold") or 0)
+    step = int(cfg.get("stepGold") or 0)
+    n = int(cfg.get("maxExtraSlots") or 0)
+    return [base + i * step for i in range(n)] if (base > 0 and n > 0) else []
+
+
+def _calc_cost(bought, quantity, costs):
+    """Replica CalcularCusto: clamp do indice no ultimo elemento."""
+    if quantity < 1 or not costs:
+        return 0
+    last = len(costs) - 1
+    total = 0
+    for i in range(quantity):
+        idx = bought + i
+        idx = 0 if idx < 0 else (last if idx > last else idx)
+        total += int(costs[idx])
+    return total
+
+
+@router.get("/api/daily-limits/panel/bag_expansion/summary")   # PanelSummaryResponse
+def bag_expansion_panel(request: Request):
+    from main import load
+    u = find_user_loose(load(), request)
+    bought = int((u or {}).get("bagSlots") or 0)
+    costs = _purchase_costs()
+    limit = len(costs)
+    can_purchase = bought < limit
+    next_cost = _calc_cost(bought, 1, costs) if can_purchase else 0
+    return {"freeLimit": 0, "freeUsed": 0,
+            "paidPurchased": bought, "paidPurchaseLimit": limit, "paidUsed": bought,
+            "totalAvailable": max(limit - bought, 0),
+            "canConsume": False, "canPurchase": can_purchase,
+            "nextResetAt": None, "nextPurchaseCost": next_cost,
+            "purchaseCosts": costs}
+
 
 @router.post("/api/bag/expand-slots")      # ExpandBagSlotsResponse
 async def bag_expand(request: Request):
-    from main import load
+    from main import load, save
     try:
         body = await request.json()
     except Exception:
@@ -166,11 +221,45 @@ async def bag_expand(request: Request):
     body = body if isinstance(body, dict) else {}
     db = load()
     u = find_user_loose(db, request)
+
+    def _fail(err, uu=u):
+        extra, max_slots = _slots(uu)
+        return {"success": False,
+                "data": {"goldSpent": 0, "currentGold": int((uu or {}).get("gold") or 0),
+                         "slotsBag": extra, "maxSlots": max_slots},
+                "error": err}
+
+    if u is None:
+        return _fail("USER_NOT_FOUND")
+    try:
+        quantity = int(body.get("quantity") or 1)
+    except (TypeError, ValueError):
+        quantity = 1
+    if quantity < 1:
+        return _fail("VALIDATION_ERROR")
+
+    costs = _purchase_costs()
+    if not costs:
+        return _fail("BAG_EXPANSION_COST_NOT_MEASURED")
+
+    bought = int(u.get("bagSlots") or 0)
+    limit = len(costs)
+    if bought + quantity > limit:
+        return _fail("BAG_EXPANSION_LIMIT_REACHED")
+
+    cost = _calc_cost(bought, quantity, costs)
+    gold = int(u.get("gold") or 0)
+    if gold < cost:
+        return _fail("INSUFFICIENT_GOLD")
+
+    u["gold"] = gold - cost
+    u["bagSlots"] = bought + quantity
+    save(db)
     extra, max_slots = _slots(u)
-    return {"success": False,
-            "data": {"goldSpent": 0, "currentGold": int((u or {}).get("gold") or 0),
+    return {"success": True,
+            "data": {"goldSpent": cost, "currentGold": int(u["gold"]),
                      "slotsBag": extra, "maxSlots": max_slots},
-            "error": "BAG_EXPANSION_COST_NOT_MEASURED"}
+            "error": None}
 
 
 # ---- credito de itens ----------------------------------------------------------
