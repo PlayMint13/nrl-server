@@ -374,15 +374,63 @@ async def quest_claim_all(request: Request):
 
 @router.post("/api/rewards/daily-bag/claim")
 async def daily_bag_claim(request: Request):
-    # MEDIDO: depende de progresso de missoes do dia -> erro oficial quando bloqueado.
-    return {"success": False, "code": "DAILY_BAG_LOCKED",
-            "error": "Complete mais missões de hoje para abrir este baú."}
+    # MEDIDO A9: {txnId, bagId}. Baus 0,1,2; so bag 1 teve reward capturado ([310,50]).
+    # Bags sem reward medido vem LOCKED (honesto). 1x/dia por bagId.
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    bag_id = str(body.get("bagId") if body.get("bagId") is not None else "")
+    cfg = _DAILY.get("daily-bag") or {}
+    bags = cfg.get("bags") or {}
+    max_bag = int(cfg.get("maxBagId") or 2)
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "rewards": [], "error": "USER_NOT_FOUND"}
+    if not bag_id.isdigit() or int(bag_id) > max_bag:
+        return {"success": False, "code": "BAG_NOT_FOUND",
+                "error": f"Bag {bag_id} não encontrada na config do catalog"}
+    st = _state(u)
+    claimed = st.setdefault("dailyBagsClaimed", {})
+    if claimed.get(bag_id) == today_utc():
+        return {"success": False, "code": "ALREADY_CLAIMED", "error": f"Bag {bag_id} já coletada hoje."}
+    if bag_id not in bags:
+        # bau real mas sem reward medido (gated por missoes) -> erro oficial
+        return {"success": False, "code": "DAILY_BAG_LOCKED",
+                "error": "Complete mais missões de hoje para abrir este baú."}
+    out = []
+    for r in bags[bag_id]:
+        iid = str(r.get("itemId")); amt = int(r.get("amount") or 0)
+        bag_add(u, iid, amt); out.append({"itemId": iid, "amount": amt})
+    claimed[bag_id] = today_utc()
+    save(db)
+    return {"success": True, "rewards": out}
 
 
 @router.post("/api/rewards/daily-silver/claim")
 async def daily_silver_claim(request: Request):
-    # MEDIDO: veio version-gated no oficial.
-    return {"success": False, "error": "Atualize o jogo para continuar agitando a árvore."}
+    # MEDIDO A10: silver (311) aleatorio ~10000-20000, critico ~8x. 1x/dia.
+    import random as _r
+    from main import load, save
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "rewards": [], "error": "USER_NOT_FOUND"}
+    st = _state(u)
+    if st.get("dailySilverDate") == today_utc():
+        return {"success": False, "rewards": [], "error": "ALREADY_CLAIMED"}
+    cfg = _DAILY.get("daily-silver") or {}
+    iid = str(cfg.get("itemId") or "311")
+    amt = _r.randint(int(cfg.get("min") or 10000), int(cfg.get("max") or 20000))
+    is_crit = _r.random() < float(cfg.get("critChance") or 0.25)
+    if is_crit:
+        amt = int(amt * float(cfg.get("critMult") or 8))
+    bag_add(u, iid, amt)
+    st["dailySilverDate"] = today_utc()
+    save(db)
+    return {"success": True, "rewards": [{"itemId": iid, "amount": amt}],
+            "isCritical": is_crit, "newGoldBalance": int(u.get("gold") or 0)}
 
 
 # ---- milestones MEDIDO (captura context GET milestones) ------------------------

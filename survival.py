@@ -47,13 +47,19 @@ def _bot_opponent(user, stage, today):
     picks = rng.sample(_CAT_IDS, min(size, len(_CAT_IDS)))
     leader = picks[0]
     ent = _CAT_BY_ID.get(leader) or {}
+    # opponentPower: MEDIDO (capturas A8) que oponentes NPC star-2 ficam na faixa ~10000-10600
+    # (stages iniciais vs "jogadores" vinham 0). Sem formula exata -> valor deterministico na
+    # faixa medida por (seed), escalado pela estrela. Aproximado (flag), nao a formula oficial.
+    star = float(ent.get("baseStar") or 2)
+    base = rng.randint(10000, 10600)             # faixa MEDIDA p/ star 2
+    power = int(base * (star / 2.0))             # escala por estrela (extrapolado > star2)
     return {
         "opponentUserId": "bot:%s:%d" % (today, stage),
         "opponentNickname": str(ent.get("name") or leader),
         "opponentIsLegendWin": False,
         "opponentIsAdm": False,
         "opponentNickColor": "#FFFFFF",
-        "opponentPower": 0,                      # NAO MEDIDO (formula de poder)
+        "opponentPower": power,                   # faixa medida (aproximado, nao formula oficial)
         "leaderID": leader,
         "leaderStar": str(ent.get("baseStar") or "2"),
         "_teamIds": picks,

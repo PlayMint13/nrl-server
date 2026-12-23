@@ -5,5 +5,7 @@
   "event-checkin": [{"itemId": "301", "amount": 2}, {"itemId": "300", "amount": 2}],
   "quadro-checkin": {"rewards": [{"itemId": "3040", "amount": 50}], "fortunaAmount": 0, "randomPoolSize": 25},
   "daily-selection": [{"itemId": "10", "amount": 5}, {"itemId": "10", "amount": 5}, {"itemId": "301", "amount": 1}],
-  "quest-claim-all": {"rewards": [{"itemId": "310", "amount": 50}, {"itemId": "311", "amount": 1000}, {"itemId": "80", "amount": 60}], "claimedQuests": ["daily-chest", "daily-biju-search", "daily-hinata"]}
+  "quest-claim-all": {"rewards": [{"itemId": "310", "amount": 50}, {"itemId": "311", "amount": 1000}, {"itemId": "80", "amount": 60}], "claimedQuests": ["daily-chest", "daily-biju-search", "daily-hinata"]},
+  "daily-bag": {"_note": "MEDIDO A9: 3 baus (0,1,2) por bagId; gated por missoes do dia. So bag 1 teve reward capturado limpo ([310,50]); 0 e 2 vieram LOCKED (DAILY_BAG_LOCKED, sem reward medido). bagId>=3 nao existe.", "bags": {"1": [{"itemId": "310", "amount": 50}]}, "maxBagId": 2},
+  "daily-silver": {"_note": "MEDIDO A10: silver (item 311) aleatorio ~10000-20000 (nao-critico: 10385,11747,19728), critico ~8x (156205). critChance/critMult estimados de poucas amostras (flag).", "itemId": "311", "min": 10000, "max": 20000, "critChance": 0.25, "critMult": 8}
 }
