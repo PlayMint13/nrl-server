@@ -312,3 +312,45 @@ async def nickname_change(request: Request):
     return {"success": True, "nickname": nk,
             "newGoldBalance": (u or {}).get("gold", 0) if u else 0,
             "error": None, "message": None}
+
+
+# ---- leader-skill/learn MEDIDO (captura A9) ------------------------------------
+# {characterUid} -> {success, characterUid, current:{skillId,name,level,levelLabel,
+#   attribute,amount,description}}. Sorteia 1 skill do catalogo (7) + 1 nivel. Sem custo
+#   na resposta. Distribuicao exata nao medida (1 amostra) -> uniforme (flag).
+import random as _ls_random
+try:
+    _LS_CAT = _json.loads((_P(__file__).parent / "data" / "official" / "leader_skill_catalog.json").read_text(encoding="utf-8"))
+    _LS_SKILLS = _LS_CAT.get("skills") if isinstance(_LS_CAT, dict) else _LS_CAT
+except Exception:
+    _LS_SKILLS = []
+
+
+@router.post("/api/leader-skill/learn")
+async def leader_skill_learn(request: Request):
+    from main import load, save, find_user as _fu
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    from common import find_user_loose as _ful
+    cuid = str(body.get("characterUid") or "")
+    db = load()
+    u = _ful(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    ch = next((c for c in u.get("characters", []) if c.get("uid") == cuid), None)
+    if ch is None:
+        return {"success": False, "error": "CHARACTER_NOT_FOUND"}
+    if not _LS_SKILLS:
+        return {"success": False, "error": "LEADER_SKILL_CATALOG_EMPTY"}
+    skill = _ls_random.choice(_LS_SKILLS)
+    lvl = _ls_random.choice(skill.get("levels") or [{}])
+    current = {"skillId": skill.get("id"), "name": skill.get("name"),
+               "level": lvl.get("level"), "levelLabel": lvl.get("label"),
+               "attribute": skill.get("attribute"), "amount": lvl.get("amount"),
+               "description": lvl.get("description")}
+    ch["leaderSkill"] = current
+    save(db)
+    return {"success": True, "characterUid": cuid, "current": current}
