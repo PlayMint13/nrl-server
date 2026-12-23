@@ -15,20 +15,103 @@ from common import find_user_loose, today_utc
 router = APIRouter()
 
 
-@router.get("/api/event-calendar/status")  # GetStatusAsync
-def event_calendar_status():
-    return {"Success": True, "Error": None, "Active": False, "Today": today_utc(),
-            "Calendar": None, "Progress": None}
+import json as __json
+from pathlib import Path as __P
+try:
+    _EVENT_CAL = __json.loads((__P(__file__).parent / "data" / "official" / "event_calendar.json").read_text(encoding="utf-8")).get("calendar") or {}
+except Exception:
+    _EVENT_CAL = {}
 
 
-@router.post("/api/event-calendar/claim")  # ClaimAsync(txnId)
+def _ec_active(cal):
+    sd, ed = cal.get("startDate"), cal.get("endDate")
+    t = today_utc()
+    return bool(sd and ed and sd <= t <= ed)
+
+
+def _ec_state(u):
+    st = u.get("eventCalendar")
+    if not isinstance(st, dict) or st.get("calendarId") != _EVENT_CAL.get("id"):
+        st = {"calendarId": _EVENT_CAL.get("id"), "collectedDays": 0, "lastCollectedDay": None, "txns": {}}
+        u["eventCalendar"] = st
+    st.setdefault("txns", {})
+    return st
+
+
+def _ec_progress(st):
+    total = len(_EVENT_CAL.get("days") or [])
+    collected = int(st.get("collectedDays") or 0)
+    return {"collectedDays": collected, "totalDays": total,
+            "lastCollectedDay": st.get("lastCollectedDay"),
+            "canClaimToday": _ec_active(_EVENT_CAL) and st.get("lastCollectedDay") != today_utc() and collected < total,
+            "completed": collected >= total}
+
+
+@router.get("/api/event-calendar/status")  # GetStatusAsync (MEDIDO)
+def event_calendar_status(request: Request):
+    from main import load
+    u = find_user_loose(load(), request)
+    st = _ec_state(u) if u else {"collectedDays": 0, "lastCollectedDay": None}
+    return {"success": True, "error": None, "active": _ec_active(_EVENT_CAL),
+            "today": today_utc(), "calendar": _EVENT_CAL, "progress": _ec_progress(st)}
+
+
+@router.post("/api/event-calendar/claim")  # ClaimAsync(txnId) (MEDIDO)
 async def event_calendar_claim(request: Request):
+    from main import load, save
+    from common import bag_add
     try:
-        await request.json()
+        body = await request.json()
     except Exception:
-        pass
-    return {"Success": False, "Code": None, "Error": "EVENT_CALENDAR_NOT_MEASURED",
-            "Day": 0, "Rewards": [], "Cosmetics": [], "Stickers": [], "Progress": None}
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "code": None, "error": "USER_NOT_FOUND",
+                "day": 0, "rewards": [], "cosmetics": [], "stickers": [], "progress": None}
+    if not _ec_active(_EVENT_CAL):
+        return {"success": False, "code": "EVENT_NOT_ACTIVE", "error": "O evento não está ativo.",
+                "day": 0, "rewards": [], "cosmetics": [], "stickers": [], "progress": _ec_progress(_ec_state(u))}
+
+    st = _ec_state(u)
+    txn = str(body.get("txnId") or "")
+    if txn and txn in st["txns"]:
+        return {**st["txns"][txn], "progress": _ec_progress(st)}
+    total = len(_EVENT_CAL.get("days") or [])
+    if int(st.get("collectedDays") or 0) >= total:
+        return {"success": False, "code": "ALL_CLAIMED", "error": "Tudo coletado.",
+                "day": 0, "rewards": [], "cosmetics": [], "stickers": [], "progress": _ec_progress(st)}
+    if st.get("lastCollectedDay") == today_utc():
+        return {"success": False, "code": "ALREADY_CLAIMED_TODAY", "error": "Já coletado hoje.",
+                "day": int(st["collectedDays"]), "rewards": [], "cosmetics": [], "stickers": [],
+                "progress": _ec_progress(st)}
+
+    day_num = int(st["collectedDays"]) + 1
+    day = (_EVENT_CAL.get("days") or [])[day_num - 1]
+    cosmetics_owned = u.setdefault("cosmetics", [])
+    rewards, cosmetics, stickers = [], [], []
+    for r in (day.get("rewards") or []):
+        kind = r.get("kind"); rtype = r.get("type")
+        if kind == "cosmetic" or rtype in ("frame", "avatar", "title"):
+            owned = r.get("itemId") in cosmetics_owned
+            if not owned:
+                cosmetics_owned.append(r.get("itemId"))
+            cosmetics.append({**r, "alreadyOwned": owned})
+        elif kind == "sticker" or rtype == "sticker":
+            stickers.append(r)
+        else:
+            bag_add(u, str(r.get("itemId")), int(r.get("amount") or 0))
+            rewards.append({"itemId": str(r.get("itemId")), "amount": int(r.get("amount") or 0)})
+
+    st["collectedDays"] = day_num
+    st["lastCollectedDay"] = today_utc()
+    result = {"success": True, "day": day_num, "rewards": rewards,
+              "cosmetics": cosmetics, "stickers": stickers}
+    if txn:
+        st["txns"][txn] = result
+    save(db)
+    return {**result, "progress": _ec_progress(st)}
 
 
 import json as _json

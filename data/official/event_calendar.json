@@ -1,0 +1,168 @@
+{
+ "_source": "MEDIDO captura context event-calendar/status (christmas_2026, 3.3.2) verbatim",
+ "calendar": {
+  "id": "christmas_2026",
+  "theme": "christmas",
+  "startDate": "2026-12-14",
+  "endDate": "2026-12-27",
+  "startsAt": "2026-12-14T03:00:00.000Z",
+  "endsAt": "2026-12-28T03:00:00.000Z",
+  "days": [
+   {
+    "day": 1,
+    "rewards": [
+     {
+      "itemId": "frame_christmas_2026_01",
+      "amount": 1,
+      "kind": "cosmetic",
+      "type": "frame",
+      "assetKey": "frame_christmas_2026_01",
+      "name": "Bengala Doce"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "rewards": [
+     {
+      "itemId": "sticker:christmas_1",
+      "amount": 1,
+      "kind": "sticker",
+      "stickerId": "christmas_1"
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "rewards": [
+     {
+      "itemId": "5016",
+      "amount": 1,
+      "kind": "item"
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "rewards": [
+     {
+      "itemId": "5014",
+      "amount": 50,
+      "kind": "item"
+     }
+    ]
+   },
+   {
+    "day": 5,
+    "rewards": [
+     {
+      "itemId": "skin_6079_christmas",
+      "amount": 1,
+      "kind": "cosmetic",
+      "type": "skin",
+      "assetKey": "skin_6079_christmas",
+      "name": "Karin Natalina"
+     }
+    ]
+   },
+   {
+    "day": 6,
+    "rewards": [
+     {
+      "itemId": "sticker:christmas_2",
+      "amount": 1,
+      "kind": "sticker",
+      "stickerId": "christmas_2"
+     }
+    ]
+   },
+   {
+    "day": 7,
+    "rewards": [
+     {
+      "itemId": "80",
+      "amount": 700,
+      "kind": "item"
+     }
+    ]
+   },
+   {
+    "day": 8,
+    "rewards": [
+     {
+      "itemId": "5015",
+      "amount": 50,
+      "kind": "item"
+     }
+    ]
+   },
+   {
+    "day": 9,
+    "rewards": [
+     {
+      "itemId": "5016",
+      "amount": 2,
+      "kind": "item"
+     }
+    ]
+   },
+   {
+    "day": 10,
+    "rewards": [
+     {
+      "itemId": "sticker:christmas_3",
+      "amount": 1,
+      "kind": "sticker",
+      "stickerId": "christmas_3"
+     }
+    ]
+   },
+   {
+    "day": 11,
+    "rewards": [
+     {
+      "itemId": "5016",
+      "amount": 5,
+      "kind": "item"
+     }
+    ]
+   },
+   {
+    "day": 12,
+    "rewards": [
+     {
+      "itemId": "13",
+      "amount": 1,
+      "kind": "item"
+     }
+    ]
+   },
+   {
+    "day": 13,
+    "rewards": [
+     {
+      "itemId": "skin_6065_christmas",
+      "amount": 1,
+      "kind": "cosmetic",
+      "type": "skin",
+      "assetKey": "skin_6065_christmas",
+      "name": "Sakura da Neve"
+     }
+    ]
+   },
+   {
+    "day": 14,
+    "rewards": [
+     {
+      "itemId": "banner_christmas_2026_01",
+      "amount": 1,
+      "kind": "cosmetic",
+      "type": "banner",
+      "assetKey": "banner_christmas_2026_01",
+      "name": "Natal na Aldeia da Folha"
+     }
+    ]
+   }
+  ]
+ }
+}
