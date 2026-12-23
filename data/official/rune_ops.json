@@ -1,0 +1,5 @@
+{
+  "_source": "MEDIDO de capturas oficiais A4 (ninja-api.nrlegends.com 3.3.2). UPGRADE (108/109 runes/upgrade): sintese 4x RuneX-N -> 1x RuneX-(N+1), SEM custo de moeda (resposta nao tem campo de custo; newSilver inalterado). consumedQuantity=4 por sintetizada (medido no nivel 3). CONVERT (072 runes/convert): RuneHP-3->RuneA-3 qty1 totalCost 64 gold; regras: mesmo nivel (026) e precisa possuir origem (055). Custo so medido no nivel 3=64. completedMilestones (recompensas de marco) NAO modelado -> [].",
+  "upgrade": {"consumePerSynth": 4},
+  "convert": {"costByLevel": {"3": 64}, "costHypothesis": "4**level (encaixa no unico ponto nivel3=64; NAO confirmado)"}
+}
