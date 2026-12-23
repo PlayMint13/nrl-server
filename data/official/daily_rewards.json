@@ -1,0 +1,9 @@
+{
+  "_source": "MEDIDO capturas context rewards/*/claim (ninja-api 3.3.2). Grants fixos medidos. daily-selection e quest-claim-all sao AMOSTRAS (pool/estado variavel, 1 captura) - usadas como grant fixo (flag). daily-bag (DAILY_BAG_LOCKED, exige missoes) e daily-silver (version-gated) so vieram com erro.",
+  "daily-chest": [{"itemId": "302", "amount": 1}],
+  "daily-exp": [{"itemId": "80", "amount": 240}],
+  "event-checkin": [{"itemId": "301", "amount": 2}, {"itemId": "300", "amount": 2}],
+  "quadro-checkin": {"rewards": [{"itemId": "3040", "amount": 50}], "fortunaAmount": 0, "randomPoolSize": 25},
+  "daily-selection": [{"itemId": "10", "amount": 5}, {"itemId": "10", "amount": 5}, {"itemId": "301", "amount": 1}],
+  "quest-claim-all": {"rewards": [{"itemId": "310", "amount": 50}, {"itemId": "311", "amount": 1000}, {"itemId": "80", "amount": 60}], "claimedQuests": ["daily-chest", "daily-biju-search", "daily-hinata"]}
+}

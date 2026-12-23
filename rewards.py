@@ -267,3 +267,128 @@ async def survival_claim_all(request: Request):
     save(db)
     return claim_response(True, rewards=rewards, claimedStages=sorted(claimed),
                           newGoldBalance=int(u.get("gold") or 0))
+
+
+# ---- coletas diarias MEDIDAS (capturas context rewards/*/claim) ----------------
+_DAILY = _cfg("daily_rewards.json", {})
+
+
+def _simple_daily(u, state_key, rewards):
+    """Coleta 1x/dia: concede rewards na mochila, gating por data. (ok, rewards_out)."""
+    st = _state(u)
+    if st.get(state_key) == today_utc():
+        return False, []
+    out = []
+    for r in rewards:
+        iid = str(r.get("itemId")); amt = int(r.get("amount") or 0)
+        bag_add(u, iid, amt)
+        out.append({"itemId": iid, "amount": amt})
+    st[state_key] = today_utc()
+    return True, out
+
+
+@router.post("/api/rewards/daily-chest/claim")
+async def daily_chest_claim(request: Request):
+    from main import load, save
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "rewards": [], "error": "USER_NOT_FOUND"}
+    ok, out = _simple_daily(u, "dailyChestDate", _DAILY.get("daily-chest") or [])
+    if not ok:
+        return {"success": False, "rewards": [], "error": "ALREADY_CLAIMED"}
+    save(db)
+    return {"success": True, "rewards": out}
+
+
+@router.post("/api/rewards/daily-exp/claim")
+async def daily_exp_claim(request: Request):
+    from main import load, save
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "rewards": [], "error": "USER_NOT_FOUND"}
+    ok, out = _simple_daily(u, "dailyExpDate", _DAILY.get("daily-exp") or [])
+    if not ok:
+        return {"success": False, "rewards": [], "error": "ALREADY_CLAIMED"}
+    save(db)
+    return {"success": True, "rewards": out}
+
+
+@router.post("/api/rewards/event-checkin/claim")
+async def event_checkin_claim(request: Request):
+    from main import load, save
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "rewards": [], "error": "USER_NOT_FOUND"}
+    ok, out = _simple_daily(u, "eventCheckinDate", _DAILY.get("event-checkin") or [])
+    if not ok:
+        return {"success": False, "rewards": [], "error": "ALREADY_CLAIMED"}
+    save(db)
+    return {"success": True, "rewards": out}
+
+
+@router.post("/api/rewards/daily-selection/claim")
+async def daily_selection_claim(request: Request):
+    # AMOSTRA MEDIDA (pool/selecao variavel): concede o conjunto capturado, 1x/dia.
+    from main import load, save
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "rewards": [], "error": "USER_NOT_FOUND"}
+    ok, out = _simple_daily(u, "dailySelectionDate", _DAILY.get("daily-selection") or [])
+    if not ok:
+        return {"success": False, "rewards": [], "error": "ALREADY_CLAIMED"}
+    save(db)
+    return {"success": True, "rewards": out, "missedRewards": []}
+
+
+@router.post("/api/rewards/quadro-checkin/claim")
+async def quadro_checkin_claim(request: Request):
+    from main import load, save
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "rewards": [], "error": "USER_NOT_FOUND"}
+    cfg = _DAILY.get("quadro-checkin") or {}
+    ok, out = _simple_daily(u, "quadroLastDate", cfg.get("rewards") or [])
+    if not ok:
+        return {"success": False, "rewards": [], "error": "ALREADY_CLAIMED"}
+    save(db)
+    return {"success": True, "rewards": out, "fortunaAmount": cfg.get("fortunaAmount", 0),
+            "randomPoolSize": cfg.get("randomPoolSize", 0)}
+
+
+@router.post("/api/rewards/quest/claim-all")
+async def quest_claim_all(request: Request):
+    # AMOSTRA MEDIDA (depende de quests concluidas): concede o conjunto capturado, 1x/dia.
+    from main import load, save
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "rewards": [], "error": "USER_NOT_FOUND"}
+    cfg = _DAILY.get("quest-claim-all") or {}
+    ok, out = _simple_daily(u, "questClaimAllDate", cfg.get("rewards") or [])
+    if not ok:
+        return {"success": False, "rewards": [], "claimedQuests": [], "claimedBags": [],
+                "error": "ALREADY_CLAIMED"}
+    save(db)
+    return {"success": True, "rewards": out, "claimedQuests": cfg.get("claimedQuests") or [],
+            "claimedBags": []}
+
+
+@router.post("/api/rewards/daily-bag/claim")
+async def daily_bag_claim(request: Request):
+    # MEDIDO: depende de progresso de missoes do dia -> erro oficial quando bloqueado.
+    return {"success": False, "code": "DAILY_BAG_LOCKED",
+            "error": "Complete mais missões de hoje para abrir este baú."}
+
+
+@router.post("/api/rewards/daily-silver/claim")
+async def daily_silver_claim(request: Request):
+    # MEDIDO: veio version-gated no oficial.
+    return {"success": False, "error": "Atualize o jogo para continuar agitando a árvore."}
+
+
+# ---- milestones MEDIDO (captura context GET milestones) ------------------------
+_MILESTONES = _cfg("milestones.json", {}).get("milestones", [])
+
+
+@router.get("/api/milestones")
+def milestones_list():
+    return {"success": True, "milestones": _MILESTONES, "error": None}
