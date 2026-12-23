@@ -243,23 +243,83 @@ async def spirits_war_scream_generate():
     return _not_measured_generate()
 
 
-@router.post("/api/spirits/search")
+try:
+    _SPIRIT_SEARCH = json.loads((DATA / "official" / "spirit_search.json").read_text(encoding="utf-8"))
+except Exception:
+    _SPIRIT_SEARCH = {}
+try:
+    _SPIRIT_SCROLLS = json.loads((DATA / "official" / "spirit_scrolls.json").read_text(encoding="utf-8"))
+except Exception:
+    _SPIRIT_SCROLLS = {}
+
+
+def _weighted_pick(weights):
+    """Escolhe uma chave por peso. weights: {id: peso}."""
+    items = [(k, float(v)) for k, v in weights.items() if float(v) > 0]
+    total = sum(w for _, w in items)
+    if total <= 0:
+        return random.choice(list(weights)) if weights else None
+    r = random.uniform(0, total)
+    acc = 0.0
+    for k, w in items:
+        acc += w
+        if r <= acc:
+            return k
+    return items[-1][0]
+
+
+@router.post("/api/spirits/search")   # SpiritSearchResponse (MEDIDO 130 capturas)
 async def spirits_search(request: Request):
-    return {"success": False, "rewards": [], "totalCost": 0,
-            "updatedResources": {"silver": 0}, "error": "SEARCH_TABLE_NOT_MEASURED"}
-
-
-@router.post("/api/spirits/claim-scroll")
-async def spirits_claim_scroll(request: Request):
-    # ClaimScrollRequest {scrollPartIds:string[], amount:int} ->
-    # ClaimScrollResponse {success, claimed:[{spiritId, spiritUid}], error}.
-    #
-    # A tabela OFICIAL de drop (qual pergaminho -> qual pool -> taxa) NAO FOI MEDIDA.
-    # Decisao do dono do servidor (privado): pool proprio sobre os ids REAIS do catalogo
-    # (8500-8509), UNIFORME — NAO sao as taxas oficiais (marcado TEST_POOL_NOT_OFFICIAL_RATES).
-    # Vale pra todas as contas. Se um dia houver capturas de invocacoes oficiais, troca-se
-    # o random.choice uniforme por uma tabela ponderada medida (por tier de pergaminho).
+    """MEDIDO: custo 1000 silver por search; 1 item por draw dos 12 (37-48) por peso."""
     from main import load, save
+    from common import bag_add
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    try:
+        amount = int(body.get("amount") or 1)
+    except (TypeError, ValueError):
+        amount = 1
+    amount = max(1, amount)
+
+    unit_cost = int(_SPIRIT_SEARCH.get("cost") or 1000)
+    pool = _SPIRIT_SEARCH.get("pool") or {}
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "rewards": [], "totalCost": 0,
+                "updatedResources": {"silver": 0}, "error": "USER_NOT_FOUND"}
+    if not pool:
+        return {"success": False, "rewards": [], "totalCost": 0,
+                "updatedResources": {"silver": int(u.get("silver") or 0)},
+                "error": "SEARCH_TABLE_NOT_MEASURED"}
+
+    total_cost = unit_cost * amount
+    silver = int(u.get("silver") or 0)
+    if silver < total_cost:
+        return {"success": False, "rewards": [], "totalCost": total_cost,
+                "updatedResources": {"silver": silver}, "error": "INSUFFICIENT_SILVER"}
+
+    u["silver"] = silver - total_cost
+    rewards = []
+    for _ in range(amount):
+        iid = _weighted_pick(pool)
+        bag_add(u, iid, 1)
+        rewards.append({"itemId": iid, "quantity": 1, "weight": int(pool.get(iid) or 0)})
+    save(db)
+    return {"success": True, "rewards": rewards, "totalCost": total_cost,
+            "updatedResources": {"silver": int(u["silver"])}, "error": None}
+
+
+@router.post("/api/spirits/claim-scroll")   # ClaimScrollResponse (MEDIDO 15 capturas)
+async def spirits_claim_scroll(request: Request):
+    """MEDIDO: scrollPartIds = partes (itens 37-48); consome 1 de cada parte x amount e
+    concede amount espiritos do pool do pergaminho. Pools medidos: [37,38]->8500/8501/8502;
+    [39,40,41,42]->8503/8504/8505. Conjunto de partes desconhecido -> pool uniao (flag)."""
+    from main import load, save
+    from common import bag_count, bag_take
     try:
         body = await request.json()
     except Exception:
@@ -271,24 +331,45 @@ async def spirits_claim_scroll(request: Request):
     if not u:
         return {"success": False, "claimed": [], "error": "USER_NOT_FOUND"}
 
-    catalog_ids = [str(c["id"]) for c in _load_catalog() if c.get("id") is not None]
-    if not catalog_ids:
-        return {"success": False, "claimed": [], "error": "SPIRIT_CATALOG_EMPTY"}
-
+    parts = body.get("scrollPartIds") or []
+    parts = [str(p) for p in parts] if isinstance(parts, list) else []
     try:
         amount = int(body.get("amount") or 1)
     except (TypeError, ValueError):
         amount = 1
-    amount = max(1, min(amount, 10))   # Pesquisar=1, Pesquisar 10x=10
+    amount = max(1, min(amount, 10))
+    if not parts:
+        return {"success": False, "claimed": [], "error": "VALIDATION_ERROR"}
+
+    recipes = _SPIRIT_SCROLLS.get("recipes") or {}
+    key = ",".join(parts)
+    pool = recipes.get(key)
+    if pool is None:
+        key_sorted = ",".join(sorted(parts, key=lambda x: int(x) if x.isdigit() else x))
+        pool = recipes.get(key_sorted)
+    if pool is None:
+        # conjunto de partes nao capturado -> uniao dos pools medidos (flag)
+        pool = {}
+        for p in recipes.values():
+            for sid, w in p.items():
+                pool[sid] = pool.get(sid, 0) + w
+    if not pool:
+        return {"success": False, "claimed": [], "error": "SCROLL_TABLE_NOT_MEASURED"}
+
+    # consome 1 de cada parte x amount (MISSING_SCROLL_PART se faltar)
+    for p in parts:
+        if bag_count(u, p) < amount:
+            return {"success": False, "claimed": [], "error": "MISSING_SCROLL_PART"}
+    for p in parts:
+        bag_take(u, p, amount)
 
     spirits = _user_spirits(u)
     claimed = []
     for _ in range(amount):
-        sid = random.choice(catalog_ids)   # TEST_POOL_NOT_OFFICIAL_RATES
+        sid = _weighted_pick(pool)
         entry = _new_entry(sid)
         spirits.append(entry)
         claimed.append({"spiritId": sid, "spiritUid": entry["uid"]})
-
     save(db)
     return {"success": True, "claimed": claimed, "error": None}
 

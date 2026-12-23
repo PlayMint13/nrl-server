@@ -1,0 +1,6 @@
+{
+  "_source": "MEDIDO 130 capturas A2 spirits/search (ninja-api 3.3.2): custo 1000 silver por search (amount=1); 1 item por draw dos 12 (ids 37-48) por peso; updatedResources.silver. Pesos verbatim do campo weight da resposta.",
+  "cost": 1000,
+  "currency": "silver",
+  "pool": {"37":7,"38":7,"39":5,"40":5,"41":5,"42":5,"43":3,"44":3,"45":3,"46":3,"47":3,"48":3}
+}
