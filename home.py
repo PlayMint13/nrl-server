@@ -354,3 +354,26 @@ async def leader_skill_learn(request: Request):
     ch["leaderSkill"] = current
     save(db)
     return {"success": True, "characterUid": cuid, "current": current}
+
+
+# ---- fragments/synthesize MEDIDO (capturas A3: validacao + erros) ---------------
+# {fragmentUid, timesForSynthesis, useClone} -> sintetiza personagem de fragmentos.
+# Sem captura de SUCESSO (player sem fragmentos) -> validacao + erro medido
+# (Payload invalido / FRAGMENT_NOT_FOUND). Logica de sintese nao medida.
+@router.post("/api/fragments/synthesize")
+async def fragments_synthesize(request: Request):
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    errs = {}
+    for field in ("fragmentUid", "timesForSynthesis", "useClone"):
+        if field not in body:
+            errs[field] = {"_errors": ["Required"]}
+    if errs:
+        return {"success": False, "error": "Payload inválido",
+                "details": {"_errors": [], **errs}}
+    # sem catalogo de fragmentos verificavel -> erro medido (nao ha captura de sucesso)
+    return {"success": False, "code": "FRAGMENT_NOT_FOUND",
+            "error": "Fragmento não encontrado no catálogo"}

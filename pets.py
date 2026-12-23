@@ -394,3 +394,17 @@ async def pets_fronteira_complete(request: Request):
     save(db)
     # rewards de conclusao NAO capturados (sem entrada no oficial) -> vazio (flag)
     return {**_fronteira_state_resp(u), "rewards": [], "error": None}
+
+
+# ---- pets/fronteira/config MEDIDO (captura) ------------------------------------
+import json as _fj
+from pathlib import Path as _fp
+try:
+    _FRONTEIRA_CFG = _fj.loads((_fp(__file__).parent / "data" / "official" / "pets_fronteira_config.json").read_text(encoding="utf-8")).get("config", {})
+except Exception:
+    _FRONTEIRA_CFG = {}
+
+
+@router.get("/api/pets/fronteira/config")
+def pets_fronteira_config():
+    return {"success": True, **_FRONTEIRA_CFG, "error": None}

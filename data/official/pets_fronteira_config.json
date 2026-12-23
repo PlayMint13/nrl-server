@@ -1,0 +1,57 @@
+{
+ "_source": "MEDIDO captura pets/fronteira/config (3.3.2) verbatim",
+ "config": {
+  "levelPerStage": {
+   "facil": 5,
+   "medio": 10,
+   "dificil": 20
+  },
+  "chanceSkipBattle": 0.1,
+  "journeyByDifficulty": {
+   "facil": "BossData_PetEasy",
+   "medio": "BossData_PetMedium",
+   "dificil": "BossData_PetHard"
+  },
+  "claimAttemptsByCheckpoint": {
+   "5": 1,
+   "10": 2,
+   "15": 3,
+   "20": 4,
+   "25": 5
+  },
+  "dropCapsByCheckpoint": {
+   "5": {
+    "petsTotal": 1,
+    "items": {
+     "10": 2
+    }
+   },
+   "10": {
+    "petsTotal": 1,
+    "items": {
+     "10": 4
+    }
+   },
+   "15": {
+    "petsTotal": 2,
+    "items": {
+     "10": 6
+    }
+   },
+   "20": {
+    "petsTotal": 2,
+    "items": {
+     "10": 8
+    }
+   },
+   "25": {
+    "petsTotal": 3,
+    "items": {
+     "10": 10
+    }
+   }
+  },
+  "entryItemId": "11",
+  "autoDailyRuns": 40
+ }
+}
