@@ -155,11 +155,11 @@ async def bag_sell(request: Request):
 
 
 # ---- expansao de mochila -------------------------------------------------------
-# FORMULA MEDIDA (BagExpandManager.CalcularCusto @0x288665C):
-#   custo(slotsComprados, quantidade) = soma_{i=0}^{qtd-1} purchaseCosts[clamp(slotsComprados+i, 0, len-1)]
-#   em gold. O array purchaseCosts NAO esta no binario: o cliente o carrega via
-#   GET /api/daily-limits/panel/bag_expansion/summary -> PanelSummaryResponse.purchaseCosts[]
-#   (Fonte C). Valores em data/official/bag_expansion.json (nao-oficiais; ver _source la).
+# MEDIDO (captura 011 + BagExpandManager.CalcularCusto @0x288665C):
+#   - purchaseCosts/freeLimit/paidPurchaseLimit: verbatim do painel oficial (data/official/bag_expansion.json).
+#   - custo pago = soma_{i=0}^{qtd-1} purchaseCosts[clamp(pagosAnteriores+i, 0, len-1)] em gold.
+#   - freeLimit expansoes gratis por dia (reseta nextResetAt 03:00 UTC), depois paidPurchaseLimit pagas.
+#   INFERIDO (sem captura de expand real): ordem gratis-primeiro-depois-pago.
 
 def _bag_expansion_cfg():
     try:
@@ -168,10 +168,8 @@ def _bag_expansion_cfg():
         return {}
 
 
-def _purchase_costs():
-    """Array de custos indexado por slots extras ja comprados. Se houver 'purchaseCosts'
-    explicito na config (ex.: captura oficial), usa verbatim; senao gera de base/step."""
-    cfg = _bag_expansion_cfg()
+def _purchase_costs(cfg=None):
+    cfg = cfg if cfg is not None else _bag_expansion_cfg()
     explicit = cfg.get("purchaseCosts")
     if isinstance(explicit, list) and explicit:
         return [int(x) for x in explicit]
@@ -181,33 +179,70 @@ def _purchase_costs():
     return [base + i * step for i in range(n)] if (base > 0 and n > 0) else []
 
 
-def _calc_cost(bought, quantity, costs):
+def _calc_cost(paid_before, quantity, costs):
     """Replica CalcularCusto: clamp do indice no ultimo elemento."""
     if quantity < 1 or not costs:
         return 0
     last = len(costs) - 1
     total = 0
     for i in range(quantity):
-        idx = bought + i
+        idx = paid_before + i
         idx = 0 if idx < 0 else (last if idx > last else idx)
         total += int(costs[idx])
     return total
+
+
+def _today_utc_str():
+    import datetime
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+
+
+def _next_reset_at(cfg):
+    import datetime
+    hour = int(cfg.get("resetHourUtc") or 3)
+    now = datetime.datetime.now(datetime.timezone.utc)
+    nxt = now.replace(hour=hour, minute=0, second=0, microsecond=0)
+    if nxt <= now:
+        nxt += datetime.timedelta(days=1)
+    return nxt.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
+def _bag_expand_state(u):
+    """Estado por conta do painel bag_expansion, com reset diario do tier gratis."""
+    st = u.get("bagExpand")
+    if not isinstance(st, dict):
+        st = {"freeUsed": 0, "paidPurchased": 0, "resetDate": _today_utc_str()}
+        u["bagExpand"] = st
+    today = _today_utc_str()
+    if st.get("resetDate") != today:
+        st["freeUsed"] = 0
+        st["resetDate"] = today
+    st.setdefault("paidPurchased", 0)
+    st.setdefault("freeUsed", 0)
+    return st
 
 
 @router.get("/api/daily-limits/panel/bag_expansion/summary")   # PanelSummaryResponse
 def bag_expansion_panel(request: Request):
     from main import load
     u = find_user_loose(load(), request)
-    bought = int((u or {}).get("bagSlots") or 0)
-    costs = _purchase_costs()
-    limit = len(costs)
-    can_purchase = bought < limit
-    next_cost = _calc_cost(bought, 1, costs) if can_purchase else 0
-    return {"freeLimit": 0, "freeUsed": 0,
-            "paidPurchased": bought, "paidPurchaseLimit": limit, "paidUsed": bought,
-            "totalAvailable": max(limit - bought, 0),
-            "canConsume": False, "canPurchase": can_purchase,
-            "nextResetAt": None, "nextPurchaseCost": next_cost,
+    cfg = _bag_expansion_cfg()
+    costs = _purchase_costs(cfg)
+    free_limit = int(cfg.get("freeLimit") or 0)
+    paid_limit = int(cfg.get("paidPurchaseLimit") or len(costs))
+    if u is None:
+        free_used = paid = 0
+    else:
+        st = _bag_expand_state(u)
+        free_used, paid = int(st["freeUsed"]), int(st["paidPurchased"])
+    can_consume = free_used < free_limit
+    can_purchase = paid < paid_limit
+    next_cost = 0 if can_consume else (_calc_cost(paid, 1, costs) if can_purchase else 0)
+    return {"freeLimit": free_limit, "freeUsed": free_used,
+            "paidPurchased": paid, "paidPurchaseLimit": paid_limit, "paidUsed": paid,
+            "totalAvailable": max(free_limit - free_used, 0) + max(paid_limit - paid, 0),
+            "canConsume": can_consume, "canPurchase": can_purchase,
+            "nextResetAt": _next_reset_at(cfg), "nextPurchaseCost": next_cost,
             "purchaseCosts": costs}
 
 
@@ -238,22 +273,36 @@ async def bag_expand(request: Request):
     if quantity < 1:
         return _fail("VALIDATION_ERROR")
 
-    costs = _purchase_costs()
-    if not costs:
+    cfg = _bag_expansion_cfg()
+    costs = _purchase_costs(cfg)
+    if not costs and not int(cfg.get("freeLimit") or 0):
         return _fail("BAG_EXPANSION_COST_NOT_MEASURED")
 
-    bought = int(u.get("bagSlots") or 0)
-    limit = len(costs)
-    if bought + quantity > limit:
-        return _fail("BAG_EXPANSION_LIMIT_REACHED")
+    free_limit = int(cfg.get("freeLimit") or 0)
+    paid_limit = int(cfg.get("paidPurchaseLimit") or len(costs))
+    st = _bag_expand_state(u)
+    free_used, paid = int(st["freeUsed"]), int(st["paidPurchased"])
 
-    cost = _calc_cost(bought, quantity, costs)
+    # simula cada slot: gratis primeiro (ate freeLimit/dia), depois pago (ate paidPurchaseLimit)
+    free_take = paid_take = 0
+    cost = 0
+    for _ in range(quantity):
+        if free_used + free_take < free_limit:
+            free_take += 1
+        elif paid + paid_take < paid_limit:
+            cost += _calc_cost(paid + paid_take, 1, costs)
+            paid_take += 1
+        else:
+            return _fail("BAG_EXPANSION_LIMIT_REACHED")
+
     gold = int(u.get("gold") or 0)
     if gold < cost:
         return _fail("INSUFFICIENT_GOLD")
 
     u["gold"] = gold - cost
-    u["bagSlots"] = bought + quantity
+    st["freeUsed"] = free_used + free_take
+    st["paidPurchased"] = paid + paid_take
+    u["bagSlots"] = int(u.get("bagSlots") or 0) + free_take + paid_take
     save(db)
     extra, max_slots = _slots(u)
     return {"success": True,
