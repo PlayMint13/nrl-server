@@ -535,6 +535,8 @@ import formation
 app.include_router(formation.router)  # /api/formation (times, arena, ninja-war)
 import survival
 app.include_router(survival.router)   # /api/survival (estado/batalha)
+import social
+app.include_router(social.router)     # friends/lottery, referrals, grow-fund, consume-gold (parte3)
 import store
 app.include_router(store.router)      # /api/store/* + trade/current: ANTES do static_official
 import runes

@@ -1,0 +1,103 @@
+{
+ "_source": "MEDIDO capturas parte3 (grow-fund/referrals/consume-gold/friends-lottery). consume-gold so milestones 1000/3000 capturados; friends-lottery pool de 21 draws.",
+ "grow_fund": {
+  "5": {
+   "300": 5
+  },
+  "10": {
+   "301": 5
+  },
+  "20": {
+   "21": 1
+  },
+  "30": {
+   "20": 1
+  },
+  "50": {
+   "13": 1
+  },
+  "70": {
+   "16": 5
+  },
+  "100": {
+   "80": 240
+  },
+  "150": {
+   "35": 500
+  }
+ },
+ "referrals": {
+  "3": [
+   {
+    "id": 310,
+    "quantity": 300
+   }
+  ],
+  "5": [
+   {
+    "id": 310,
+    "quantity": 400
+   }
+  ],
+  "10": [
+   {
+    "id": 310,
+    "quantity": 600
+   }
+  ]
+ },
+ "consume_gold": {
+  "1000": [
+   {
+    "itemId": "5015",
+    "amount": 50
+   },
+   {
+    "itemId": "16",
+    "amount": 5
+   },
+   {
+    "itemId": "301",
+    "amount": 5
+   },
+   {
+    "itemId": "300",
+    "amount": 5
+   }
+  ],
+  "3000": [
+   {
+    "itemId": "5015",
+    "amount": 100
+   },
+   {
+    "itemId": "16",
+    "amount": 10
+   },
+   {
+    "itemId": "21",
+    "amount": 2
+   },
+   {
+    "itemId": "80",
+    "amount": 120
+   }
+  ]
+ },
+ "friends_lottery": {
+  "costPerDraw": 100,
+  "maxDraws": 10,
+  "pool": [
+   "6118",
+   "6127",
+   "6133",
+   "6135",
+   "6149",
+   "6153",
+   "6154",
+   "6156",
+   "6167",
+   "6168"
+  ]
+ }
+}
