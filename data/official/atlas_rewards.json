@@ -1,0 +1,40 @@
+{
+ "_source": "MEDIDO captura parte4 atlas/rewards-config verbatim",
+ "rewards": [
+  {
+   "threshold": 10,
+   "rewardValue": 3,
+   "reward": 301
+  },
+  {
+   "threshold": 20,
+   "rewardValue": 5,
+   "reward": 301
+  },
+  {
+   "threshold": 50,
+   "rewardValue": 7,
+   "reward": 301
+  },
+  {
+   "threshold": 60,
+   "rewardValue": 8,
+   "reward": 301
+  },
+  {
+   "threshold": 80,
+   "rewardValue": 10,
+   "reward": 301
+  },
+  {
+   "threshold": 90,
+   "rewardValue": 12,
+   "reward": 301
+  },
+  {
+   "threshold": 100,
+   "rewardValue": 15,
+   "reward": 301
+  }
+ ]
+}
