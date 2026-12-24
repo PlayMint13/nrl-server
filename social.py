@@ -220,3 +220,59 @@ async def consume_gold_claim(request: Request):
     claimed.append(ms)
     save(db)
     return {"success": True, "rewards": rewards}
+
+
+# ---- friends (sistema social) MEDIDO (capturas parte3) --------------------------
+# Servidor solo: listas vazias por padrao. O funcional e friends/leader/use (ganha
+# pontos de amizade: 10/uso, cap 200/dia) que alimenta a loteria.
+from common import today_utc as _today_utc
+
+FRIEND_POINTS_PER_USE = 10
+FRIEND_DAILY_CAP = 200
+
+
+@router.get("/api/friends/list")
+def friends_list(request: Request):
+    return {"success": True, "friends": []}
+
+
+@router.get("/api/friends/requests")
+def friends_requests(request: Request):
+    return {"success": True, "sent": [], "received": []}
+
+
+@router.get("/api/friends/allies")
+def friends_allies(request: Request):
+    return {"success": True, "allies": []}
+
+
+@router.post("/api/friends/request")
+async def friends_request(request: Request):
+    return {"success": True}
+
+
+@router.post("/api/friends/accept")
+async def friends_accept(request: Request):
+    return {"success": True}
+
+
+@router.post("/api/friends/leader/use")
+async def friends_leader_use(request: Request):
+    """MEDIDO: usar o lider de um amigo ganha 10 pontos de amizade, cap 200/dia."""
+    from main import load, save
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    st = u.setdefault("friendLeader", {"date": _today_utc(), "earnedToday": 0})
+    if st.get("date") != _today_utc():
+        st["date"] = _today_utc(); st["earnedToday"] = 0
+    earned_today = int(st.get("earnedToday") or 0)
+    if earned_today >= FRIEND_DAILY_CAP:
+        return {"success": False, "error": "DAILY_CAP_REACHED",
+                "pointsEarned": 0, "pointsEarnedToday": earned_today, "dailyCap": FRIEND_DAILY_CAP}
+    gain = min(FRIEND_POINTS_PER_USE, FRIEND_DAILY_CAP - earned_today)
+    u["friendPoints"] = int(u.get("friendPoints") or 0) + gain
+    st["earnedToday"] = earned_today + gain
+    save(db)
+    return {"success": True, "pointsEarned": gain, "pointsEarnedToday": st["earnedToday"],
+            "isFriend": True, "dailyCap": FRIEND_DAILY_CAP}
