@@ -795,3 +795,85 @@ async def sell(request: Request):
     return {"success": True, "data": {"silverAdded": silver, "currentSilver": (u or {}).get("silver", 0),
             "soldCharacters": sold, "removedEquipmentIds": removed_eq, "returnedRunes": returned},
             "error": None, "code": None, "message": None}
+
+
+# ---- characters/skill/train MEDIDO (parte4) ------------------------------------
+import json as _sk_json
+import random as _sk_random
+from pathlib import Path as _sk_P
+try:
+    _SKILL_CFG = _sk_json.loads((_sk_P(__file__).parent / "data" / "official" / "skill_train.json").read_text(encoding="utf-8"))
+except Exception:
+    _SKILL_CFG = {}
+
+
+def _skill_roll_multiplier():
+    chances = (_SKILL_CFG.get("config") or {}).get("chances") or [{"multiplier": 1, "chance": 1.0}]
+    r = _sk_random.random()
+    acc = 0.0
+    for c in chances:
+        acc += float(c.get("chance") or 0)
+        if r <= acc:
+            return int(c.get("multiplier") or 1)
+    return int(chances[-1].get("multiplier") or 1)
+
+
+@router.post("/skill/train")      # TrainSkillAsync (MEDIDO: pointsPerLevel + chances)
+async def skill_train(request: Request):
+    """MEDIDO parte4: consome itemId x amount; cada item rola um multiplicador (1/2/5 por
+    chance 0.6/0.3/0.1) e soma basePoints*mult; sobe nivel pela curva pointsPerLevel (maxLevel 12).
+    basePoints por item medido: 3047->175 (1 amostra); outros itens usam 175 (flag)."""
+    from main import load, save
+    from common import find_user_loose, bag_count, bag_take
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    cuid = str(body.get("characterUid") or "")
+    role = str(body.get("role") or "MAIN")
+    item_id = str(body.get("itemId") or "")
+    try:
+        amount = int(body.get("amount") or 1)
+    except (TypeError, ValueError):
+        amount = 1
+    cfg = _SKILL_CFG.get("config") or {}
+    ppl = cfg.get("pointsPerLevel") or {}
+    max_level = int(cfg.get("maxLevel") or 12)
+    base = int((_SKILL_CFG.get("basePointsByItem") or {}).get(item_id) or 175)
+
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    ch = next((c for c in u.get("characters", []) if c.get("uid") == cuid), None)
+    if ch is None:
+        return {"success": False, "error": "CHARACTER_NOT_FOUND"}
+    if amount < 1 or not item_id:
+        return {"success": False, "error": "VALIDATION_ERROR"}
+    if bag_count(u, item_id) < amount:
+        return {"success": False, "error": "INSUFFICIENT_ITEMS"}
+
+    skills = ch.setdefault("skills", {})
+    st = skills.setdefault(role, {"level": 1, "points": 0})
+    prev_level = int(st.get("level") or 1)
+    rolls = []
+    added = 0
+    for _ in range(amount):
+        mult = _skill_roll_multiplier()
+        pts = base * mult
+        rolls.append({"multiplier": mult, "points": pts})
+        added += pts
+    bag_take(u, item_id, amount)
+    st["points"] = int(st.get("points") or 0) + added
+    leveled = False
+    while st["level"] < max_level and st["points"] >= int(ppl.get(str(st["level"]), 10 ** 12)):
+        st["points"] -= int(ppl[str(st["level"])])
+        st["level"] += 1
+        leveled = True
+    req_now = int(ppl.get(str(st["level"]), 0))
+    save(db)
+    return {"success": True, "characterUid": cuid, "role": role, "itemId": item_id,
+            "itemsConsumed": amount, "remainingQuantity": bag_count(u, item_id),
+            "rolls": rolls, "pointsAdded": added, "previousLevel": prev_level,
+            "level": st["level"], "points": st["points"], "pointsRequired": req_now,
+            "leveled": leveled}

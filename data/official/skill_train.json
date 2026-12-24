@@ -1,0 +1,1123 @@
+{
+ "_source": "MEDIDO parte4 characters/skill/requirements (config verbatim). basePoints por item: 3047->175 (1 amostra)",
+ "config": {
+  "maxLevel": 12,
+  "pointsPerLevel": {
+   "1": 2000,
+   "2": 3200,
+   "3": 4800,
+   "4": 7000,
+   "5": 10000,
+   "6": 14000,
+   "7": 19000,
+   "8": 25000,
+   "9": 33000,
+   "10": 43000,
+   "11": 55000
+  },
+  "chances": [
+   {
+    "multiplier": 1,
+    "chance": 0.6
+   },
+   {
+    "multiplier": 2,
+    "chance": 0.3
+   },
+   {
+    "multiplier": 5,
+    "chance": 0.1
+   }
+  ],
+  "growthPerLevel": 0.04,
+  "defaultItem": "3048",
+  "basePoints": 175,
+  "itemsBySkill": {
+   "Action_Hot": "3049",
+   "Action_Folha": "3049",
+   "Action_15": "3049",
+   "ActionData_Deidara": "3049",
+   "ActionData_DeidaraFinalExplosion": "3049",
+   "Action_JirayaHeroi": "3049",
+   "HalfScreen_Generic": "3049",
+   "ActionData_Roshi": "3049",
+   "ActionData_NarutoBijuu": "3049",
+   "ActionData_ShinraTensei": "3049",
+   "Action_Sasuke": "3049",
+   "Action_Asura": "3049",
+   "ActionData_Konan": "3049",
+   "Action_ShisuiBasic": "3049",
+   "Action_ItachiSusanooShuriken": "3049",
+   "Action_KillerRaikage": "3047",
+   "ActionData_Kakashi": "3047",
+   "Action_ItachiSpecial": "3047",
+   "ActionData_Foo": "3047",
+   "Action_Guren": "3047",
+   "Action_Orochimaru": "3047",
+   "DashDirectStrike_": "3047",
+   "ActionData_Hagoromo": "3047",
+   "Action_HanzoPoison": "3047",
+   "Action_InoConfusion": "3047",
+   "ActionData_SasukeC": "3047",
+   "ActionData_SusanooArrow": "3047",
+   "ActionData_Investigation": "3047",
+   "Action_KakuzuEdo": "3047",
+   "ActionData_KaguyaChuvaNegra": "3047",
+   "ActionData_ScreenEffect_": "3047",
+   "Action_AnkoNatal": "3047",
+   "Action_ItachiEdo": "3047",
+   "Action_Kiba7Espada": "3047",
+   "ActionData_AllHeal": "3051",
+   "ActionData_Cure": "3051",
+   "ActionData_CureBasic": "3051",
+   "ActionData_Revive_": "3051",
+   "ActionData_TreeHealCure": "3051",
+   "MariaBonitaShot": "3051",
+   "Tsunade_Byakugou_Action": "3051",
+   "ActionData_Nagato": "3051",
+   "ActionData_UtakataCure": "3051",
+   "ActionData_Hashirama": "3048",
+   "ActionData_BulletJatoAgua": "3048",
+   "Action_MeiGata": "3048",
+   "Action_Water": "3048",
+   "Action_WaterTree": "3048",
+   "ActionData_SuigetsuHidrificacao": "3048",
+   "Action_SuigetsuSpecial": "3048",
+   "Action_Yamato": "3048",
+   "Action_Tobirama": "3048",
+   "Action_OnokiJinton": "3048",
+   "Action_Frozen": "3048",
+   "Action_GaaraShuriken": "3050",
+   "Gaara_Shield_Action": "3050",
+   "Action_Kunai": "3050",
+   "DashDirectStrike_Rasengan": "3050",
+   "Action_Tigre": "3050",
+   "KibaDashColumn_": "3050",
+   "Action_Kankuro": "3050",
+   "ActionData_Hidan_Special": "3050",
+   "ActionData_Jugo": "3050",
+   "Action_Gaara": "3050",
+   "Action_Tenten": "3050",
+   "Action_TemariSpecial": "3050",
+   "Action_Shino": "3050",
+   "Action_Neji8Tr": "3050",
+   "Action_Kushina": "3050",
+   "Action_Kimimaro": "3050",
+   "Action_BasicKimimaro": "3050",
+   "ActionData_NarutoSennin": "3050",
+   "Action_ShisuiSpecial": "3050",
+   "ActionData_Kabutowari": "3050",
+   "Action_BasicMifune": "3050",
+   "NewMifuneSkill": "3050",
+   "Action_Chiyo": "3050",
+   "New_MinatoActionData": "3050",
+   "ActionData_PakuraOrb": "3049",
+   "ActionData_PakuraScorch": "3049"
+  },
+  "bonusPerLevelUpdatedAt": {
+   "_seconds": 1797596626,
+   "_nanoseconds": 428000000
+  },
+  "bonusPerLevel": {
+   "1": 0,
+   "2": 0.055,
+   "3": 0.111,
+   "4": 0.166,
+   "5": 0.222,
+   "6": 0.266,
+   "7": 0.306,
+   "8": 0.342,
+   "9": 0.374,
+   "10": 0.402,
+   "11": 0.424,
+   "12": 0.44
+  },
+  "bonusPerLevelPrevious": {
+   "1": 0,
+   "2": 0.045,
+   "3": 0.091,
+   "4": 0.136,
+   "5": 0.182,
+   "6": 0.218,
+   "7": 0.25,
+   "8": 0.28,
+   "9": 0.306,
+   "10": 0.329,
+   "11": 0.347,
+   "12": 0.36
+  },
+  "skillKinds": {
+   "Action_12": "DAMAGE",
+   "Action_15": "DAMAGE",
+   "Action_AnkoNatal": "DAMAGE",
+   "Action_Asura": "DAMAGE",
+   "Action_BasicKimimaro": "DAMAGE",
+   "Action_BasicMifune": "DAMAGE",
+   "Action_BigItachiSusanooShuriken": "DAMAGE",
+   "Action_DotoDragaoNegro": "DAMAGE",
+   "Action_Folha": "DAMAGE",
+   "Action_FooConfusion": "DAMAGE",
+   "Action_FubukiEspinhos": "DAMAGE",
+   "Action_Gaara": "DAMAGE",
+   "Action_GaaraShuriken": "DAMAGE",
+   "Action_GeloCometa": "DAMAGE",
+   "Action_Guren": "DAMAGE",
+   "Action_HanzoPoison": "DAMAGE",
+   "Action_Hashirama": "DAMAGE",
+   "Action_Hot": "DAMAGE",
+   "Action_InoConfusion": "DAMAGE",
+   "Action_ItachiEdo": "DAMAGE",
+   "Action_ItachiSpecial": "DAMAGE",
+   "Action_ItachiSusanooShuriken": "DAMAGE",
+   "Action_JirayaHeroi": "DAMAGE",
+   "Action_KakuzuEdo": "DAMAGE",
+   "Action_Kankuro": "DAMAGE",
+   "Action_KillerRaikage": "DAMAGE",
+   "Action_Kimimaro": "DAMAGE",
+   "Action_KisameSamehada": "DAMAGE",
+   "Action_Kunai": "DAMAGE",
+   "Action_Kushina": "DAMAGE",
+   "Action_MaoKurama": "DAMAGE",
+   "Action_MeiGata": "DAMAGE",
+   "Action_MizoreCanhao": "DAMAGE",
+   "Action_NadareBaleia": "DAMAGE",
+   "Action_Neji8Tr": "DAMAGE",
+   "Action_OnokiJinton": "DAMAGE",
+   "Action_Orochimaru": "DAMAGE",
+   "Action_Sasuke": "DAMAGE",
+   "Action_ShikamaruKagemane": "DAMAGE",
+   "Action_Shino": "DAMAGE",
+   "Action_ShisuiBasic": "DAMAGE",
+   "Action_ShisuiSpecial": "DAMAGE",
+   "Action_SuigetsuSpecial": "DAMAGE",
+   "Action_TemariSpecial": "DAMAGE",
+   "Action_Tenten": "DAMAGE",
+   "Action_Tigre": "DAMAGE",
+   "Action_Tobirama": "DAMAGE",
+   "Action_Water": "DAMAGE",
+   "Action_Yamato": "DAMAGE",
+   "ActionData_AllHeal": "HEAL",
+   "ActionData_BulletJatoAgua": "DAMAGE",
+   "ActionData_ChojiGiantHands": "DAMAGE",
+   "ActionData_ChoroDeusTrovao": "DAMAGE",
+   "ActionData_Cure": "HEAL",
+   "ActionData_CureBasic": "HEAL",
+   "ActionData_Deidara": "DAMAGE",
+   "ActionData_DeidaraFinalExplosion": "DAMAGE",
+   "ActionData_EspinhoRelampago": "DAMAGE",
+   "ActionData_Gyuki": "DAMAGE",
+   "ActionData_Hagoromo": "DAMAGE",
+   "ActionData_HashiramaThousandHands": "DAMAGE",
+   "ActionData_HashiramaWoodFist": "DAMAGE",
+   "ActionData_Hidan_Special": "DAMAGE",
+   "ActionData_Investigation": "DAMAGE",
+   "ActionData_Jugo": "DAMAGE",
+   "ActionData_Juubi": "DAMAGE",
+   "ActionData_Kabutowari": "DAMAGE",
+   "ActionData_KaguyaAmenominaka": "DAMAGE",
+   "ActionData_KaguyaChuvaNegra": "DAMAGE",
+   "ActionData_Kakashi": "DAMAGE",
+   "ActionData_Konan": "DAMAGE",
+   "ActionData_KuramaBijuudama": "DAMAGE",
+   "ActionData_MadaraPerfectSusanoo": "DAMAGE",
+   "ActionData_MadaraSusanooArm": "DAMAGE",
+   "ActionData_MadaraTsukyomi": "DAMAGE",
+   "ActionData_Nagato": "DAMAGE",
+   "ActionData_NarutoBijuu": "DAMAGE",
+   "ActionData_NarutoSennin": "DAMAGE",
+   "ActionData_Revive_": "REVIVE",
+   "ActionData_Roshi": "DAMAGE",
+   "ActionData_SasukeC": "DAMAGE",
+   "ActionData_ScreenEffect_": "DAMAGE",
+   "ActionData_ShinraTensei": "DAMAGE",
+   "ActionData_ShinraTenseiBigBoss": "DAMAGE",
+   "ActionData_SuigetsuHidrificacao": "REVIVE",
+   "ActionData_SusanooArrow": "DAMAGE",
+   "ActionData_ToneriLunarSlash": "DAMAGE",
+   "ActionData_ToneriMoonCut": "DAMAGE",
+   "ActionData_TreeHealCure": "HEAL",
+   "ActionData_UtakataCure": "HEAL",
+   "DashDirectStrike_": "DAMAGE",
+   "DashDirectStrike_Rasengan": "DAMAGE",
+   "Gaara_Shield_Action": "DAMAGE",
+   "HalfScreen_Generic": "DAMAGE",
+   "KibaDashColumn_": "DAMAGE",
+   "MariaBonitaShot": "HEAL",
+   "New_MinatoActionData": "DAMAGE",
+   "NewMifuneSkill": "DAMAGE",
+   "Tsunade_Byakugou_Action": "HEAL",
+   "Action_GuyNoturnoSekizo": "DAMAGE",
+   "Action_GuyNoturnoYagai": "DAMAGE",
+   "Action_HanzoKusarigama": "DAMAGE",
+   "ActionData_ChristmasCureBasic": "HEAL",
+   "ActionData_ChristmasAllHeal": "HEAL",
+   "ActionData_ChristmasTreeHeal": "HEAL",
+   "ActionData_ChristmasHealRain": "HEAL",
+   "ActionData_HagoromoChristmasCure": "HEAL",
+   "ActionData_HagoromoChristmasMoon": "DAMAGE",
+   "ActionData_PakuraOrb": "DAMAGE",
+   "ActionData_PakuraScorch": "DAMAGE",
+   "ActionData_Kurama": "DAMAGE",
+   "Action_Kokuo": "DAMAGE",
+   "Action_Matatabi": "DAMAGE",
+   "Action_SonGoku": "DAMAGE"
+  },
+  "reviveBaseBySkill": {
+   "ActionData_Revive_": 0.3,
+   "ActionData_SuigetsuHidrificacao": 0.3612
+  },
+  "skillValues": {
+   "Action_12": {
+    "targets": 3,
+    "damage": 1.0693069306930694
+   },
+   "Action_15": {
+    "damage": 1.2844121931333867
+   },
+   "Action_AnkoNatal": {
+    "targets": 2,
+    "damage": 1.2190098856935407,
+    "chance": 1,
+    "rounds": 2,
+    "effectValue": -0.10000000149011612
+   },
+   "Action_Asura": {
+    "damage": 2.4149998903274534
+   },
+   "Action_BasicKimimaro": {
+    "damage": 0.8049999862909316
+   },
+   "Action_BasicMifune": {
+    "damage": 1.1902499684691428
+   },
+   "Action_BigItachiSusanooShuriken": {
+    "damage": 200
+   },
+   "Action_DotoDragaoNegro": {
+    "damage": 1.360606136793842
+   },
+   "Action_Folha": {
+    "damage": 0.8049999862909316
+   },
+   "Action_FooConfusion": {
+    "damage": 1.360606136793842,
+    "chance": 0.3,
+    "rounds": 1
+   },
+   "Action_FubukiEspinhos": {
+    "damage": 1.0693069306930694
+   },
+   "Action_Gaara": {
+    "damage": 1.229987947661633
+   },
+   "Action_GaaraShuriken": {
+    "damage": 0.8049999862909316
+   },
+   "Action_GeloCometa": {
+    "damage": 0.8049999999999999
+   },
+   "Action_Guren": {
+    "damage": 1.360606136793842
+   },
+   "Action_HanzoPoison": {
+    "damage": 0.9200000137090683,
+    "chance": 1,
+    "rounds": 2,
+    "dot": 0.4000000059604645
+   },
+   "Action_Hashirama": {
+    "damage": 1.4322169860987812
+   },
+   "Action_Hot": {
+    "damage": 0.8049999862909316
+   },
+   "Action_InoConfusion": {
+    "damage": 1.1429091549068275,
+    "chance": 1,
+    "rounds": 1
+   },
+   "Action_ItachiEdo": {
+    "damage": 0.6900000274181366
+   },
+   "Action_ItachiSpecial": {
+    "damage": 1.5467943449866837,
+    "chance": 1,
+    "rounds": 2,
+    "effectValue": -0.5
+   },
+   "Action_ItachiSusanooShuriken": {
+    "damage": 0.9200000137090683
+   },
+   "Action_JirayaHeroi": {
+    "damage": 1.15,
+    "chance": 1,
+    "rounds": 2,
+    "dot": 0.4000000059604645
+   },
+   "Action_KakuzuEdo": {
+    "damage": 1.360606136793842,
+    "chance": 1,
+    "rounds": 999
+   },
+   "Action_Kankuro": {
+    "damage": 1.0693069306930694
+   },
+   "Action_KillerRaikage": {
+    "damage": 1.2517576458503346
+   },
+   "Action_Kimimaro": {
+    "damage": 0.6415841839101055
+   },
+   "Action_KisameSamehada": {
+    "targets": 3,
+    "damage": 1.1762376237623764,
+    "lifesteal": 0.3,
+    "chance": 0.35,
+    "rounds": 2,
+    "dot": 0.3,
+    "chance2": 1,
+    "rounds2": 2,
+    "effectValue": -0.3
+   },
+   "Action_Kunai": {
+    "damage": 0.8049999862909316
+   },
+   "Action_Kushina": {
+    "damage": 1.1755637021898795,
+    "chance": 0.9976470470428467,
+    "rounds": 1
+   },
+   "Action_MaoKurama": {
+    "damage": 0.8049999862909316
+   },
+   "Action_MeiGata": {
+    "damage": 0.9200000137090683
+   },
+   "Action_MizoreCanhao": {
+    "damage": 1.2626424949446853
+   },
+   "Action_NadareBaleia": {
+    "damage": 1.360606136793842
+   },
+   "Action_Neji8Tr": {
+    "damage": 0.9200000137090683
+   },
+   "Action_OnokiJinton": {
+    "damage": 1.0693069306930694
+   },
+   "Action_Orochimaru": {
+    "targets": 2,
+    "damage": 1.2831683168316832
+   },
+   "Action_Sasuke": {
+    "damage": 1.0693069306930694
+   },
+   "Action_ShikamaruKagemane": {
+    "targets": 3,
+    "damage": 1.0693069306930694
+   },
+   "Action_Shino": {
+    "targets": 3,
+    "damage": 1.0693069306930694
+   },
+   "Action_ShisuiBasic": {
+    "damage": 0.8049999862909316
+   },
+   "Action_ShisuiSpecial": {
+    "damage": 1.15,
+    "chance": 1,
+    "rounds": 2,
+    "effectValue": 0.25,
+    "effectValueB": 0.05
+   },
+   "Action_SuigetsuSpecial": {
+    "damage": 0.7485148514851485
+   },
+   "Action_TemariSpecial": {
+    "damage": 0.9200000137090683
+   },
+   "Action_Tenten": {
+    "targets": 3,
+    "damage": 1.0693069306930694
+   },
+   "Action_Tigre": {
+    "damage": 1.5467943040106271
+   },
+   "Action_Tobirama": {
+    "targets": 3,
+    "damage": 0.7485148387380166
+   },
+   "Action_Water": {
+    "damage": 0.8049999862909316
+   },
+   "Action_Yamato": {
+    "damage": 1.1762376237623764,
+    "furyDrain": 50
+   },
+   "ActionData_AllHeal": {
+    "targets": 6,
+    "heal": 0.75
+   },
+   "ActionData_BulletJatoAgua": {
+    "damage": 1.0693069306930694
+   },
+   "ActionData_ChojiGiantHands": {
+    "damage": 1.1429091549068275
+   },
+   "ActionData_ChoroDeusTrovao": {
+    "damage": 1.0693069306930694
+   },
+   "ActionData_Cure": {
+    "heal": 1.8
+   },
+   "ActionData_CureBasic": {
+    "heal": 0.8999999761581421
+   },
+   "ActionData_Deidara": {
+    "targets": 3,
+    "damage": 1.0693069306930694
+   },
+   "ActionData_DeidaraFinalExplosion": {
+    "damage": 1.2000000476837158
+   },
+   "ActionData_EspinhoRelampago": {
+    "damage": 1.2831683168316832
+   },
+   "ActionData_Gyuki": {
+    "damage": 0.30000001192092896,
+    "chance": 0.1505882292985916,
+    "rounds": 1
+   },
+   "ActionData_Hagoromo": {
+    "targets": 2,
+    "damage": 1.2831683168316832
+   },
+   "ActionData_HashiramaThousandHands": {
+    "damage": 1.15,
+    "damageReduction": 0.15,
+    "healingTaken": 0,
+    "protectionRounds": 2,
+    "heal": 0.45
+   },
+   "ActionData_HashiramaWoodFist": {
+    "damage": 1.035
+   },
+   "ActionData_Hidan_Special": {
+    "damage": 1.229987947661633
+   },
+   "ActionData_Investigation": {
+    "targets": 3,
+    "damage": 1.0586138613861387,
+    "chance": 1,
+    "rounds": 2,
+    "effectValue": 0.30000001192092896
+   },
+   "ActionData_Jugo": {
+    "damage": 1.0884849094350737
+   },
+   "ActionData_Juubi": {
+    "damage": 200,
+    "chance": 0.1505882292985916,
+    "rounds": 1
+   },
+   "ActionData_Kabutowari": {
+    "damage": 1.360606136793842
+   },
+   "ActionData_KaguyaAmenominaka": {
+    "damage": 1.5
+   },
+   "ActionData_KaguyaChuvaNegra": {
+    "damage": 1.035,
+    "chance": 1,
+    "rounds": 2,
+    "effectValue": -0.2,
+    "chance2": 1,
+    "rounds2": 2,
+    "effectValue2": -0.3
+   },
+   "ActionData_Kakashi": {
+    "damage": 1.2517576458503346
+   },
+   "ActionData_Konan": {
+    "damage": 1.2831683168316832
+   },
+   "ActionData_KuramaBijuudama": {
+    "damage": 0.9199999999999999
+   },
+   "ActionData_MadaraPerfectSusanoo": {
+    "damage": 1.15,
+    "chance": 1,
+    "rounds": 2,
+    "effectValue": -0.3,
+    "allyAttack": 0.2,
+    "rounds2": 2
+   },
+   "ActionData_MadaraSusanooArm": {
+    "damage": 1.035
+   },
+   "ActionData_MadaraTsukyomi": {
+    "damage": 0.9200000137090683
+   },
+   "ActionData_Nagato": {
+    "damage": 1.360606136793842,
+    "lifesteal": 1
+   },
+   "ActionData_NarutoBijuu": {
+    "damage": 1.3900990099009902,
+    "fury": 50
+   },
+   "ActionData_NarutoSennin": {
+    "damage": 1.15,
+    "damageReduction": 0.12,
+    "healingTaken": 0.3,
+    "protectionRounds": 2
+   },
+   "ActionData_Revive_": {
+    "targets": 1,
+    "revive": 0.3
+   },
+   "ActionData_Roshi": {
+    "damage": 1.026534668761905
+   },
+   "ActionData_SasukeC": {
+    "damage": 0.9200000137090683
+   },
+   "ActionData_ScreenEffect_": {
+    "damage": 1.360606136793842,
+    "chance": 1,
+    "rounds": 1
+   },
+   "ActionData_ShinraTensei": {
+    "damage": 0.9200000137090683
+   },
+   "ActionData_ShinraTenseiBigBoss": {
+    "damage": 200
+   },
+   "ActionData_SuigetsuHidrificacao": {
+    "revive": 0.3612
+   },
+   "ActionData_SusanooArrow": {
+    "damage": 1.3800000548362732
+   },
+   "ActionData_ToneriLunarSlash": {
+    "damage": 1.035,
+    "furyDrain": 15
+   },
+   "ActionData_ToneriMoonCut": {
+    "targets": 5,
+    "damage": 1.15,
+    "chance": 0.3,
+    "rounds": 1
+   },
+   "ActionData_TreeHealCure": {
+    "targets": 3,
+    "heal": 0.75
+   },
+   "ActionData_UtakataCure": {
+    "heal": 2.1
+   },
+   "DashDirectStrike_": {
+    "damage": 0.8049999862909316
+   },
+   "DashDirectStrike_Rasengan": {
+    "damage": 1.2517576458503346
+   },
+   "Gaara_Shield_Action": {
+    "targets": 6,
+    "chance": 1,
+    "rounds": 30,
+    "effectValue": 0.5,
+    "shieldCrit": 0.6
+   },
+   "HalfScreen_Generic": {
+    "damage": 0.9200000137090683
+   },
+   "KibaDashColumn_": {
+    "damage": 1.026534668761905
+   },
+   "MariaBonitaShot": {
+    "targets": 6,
+    "heal": 2.400000035762787
+   },
+   "New_MinatoActionData": {
+    "damage": 1.8081739449497112
+   },
+   "NewMifuneSkill": {
+    "damage": 1.6291468216873635
+   },
+   "Tsunade_Byakugou_Action": {
+    "targets": 3,
+    "heal": 1,
+    "chance": 1,
+    "rounds": 2
+   },
+   "Action_GuyNoturnoSekizo": {
+    "damage": 1.1902499684691428
+   },
+   "Action_GuyNoturnoYagai": {
+    "damage": 1.7186603833185374
+   },
+   "Action_HanzoKusarigama": {
+    "damage": 0.8049999862909316
+   },
+   "ActionData_ChristmasCureBasic": {
+    "heal": 0.8999999761581421
+   },
+   "ActionData_ChristmasAllHeal": {
+    "targets": 6,
+    "heal": 1.275
+   },
+   "ActionData_ChristmasTreeHeal": {
+    "targets": 3,
+    "heal": 0.75
+   },
+   "ActionData_ChristmasHealRain": {
+    "heal": 1.8
+   },
+   "ActionData_HagoromoChristmasCure": {
+    "heal": 1.100000023841858
+   },
+   "ActionData_HagoromoChristmasMoon": {
+    "damage": 0.9200000137090683
+   },
+   "ActionData_PakuraOrb": {
+    "damage": 0.8049999862909316
+   },
+   "ActionData_PakuraScorch": {
+    "targets": 2,
+    "damage": 1.4596039603960398,
+    "chance": 1,
+    "rounds": 2,
+    "dot": 0.2,
+    "chance2": 1,
+    "rounds2": 2,
+    "effectValue": -0.2
+   },
+   "ActionData_Kurama": {
+    "damage": 0.30000001192092896,
+    "chance": 0.1505882292985916,
+    "rounds": 1
+   },
+   "Action_Kokuo": {
+    "damage": 0.30000001192092896,
+    "chance": 0.1505882292985916,
+    "rounds": 1
+   },
+   "Action_Matatabi": {
+    "targets": 3,
+    "damage": 0.30000001192092896,
+    "chance": 0.1505882292985916,
+    "rounds": 1
+   },
+   "Action_SonGoku": {
+    "damage": 0.30000001192092896,
+    "chance": 0.1505882292985916,
+    "rounds": 1
+   }
+  },
+  "scaledSkillValues": [
+   "damage",
+   "hpDamage",
+   "heal",
+   "hpHeal",
+   "flatHeal",
+   "revive"
+  ],
+  "skillGrowthFactors": {},
+  "characterSkillValues": {
+   "6006": {
+    "Action_Tigre": {
+     "damage": 1.5754386847086594
+    },
+    "Action_Folha": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6013": {
+    "DashDirectStrike_Rasengan": {
+     "damage": 1.360606136793842
+    },
+    "DashDirectStrike_": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6015": {
+    "ActionData_CureBasic": {
+     "heal": 1.2
+    }
+   },
+   "6018": {
+    "ActionData_ChojiGiantHands": {
+     "damage": 1.2082182494729319
+    },
+    "DashDirectStrike_": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6019": {
+    "Action_Kunai": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6020": {
+    "ActionData_AllHeal": {
+     "targets": 6,
+     "heal": 1
+    }
+   },
+   "6021": {
+    "Action_Folha": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6025": {
+    "Action_Tigre": {
+     "damage": 1.5754386847086594
+    },
+    "DashDirectStrike_": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6026": {
+    "Action_Kunai": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6031": {
+    "DashDirectStrike_": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6033": {
+    "ActionData_Jugo": {
+     "damage": 1.229987947661633
+    },
+    "DashDirectStrike_": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6035": {
+    "ActionData_Kakashi": {
+     "damage": 1.360606136793842
+    },
+    "DashDirectStrike_": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6039": {
+    "Action_Folha": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6043": {
+    "ActionData_CureBasic": {
+     "heal": 1.2
+    }
+   },
+   "6050": {
+    "Action_Kunai": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6051": {
+    "Action_Folha": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6054": {
+    "ActionData_AllHeal": {
+     "targets": 6,
+     "heal": 1
+    }
+   },
+   "6055": {
+    "ActionData_ChristmasCureBasic": {
+     "heal": 1.3769999635219572
+    }
+   },
+   "6056": {
+    "Action_InoConfusion": {
+     "damage": 1.273527344039036,
+     "chance": 1,
+     "rounds": 1
+    }
+   },
+   "6059": {
+    "ActionData_Kakashi": {
+     "damage": 1.360606136793842
+    },
+    "DashDirectStrike_": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6060": {
+    "Action_Folha": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6062": {
+    "Action_Folha": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6064": {
+    "Action_Folha": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6065": {
+    "ActionData_ChristmasCureBasic": {
+     "heal": 1.2
+    }
+   },
+   "6066": {
+    "ActionData_Investigation": {
+     "targets": 3,
+     "damage": 1.1762376237623764,
+     "chance": 1,
+     "rounds": 2,
+     "effectValue": 0.30000001192092896
+    }
+   },
+   "6070": {
+    "Action_Kunai": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6073": {
+    "ActionData_Cure": {
+     "heal": 1.100000023841858
+    }
+   },
+   "6074": {
+    "Action_Water": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6078": {
+    "ActionData_Cure": {
+     "heal": 2
+    }
+   },
+   "6083": {
+    "ActionData_Cure": {
+     "heal": 1.100000023841858
+    }
+   },
+   "6087": {
+    "Action_Kunai": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6090": {
+    "Action_KillerRaikage": {
+     "damage": 1.2626424949446853
+    },
+    "Action_Folha": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6098": {
+    "ActionData_AllHeal": {
+     "targets": 6,
+     "heal": 0.5
+    }
+   },
+   "6099": {
+    "ActionData_CureBasic": {
+     "heal": 1.5
+    }
+   },
+   "6101": {
+    "DashDirectStrike_Rasengan": {
+     "damage": 1.2844121931333867
+    },
+    "DashDirectStrike_": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6115": {
+    "Action_Kunai": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6119": {
+    "ActionData_CureBasic": {
+     "heal": 1.2
+    }
+   },
+   "6126": {
+    "DashDirectStrike_Rasengan": {
+     "damage": 1.360606136793842
+    },
+    "DashDirectStrike_": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6128": {
+    "Action_Folha": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6132": {
+    "Action_BasicMifune": {
+     "damage": 1.360606136793842
+    },
+    "Action_Kunai": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6133": {
+    "ActionData_Cure": {
+     "heal": 1.100000023841858
+    }
+   },
+   "6135": {
+    "Action_Folha": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6138": {
+    "ActionData_Kakashi": {
+     "damage": 1.360606136793842
+    },
+    "Action_Hot": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6149": {
+    "Action_Folha": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6150": {
+    "ActionData_CureBasic": {
+     "heal": 1.2
+    }
+   },
+   "6152": {
+    "DashDirectStrike_Rasengan": {
+     "damage": 1.2844121931333867
+    },
+    "Action_GaaraShuriken": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6158": {
+    "Action_Kunai": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6159": {
+    "DashDirectStrike_Rasengan": {
+     "damage": 1.2844121931333867
+    },
+    "Action_Kunai": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6162": {
+    "Action_Folha": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6179": {
+    "Action_12": {
+     "targets": 3,
+     "damage": 1
+    }
+   },
+   "6180": {
+    "Action_Tenten": {
+     "targets": 3,
+     "damage": 1
+    }
+   },
+   "6181": {
+    "Action_Tobirama": {
+     "targets": 3,
+     "damage": 0.699999988079071
+    }
+   },
+   "6182": {
+    "Action_OnokiJinton": {
+     "damage": 1
+    }
+   },
+   "6183": {
+    "ActionData_ChoroDeusTrovao": {
+     "damage": 1
+    }
+   },
+   "6184": {
+    "DashDirectStrike_": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6187": {
+    "ActionData_CureBasic": {
+     "heal": 1.2
+    }
+   },
+   "6188": {
+    "ActionData_Hidan_Special": {
+     "damage": 1.2844121931333867
+    },
+    "Action_GaaraShuriken": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6190": {
+    "ActionData_CureBasic": {
+     "heal": 1.2
+    }
+   },
+   "6192": {
+    "Action_GaaraShuriken": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6197": {
+    "ActionData_CureBasic": {
+     "heal": 1.2
+    }
+   },
+   "6215": {
+    "ActionData_Jugo": {
+     "damage": 1.1429091549068275
+    },
+    "DashDirectStrike_": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6217": {
+    "DashDirectStrike_": {
+     "damage": 0.9257499842345713
+    }
+   },
+   "6226": {
+    "ActionData_CureBasic": {
+     "heal": 1.2
+    }
+   },
+   "6227": {
+    "Action_GeloCometa": {
+     "damage": 0.9257499999999999
+    }
+   },
+   "6229": {
+    "Action_GeloCometa": {
+     "damage": 0.9257499999999999
+    }
+   },
+   "6230": {
+    "Action_GeloCometa": {
+     "damage": 0.9257499999999999
+    }
+   }
+  }
+ },
+ "basePointsByItem": {
+  "3047": 175
+ }
+}

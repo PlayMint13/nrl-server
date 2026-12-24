@@ -65,11 +65,17 @@ def runes_all(request: Request):
     return {"runes": _rune_list(u) if u else []}
 
 
-@router.get("/recommendations")             # GetRecommendationsAsync
+try:
+    _RUNE_RECS = json.loads((_DATA / "rune_recommendations.json").read_text(encoding="utf-8"))
+except Exception:
+    _RUNE_RECS = {}
+
+
+@router.get("/recommendations")             # GetRecommendationsAsync (MEDIDO)
 def runes_recommendations(request: Request):
-    equipment_id = request.query_params.get("equipmentId") or None
-    return {"success": False, "equipmentId": equipment_id, "combos": [],
-            "error": "RUNE_RECOMMENDATIONS_NOT_MEASURED"}
+    equipment_id = request.query_params.get("equipmentId") or _RUNE_RECS.get("equipmentId")
+    return {"success": True, "equipmentId": equipment_id,
+            "combos": _RUNE_RECS.get("combos", []), "error": None}
 
 
 @router.post("/recommendations/like")       # ToggleComboLikeAsync
