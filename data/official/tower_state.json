@@ -1,0 +1,26 @@
+{
+ "_source": "MEDIDO captura parte4 tower/state (template, floors servidos a parte)",
+ "state": {
+  "success": true,
+  "enabled": true,
+  "floor": 1,
+  "bestFloor": 0,
+  "autoLockedMessage": "A Batalha Automática é exclusiva para VIP 4 ativo e libera no 30º andar (0/30).",
+  "attemptsLeft": 2,
+  "freeAttemptsPerDay": 2,
+  "usedToday": 0,
+  "purchasedToday": 0,
+  "maxPurchasesPerDay": 4,
+  "purchasesLeft": 4,
+  "nextPurchaseCost": 20,
+  "canPurchase": false,
+  "resetAt": "2026-12-25T03:00:00.000Z",
+  "coinItemId": "3108",
+  "chestItemId": "3109",
+  "milestoneEvery": 10,
+  "nextMilestone": 10,
+  "pendingChests": [],
+  "sweepFloor": 0,
+  "sweepRewards": []
+ }
+}
