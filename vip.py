@@ -12,11 +12,33 @@ NAO MEDIDO: tabela de niveis VIP (requiredGold, dailyEnergy, dailyChestItemId, m
   discountPercent, bonus etc.), recompensas e custo/regra do claim. Sem a tabela o overview
   fica com enabled=false/levels=[] e o claim responde VIP_REWARDS_NOT_MEASURED.
 """
+import json as _json
+from pathlib import Path as _P
 from datetime import datetime, timezone
 from fastapi import APIRouter, Request
-from common import find_user_loose, now_iso
+from common import find_user_loose, now_iso, today_utc, bag_add
 
 router = APIRouter()
+
+try:
+    _VIP_LEVELS = _json.loads((_P(__file__).parent / "data" / "official" / "vip_levels.json").read_text(encoding="utf-8")).get("levels", [])
+except Exception:
+    _VIP_LEVELS = []
+
+
+def _level_for_gold(gold):
+    lvl = 0
+    nxt = None
+    for L in _VIP_LEVELS:
+        if gold >= int(L.get("requiredGold") or 0):
+            lvl = int(L.get("level") or 0)
+        elif nxt is None:
+            nxt = int(L.get("requiredGold") or 0)
+    return lvl, nxt
+
+
+def _level_cfg(level):
+    return next((L for L in _VIP_LEVELS if int(L.get("level") or 0) == level), None)
 
 
 def _status(u, error=None, success=True):
@@ -36,14 +58,18 @@ def _status(u, error=None, success=True):
 
 def _overview(u, error=None, success=True):
     u = u or {}
+    gold = int(u.get("vipGoldRecharged") or 0)
+    level, next_gold = _level_for_gold(gold)
+    active = bool(u.get("vipActive"))
+    can_claim = active and level > 0 and (u.get("vipClaimDate") != today_utc())
     return {
-        "success": success, "enabled": False, "active": bool(u.get("vipActive")),
-        "permanent": False, "level": int(u.get("vipLevel") or 0),
-        "goldRecharged": int(u.get("vipGoldRecharged") or 0),
-        "expiresAt": u.get("vipExpiresAt"), "nextLevelGold": None,
-        "serverTime": now_iso(), "levels": [],
-        "rewards": {"energy": 0, "dailyItems": [], "couponItems": [],
-                    "canClaim": False, "nextDailyAt": None},
+        "success": success, "enabled": True, "active": active,
+        "permanent": bool(u.get("vipPermanent")), "level": level,
+        "goldRecharged": gold, "expiresAt": u.get("vipExpiresAt"),
+        "nextLevelGold": next_gold, "serverTime": now_iso(), "levels": _VIP_LEVELS,
+        "rewards": {"energy": int((_level_cfg(level) or {}).get("dailyEnergy") or 0) if level else 0,
+                    "dailyItems": [], "couponItems": [],
+                    "canClaim": can_claim, "nextDailyAt": None},
         "error": error,
     }
 
@@ -77,13 +103,41 @@ def vip_overview(request: Request):
 
 @router.post("/api/vip/claim")             # ClaimAsync(txnId)
 async def vip_claim(request: Request):
-    from main import load
+    """MEDIDO: exige txnId. VIP inativo -> code INACTIVE. Ativo -> concede energia diaria +
+    item do bau diario do nivel (dailyChestItemId), 1x/dia."""
+    from main import load, save
     try:
         body = await request.json()
     except Exception:
         body = {}
     body = body if isinstance(body, dict) else {}
-    u = find_user_loose(load(), request)
-    return {"success": False, "code": None, "replay": False, "dailyItems": [],
-            "couponItems": [], "overview": _overview(u, error="VIP_REWARDS_NOT_MEASURED"),
-            "error": "VIP_REWARDS_NOT_MEASURED"}
+    if not body.get("txnId"):
+        return {"success": False, "error": "INVALID_REQUEST", "details": [
+            {"code": "invalid_type", "expected": "string", "received": "undefined",
+             "path": ["txnId"], "message": "Required"}]}
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    gold = int(u.get("vipGoldRecharged") or 0)
+    level, _ = _level_for_gold(gold)
+    if not u.get("vipActive") or level <= 0:
+        return {"success": False, "replay": False, "code": "INACTIVE",
+                "dailyItems": [], "couponItems": [], "overview": _overview(u)}
+    if u.get("vipClaimDate") == today_utc():
+        return {"success": False, "replay": True, "code": "ALREADY_CLAIMED",
+                "dailyItems": [], "couponItems": [], "overview": _overview(u)}
+    cfg = _level_cfg(level) or {}
+    daily_items = []
+    chest = cfg.get("dailyChestItemId")
+    if chest:
+        bag_add(u, str(chest), 1)
+        daily_items.append({"itemId": str(chest), "amount": 1})
+    energy = int(cfg.get("dailyEnergy") or 0)
+    if energy:
+        u["energy"] = int(u.get("energy") or 0) + energy
+    u["vipClaimDate"] = today_utc()
+    save(db)
+    return {"success": True, "replay": False, "code": None,
+            "dailyItems": daily_items, "couponItems": [], "energy": energy,
+            "overview": _overview(u)}
