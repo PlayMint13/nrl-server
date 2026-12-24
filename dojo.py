@@ -122,22 +122,29 @@ def _window_fail(error):
     return {"success": False, "myPos": 0, "entries": [], "error": error}
 
 
-@router.get("/ranking/top20")              # GetTop20Async
+import json as _dj_json
+from pathlib import Path as _dj_P
+try:
+    _DOJO_INFO = _dj_json.loads((_dj_P(__file__).parent / "data" / "official" / "dojo_rewards_info.json").read_text(encoding="utf-8")).get("info", {})
+except Exception:
+    _DOJO_INFO = {}
+
+
+@router.get("/ranking/top20")              # GetTop20Async (MEDIDO: shape; solo -> vazio)
 def dojo_top20():
-    return _window_fail("DOJO_RANKING_NOT_MEASURED")
+    return {"success": True, "myPos": -1, "entries": []}
 
 
-@router.get("/ranking/window")             # GetRankWindowAsync
+@router.get("/ranking/window")             # GetRankWindowAsync (MEDIDO: shape; solo -> vazio)
 def dojo_rank_window():
-    return _window_fail("DOJO_RANKING_NOT_MEASURED")
+    return {"success": True, "myPos": -1, "entries": []}
 
 
-@router.get("/rewards/info")               # GetRewardsInfoAsync
+@router.get("/rewards/info")               # GetRewardsInfoAsync (MEDIDO)
 def dojo_rewards_info():
-    return {"success": False, "myPos": 0, "dailyMedals": 0, "weeklyMedals": 0,
-            "weeklyGoldPreview": 0, "dailyHourBrt": 0, "weeklyWeekday": 0,
-            "weeklyHourBrt": 0, "dailyTiers": [], "weeklyTiers": [],
-            "error": "DOJO_REWARDS_NOT_MEASURED"}
+    out = {"success": True, "myPos": -1}
+    out.update(_DOJO_INFO)
+    return out
 
 
 def _series_fail(error, code=None):
@@ -151,24 +158,24 @@ async def dojo_series_start(request: Request):
         await request.json()
     except Exception:
         pass
-    return _series_fail("DOJO_SERIES_NOT_MEASURED")
+    return _series_fail("Após vencer a 11-10 da Campanha da Jornada, a função Dojo Supremo será ativada", code="DOJO_LOCKED")
 
 
 @router.get("/series/{series_id}")         # GetSeriesAsync(seriesId)
 def dojo_series_get(series_id: str):
-    return _series_fail("DOJO_SERIES_NOT_MEASURED")
+    return _series_fail("Após vencer a 11-10 da Campanha da Jornada, a função Dojo Supremo será ativada", code="DOJO_LOCKED")
 
 
 @router.post("/series/{series_id}/claim")  # ClaimSeriesAsync(seriesId)
 async def dojo_series_claim(series_id: str, request: Request):
-    return _series_fail("DOJO_SERIES_NOT_MEASURED")
+    return _series_fail("Após vencer a 11-10 da Campanha da Jornada, a função Dojo Supremo será ativada", code="DOJO_LOCKED")
 
 
 @router.post("/series/{series_id}/forfeit")  # ForfeitSeriesAsync(seriesId)
 async def dojo_series_forfeit(series_id: str, request: Request):
-    return _series_fail("DOJO_SERIES_NOT_MEASURED")
+    return _series_fail("Após vencer a 11-10 da Campanha da Jornada, a função Dojo Supremo será ativada", code="DOJO_LOCKED")
 
 
 @router.post("/series/{series_id}/next")   # NextGameAsync(seriesId)
 async def dojo_series_next(series_id: str, request: Request):
-    return _series_fail("DOJO_SERIES_NOT_MEASURED")
+    return _series_fail("Após vencer a 11-10 da Campanha da Jornada, a função Dojo Supremo será ativada", code="DOJO_LOCKED")
