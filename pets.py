@@ -206,34 +206,102 @@ def _fail_enchant(pet):
             "attributes": _attrs(pet), "error": "ENCHANT_TABLE_NOT_MEASURED"}
 
 
-@router.post("/api/pets/user/enchant")     # EnchantPetAsync(petUID, quantidade)
+INHERIT_SILVER_COST = 500000           # MEDIDO (captura parte4 inherit: cost 500000)
+
+
+@router.post("/api/pets/user/enchant")     # EnchantPetAsync(petUID, quantidade) (MEDIDO mecanica)
 async def pets_enchant(request: Request):
-    from main import load
+    """MEDIDO (shape): re-rolla o bonus de encantamento para um valor ALEATORIO (pode cair!).
+    delta = novo - antigo. Faixa exata do roll NAO medida (1 amostra) -> [0, maxSpeed]."""
+    import random as _r
+    from main import load, save
     try:
         body = await request.json()
     except Exception:
         body = {}
+    body = body if isinstance(body, dict) else {}
     db = load()
     u = find_user_loose(db, request)
-    pet = _find_pet(u, (body or {}).get("petUID")) if u and isinstance(body, dict) else None
+    pet = _find_pet(u, body.get("petUID")) if u else None
     if pet is None:
         return {"success": False, "newBonus": 0.0, "previousBonus": 0.0, "delta": 0.0,
                 "attributes": None, "error": "PET_NOT_FOUND"}
-    return _fail_enchant(pet)
+    prev = float(pet.get("speedBonusEncantamento") or 0)
+    hi = float((pet.get("maxSpeed") or 35))
+    new = round(_r.uniform(0, max(hi, 1)), 1)       # re-roll aleatorio (faixa nao medida, flag)
+    pet["speedBonusEncantamento"] = new
+    save(db)
+    return {"success": True, "newBonus": new, "previousBonus": prev,
+            "delta": round(new - prev, 1), "attributes": _attrs(pet)}
 
 
-@router.post("/api/pets/user/inherit")     # InheritPetAsync(donorPetUID, receiverPetUID)
+@router.post("/api/pets/user/inherit")     # InheritPetAsync (MEDIDO: custo 500000, transfere bonus)
 async def pets_inherit(request: Request):
-    return {"success": False, "previousBonus": 0.0, "newBonus": 0.0, "inheritedBonus": 0.0,
-            "previousLevel": 0, "newLevel": 0, "inheritedLevel": 0, "cost": 0,
-            "newSilverBalance": 0, "attributes": None, "error": "INHERIT_TABLE_NOT_MEASURED"}
+    """MEDIDO: receiver recebe o bonus do donor; custo 500000 silver; donor e consumido."""
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    donor = _find_pet(u, body.get("donorPetUID"))
+    recv = _find_pet(u, body.get("receiverPetUID"))
+    if donor is None or recv is None:
+        return {"success": False, "error": "PET_NOT_FOUND"}
+    silver = int(u.get("silver") or 0)
+    if silver < INHERIT_SILVER_COST:
+        return {"success": False, "error": "INSUFFICIENT_SILVER", "cost": INHERIT_SILVER_COST}
+    prev = float(recv.get("speedBonusEncantamento") or 0)
+    donor_bonus = float(donor.get("speedBonusEncantamento") or 0)
+    recv["speedBonusEncantamento"] = donor_bonus
+    u["silver"] = silver - INHERIT_SILVER_COST
+    u["pets"] = [p for p in _user_pets(u) if p.get("petUID") != donor.get("petUID")]
+    save(db)
+    return {"success": True, "previousBonus": prev, "newBonus": donor_bonus,
+            "inheritedBonus": round(donor_bonus - prev, 1),
+            "previousLevel": int(recv.get("nivel") or 0), "newLevel": int(recv.get("nivel") or 0),
+            "inheritedLevel": 0, "cost": INHERIT_SILVER_COST,
+            "newSilverBalance": int(u["silver"]), "attributes": _attrs(recv)}
 
 
-@router.post("/api/pets/speed-upgrade")    # UpgradeSpeedAsync(petId, itemId, quantidade)
+@router.post("/api/pets/speed-upgrade")    # UpgradeSpeedAsync (MEDIDO mecanica)
 async def pets_speed_upgrade(request: Request):
-    return {"success": False, "petId": None, "oldSpeedLevel": 0.0, "newSpeedLevel": 0.0,
-            "cost": None, "attributes": {"speedBonusEncantamento": 0.0}, "remainingQuantity": None,
-            "itemId": None, "error": "SPEED_CURVE_NOT_MEASURED", "message": None}
+    """MEDIDO (shape): consome itemId x quantidade; sobe o nivel de velocidade (incremento
+    ALEATORIO, faixa nao medida -> flag). remainingQuantity = o que sobrou na mochila."""
+    import random as _r
+    from main import load, save
+    from common import bag_count, bag_take
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    u = find_user_loose(db, request)
+    pet = _find_pet(u, body.get("petId")) if u else None
+    if pet is None:
+        return {"success": False, "error": "PET_NOT_FOUND"}
+    item_id = str(body.get("itemId") or "10")
+    try:
+        qty = int(body.get("quantidade") or 1)
+    except (TypeError, ValueError):
+        qty = 1
+    if bag_count(u, item_id) < qty:
+        return {"success": False, "error": "INSUFFICIENT_ITEMS"}
+    old = float(pet.get("speedLevel") or 0)
+    inc = round(_r.uniform(1, 8) * qty, 1)          # incremento aleatorio (faixa nao medida, flag)
+    new = round(old + inc, 1)
+    bag_take(u, item_id, qty)
+    pet["speedLevel"] = new
+    save(db)
+    return {"success": True, "petId": pet.get("petUID"), "oldSpeedLevel": old, "newSpeedLevel": new,
+            "cost": {"itemId": item_id, "amount": qty},
+            "attributes": {"speedBonusEncantamento": float(pet.get("speedBonusEncantamento") or 0)},
+            "remainingQuantity": bag_count(u, item_id), "itemId": item_id}
 
 
 @router.post("/api/pets/promote")          # PromoteAsync(petUID)
