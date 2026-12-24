@@ -435,17 +435,30 @@ async def pets_fronteira_start(request: Request):
         return {"success": False, "error": "USER_NOT_FOUND"}
     if bag_count(u, FRONTEIRA_ENTRY_ITEM) <= 0:
         return {"success": False, "error": "FRONTEIRA_NO_ENTRY"}
+    import random as _r
     fr = _fronteira(u)
     bag_take(u, FRONTEIRA_ENTRY_ITEM, 1)
-    fr["pendingStage"] = int(fr.get("currentStage") or 0) + 1
-    fr["difficulty"] = body.get("difficulty")
+    stage = int(fr.get("currentStage") or 0) + 1
+    difficulty = body.get("difficulty") or "facil"
+    fr["pendingStage"] = stage
+    fr["difficulty"] = difficulty
     save(db)
-    return {**_fronteira_state_resp(u), "error": None}
+    cfg = _FRONTEIRA_CFG
+    lvl_per = (cfg.get("levelPerStage") or {}).get(difficulty, 5)
+    checkpoints = set(int(k) for k in (cfg.get("dropCapsByCheckpoint") or {}))
+    return {"success": True, "stage": stage, "difficulty": difficulty,
+            "enemyLevelBonus": int(lvl_per) * stage,            # MEDIDO: levelPerStage*stage
+            "skippedBattle": _r.random() < float(cfg.get("chanceSkipBattle") or 0.1),
+            "isCheckpointStage": stage in checkpoints, "error": None}
 
 
 @router.post("/api/pets/fronteira/complete")
 async def pets_fronteira_complete(request: Request):
+    """MEDIDO: avanca o stage; em checkpoint (5/10/15/20/25) concede pet(s) + item 10 ate o
+    cap (dropCapsByCheckpoint). Pet dropado 8001 (medido, 1 amostra)."""
+    import random as _r
     from main import load, save
+    import uuid as _uuid
     try:
         await request.json()
     except Exception:
@@ -456,12 +469,31 @@ async def pets_fronteira_complete(request: Request):
     fr = _fronteira(u)
     if fr.get("pendingStage") is None:
         return {"success": False, "error": "FRONTEIRA_NOT_STARTED"}
-    fr["currentStage"] = int(fr["pendingStage"])
+    stage = int(fr["pendingStage"])
+    fr["currentStage"] = stage
     fr["pendingStage"] = None
     fr["difficulty"] = None
+
+    cfg = _FRONTEIRA_CFG
+    caps = (cfg.get("dropCapsByCheckpoint") or {}).get(str(stage))
+    rewards = []
+    is_checkpoint = caps is not None
+    if is_checkpoint:
+        pets_total = int(caps.get("petsTotal") or 0)
+        for _ in range(pets_total):
+            entry = _new_entry("8001")           # pet dropado medido (1 amostra)
+            _user_pets(u).append(entry)
+            rewards.append({"type": "pet", "petId": "8001", "amount": 1,
+                            "petUids": [entry.get("petUID") or entry.get("uid")],
+                            "speedBases": [entry.get("speedBase", 6.9)]})
+        for iid, cap in (caps.get("items") or {}).items():
+            amt = _r.randint(1, int(cap))        # item ate o cap (aleatorio)
+            bag_add(u, str(iid), amt)
+            rewards.append({"type": "item", "itemId": str(iid), "amount": amt})
     save(db)
-    # rewards de conclusao NAO capturados (sem entrada no oficial) -> vazio (flag)
-    return {**_fronteira_state_resp(u), "rewards": [], "error": None}
+    return {"success": True, "stage": stage - 1, "currentStage": stage,
+            "isCheckpoint": is_checkpoint, "completed": False, "attempts": 1,
+            "rewards": rewards, "exp": 0, "error": None}
 
 
 # ---- pets/fronteira/config MEDIDO (captura) ------------------------------------
