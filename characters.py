@@ -7,7 +7,9 @@ do servidor original). Formato de cada entrada = CharacterCatalogEntry:
    "values": {"silver": 0, "exp": 0}}
 FORMULAS (nivel -> atributos, custo de exp, estrelas) sao DESCONHECIDAS: aqui os stats
 finais = stats base do catalogo (placeholder), custos = 0. Marcado como nao calibrado.
-Nao implementado (formulas desconhecidas): exp/add, star/upgrade, skill/train, decompose-batch.
+Implementado e VALIDADO vs capturas: exp/add (curva ExpSystem base300 mult1.028, silver
+100/nivel, cap por estrela), star/upgrade (tiers star_requirements, silver medido), decompose-batch
+(item 50 por estrela; refund de investimento ainda aproximado). Pendente: skill/train.
 """
 import json, uuid, random
 from pathlib import Path

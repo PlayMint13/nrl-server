@@ -360,8 +360,46 @@ async def leader_skill_learn(request: Request):
 # {fragmentUid, timesForSynthesis, useClone} -> sintetiza personagem de fragmentos.
 # Sem captura de SUCESSO (player sem fragmentos) -> validacao + erro medido
 # (Payload invalido / FRAGMENT_NOT_FOUND). Logica de sintese nao medida.
+_FRAG_ITEMS = None
+_CHAR_BY_NAME = None
+
+
+def _frag_item(fid):
+    global _FRAG_ITEMS
+    if _FRAG_ITEMS is None:
+        _FRAG_ITEMS = {}
+        try:
+            d = _json.loads((_P(__file__).parent / "data" / "official" / "bag_items_catalog.json").read_text(encoding="utf-8"))
+            for it in d.get("items", []):
+                if "Frag" in (it.get("tags") or []):
+                    _FRAG_ITEMS[str(it.get("id"))] = it
+        except Exception:
+            pass
+    return _FRAG_ITEMS.get(str(fid))
+
+
+def _char_id_by_name(name):
+    global _CHAR_BY_NAME
+    if _CHAR_BY_NAME is None:
+        _CHAR_BY_NAME = {}
+        try:
+            for c in characters.catalog():
+                _CHAR_BY_NAME[str(c.get("name"))] = str(c.get("id"))
+        except Exception:
+            pass
+    return _CHAR_BY_NAME.get(name)
+
+
 @router.post("/api/fragments/synthesize")
 async def fragments_synthesize(request: Request):
+    """MEDIDO (captura A3 parte3): {fragmentUid, timesForSynthesis, useClone}. Fragmento (item
+    tag 'Frag') tem synthesisAmount e synthesisSilver no catalogo; nome "<Nome> N★" diz o
+    personagem e a estrela. Consome synthesisAmount x times do fragmento + synthesisSilver x
+    times de prata -> concede times personagens na estrela, bloqueados. useClone substitui
+    fragmentos por clones (item 50) — regra exata nao medida, tratado como fragmento."""
+    import re as _re
+    from main import load, save
+    from common import bag_count, bag_take
     try:
         body = await request.json()
     except Exception:
@@ -372,8 +410,53 @@ async def fragments_synthesize(request: Request):
         if field not in body:
             errs[field] = {"_errors": ["Required"]}
     if errs:
-        return {"success": False, "error": "Payload inválido",
-                "details": {"_errors": [], **errs}}
-    # sem catalogo de fragmentos verificavel -> erro medido (nao ha captura de sucesso)
-    return {"success": False, "code": "FRAGMENT_NOT_FOUND",
-            "error": "Fragmento não encontrado no catálogo"}
+        return {"success": False, "error": "Payload inválido", "details": {"_errors": [], **errs}}
+
+    fid = str(body.get("fragmentUid"))
+    try:
+        times = int(body.get("timesForSynthesis") or 1)
+    except (TypeError, ValueError):
+        times = 1
+    times = max(1, times)
+    item = _frag_item(fid)
+    if not item:
+        return {"success": False, "code": "FRAGMENT_NOT_FOUND", "error": "Fragmento não encontrado no catálogo"}
+
+    m = _re.match(r"^(.*?)\s*(\d+)\s*★", str(item.get("name") or ""))
+    char_name = m.group(1).strip() if m else None
+    star = int(m.group(2)) if m else None
+    char_id = _char_id_by_name(char_name) if char_name else None
+    if char_id is None or star is None:
+        return {"success": False, "code": "FRAGMENT_NO_CHARACTER", "error": "Fragmento sem personagem mapeado"}
+
+    per = int(item.get("synthesisAmount") or 0)
+    silver_per = int(item.get("synthesisSilver") or 0)
+    need_frag = per * times
+    need_silver = silver_per * times
+
+    db = load()
+    u = characters_find_user(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    if bag_count(u, fid) < need_frag:
+        return {"success": False, "code": "INSUFFICIENT_FRAGMENTS", "error": "Fragmentos insuficientes"}
+    if int(u.get("silver") or 0) < need_silver:
+        return {"success": False, "code": "INSUFFICIENT_SILVER", "error": "Prata insuficiente"}
+
+    bag_take(u, fid, need_frag)
+    u["silver"] = int(u.get("silver") or 0) - need_silver
+    out = []
+    for _ in range(times):
+        ch = characters.grant(u, char_id, with_equipment=True)
+        ch["star"] = float(star)
+        ch["locked"] = True
+        out.append({"character": characters.official_char_entry(u, ch)})
+    save(db)
+    return {"success": True, "fragmentUid": fid, "timesSynthesized": times,
+            "fragmentsConsumed": need_frag, "silverSpent": need_silver,
+            "currentSilver": int(u["silver"]), "characters": out}
+
+
+def characters_find_user(db, request):
+    from common import find_user_loose
+    return find_user_loose(db, request)
