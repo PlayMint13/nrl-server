@@ -455,6 +455,23 @@ def pets_fronteira_state(request: Request):
     return _fronteira_state_resp(u)
 
 
+@router.post("/api/pets/fronteira/reset")   # ResetFronteiraAsync (MEDIDO parte5)
+async def pets_fronteira_reset(request: Request):
+    """Reseta a Fronteira das Bestas para o estagio 0. MEDIDO parte5:
+    {success, currentStage:0, difficulty:null}."""
+    from main import load, save
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    fr = _fronteira(u)
+    fr["currentStage"] = 0
+    fr["difficulty"] = None
+    fr["active"] = False
+    fr.pop("enemyLevelBonus", None)
+    save(db)
+    return {"success": True, "currentStage": 0, "difficulty": None}
+
+
 @router.post("/api/pets/fronteira/start")
 async def pets_fronteira_start(request: Request):
     from main import load, save
