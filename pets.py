@@ -337,12 +337,34 @@ async def pets_speed_upgrade(request: Request):
             "remainingQuantity": bag_count(u, item_id), "itemId": item_id}
 
 
+PROMOTE_MIN_TALENT = 10                     # MEDIDO parte5: promote exige talento >= 10 (TALENT_TOO_LOW)
+
+
 @router.post("/api/pets/promote")          # PromoteAsync(petUID)
 async def pets_promote(request: Request):
-    return {"success": False, "petUID": None, "previousLevel": 0, "newLevel": 0, "maxLevel": 0,
-            "star": 0, "speed": 0.0, "cost": None, "buff": None,
-            "error": "PROMOTE_TABLE_NOT_MEASURED",
-            "minimo": None, "atual": None, "velocidade": None, "estoque": None, "custo": None}
+    """GATE MEDIDO (parte5): promover exige talento >= 10, senao TALENT_TOO_LOW {atual, minimo:10}.
+    O talento e o bonus de encantamento do pet (speedBonusEncantamento). A RECOMPENSA do promote
+    (o que concede ao passar no gate) NAO foi capturada com sucesso -> flag honesto."""
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load(); u = find_user_loose(db, request)
+    pet = _find_pet(u, body.get("petUID")) if u else None
+    if pet is None:
+        return {"success": False, "error": "PET_NOT_FOUND", "atual": None, "minimo": PROMOTE_MIN_TALENT}
+    talent = float(pet.get("speedBonusEncantamento") or 0)
+    if talent < PROMOTE_MIN_TALENT:
+        return {"success": False, "error": "TALENT_TOO_LOW",
+                "atual": round(talent, 1), "minimo": PROMOTE_MIN_TALENT}
+    # talento suficiente, mas a recompensa/efeito do promote nao foi medido (sem captura de sucesso)
+    return {"success": False, "error": "PROMOTE_REWARD_NOT_MEASURED",
+            "atual": round(talent, 1), "minimo": PROMOTE_MIN_TALENT,
+            "petUID": pet.get("petUID"), "previousLevel": int(pet.get("nivel") or 1),
+            "newLevel": None, "maxLevel": None, "star": None, "speed": None,
+            "cost": None, "buff": None, "velocidade": None, "estoque": None, "custo": None}
 
 
 @router.post("/api/pets/decompose-batch")  # DecomposePetsAsync(ids)

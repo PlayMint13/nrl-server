@@ -447,9 +447,12 @@ async def session_acquire(request: Request):
             "deviceId": body.get("deviceId"), "expiresAt": now_ms() + 15 * 60 * 1000}
 
 
-@app.post("/api/auth/session/heartbeat")      # HeartbeatSessionResponse
+@app.post("/api/auth/session/heartbeat")      # HeartbeatSessionResponse (MEDIDO parte5)
 async def session_heartbeat():
-    return {"expiresAt": now_ms() + 15 * 60 * 1000}
+    # MEDIDO: {success, expiresAt:{_seconds,_nanoseconds}} (timestamp Firestore), +15min
+    exp_ms = now_ms() + 15 * 60 * 1000
+    return {"success": True,
+            "expiresAt": {"_seconds": exp_ms // 1000, "_nanoseconds": (exp_ms % 1000) * 1_000_000}}
 
 
 @app.post("/api/auth/session/logout")         # BaseSessionResponse
