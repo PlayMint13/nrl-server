@@ -208,12 +208,43 @@ def _fail_enchant(pet):
 
 INHERIT_SILVER_COST = 500000           # MEDIDO (captura parte4 inherit: cost 500000)
 
+_ES_CFG = None
+def _es_cfg():
+    """Config MEDIDO das escadas de enchant/speed (parte5)."""
+    global _ES_CFG
+    if _ES_CFG is None:
+        import json, os
+        p = os.path.join(os.path.dirname(__file__), "data", "official", "pets_enchant_speed.json")
+        try:
+            _ES_CFG = json.load(open(p))
+        except Exception:
+            _ES_CFG = {"enchant": {"base": 4.8, "step": 5.2}, "speed": {"base": 3.2, "step": 7.9},
+                       "weights": {"up": 0.6, "same": 0.3, "down": 0.1}}
+    return _ES_CFG
+
+def _ladder_walk(cur, base, step, weights):
+    """Random walk MEDIDO: +/-1 degrau na escada base+step*k (parte5).
+    Degrau +/- conforme pesos; clamp em k>=0. Retorna novo valor arredondado a 0.1."""
+    import random as _r
+    try:
+        k = max(0, int(round((float(cur) - base) / step)))
+    except (TypeError, ValueError, ZeroDivisionError):
+        k = 0
+    roll = _r.random()
+    up, same = float(weights.get("up", 0.6)), float(weights.get("same", 0.3))
+    if roll < up:
+        k += 1
+    elif roll < up + same:
+        pass
+    else:
+        k = max(0, k - 1)
+    return round(base + step * k, 1)
+
 
 @router.post("/api/pets/user/enchant")     # EnchantPetAsync(petUID, quantidade) (MEDIDO mecanica)
 async def pets_enchant(request: Request):
-    """MEDIDO (shape): re-rolla o bonus de encantamento para um valor ALEATORIO (pode cair!).
-    delta = novo - antigo. Faixa exata do roll NAO medida (1 amostra) -> [0, maxSpeed]."""
-    import random as _r
+    """MEDIDO (parte5): re-rolla +/-1 degrau na escada {4.8 + 5.2k}. Pode cair.
+    delta = novo - antigo. Distribuicao (sobe/mantem/cai) aproximada (20 amostras)."""
     from main import load, save
     try:
         body = await request.json()
@@ -227,8 +258,8 @@ async def pets_enchant(request: Request):
         return {"success": False, "newBonus": 0.0, "previousBonus": 0.0, "delta": 0.0,
                 "attributes": None, "error": "PET_NOT_FOUND"}
     prev = float(pet.get("speedBonusEncantamento") or 0)
-    hi = float((pet.get("maxSpeed") or 35))
-    new = round(_r.uniform(0, max(hi, 1)), 1)       # re-roll aleatorio (faixa nao medida, flag)
+    cfg = _es_cfg(); e = cfg["enchant"]
+    new = _ladder_walk(prev, e["base"], e["step"], cfg.get("weights", {}))
     pet["speedBonusEncantamento"] = new
     save(db)
     return {"success": True, "newBonus": new, "previousBonus": prev,
@@ -293,8 +324,10 @@ async def pets_speed_upgrade(request: Request):
     if bag_count(u, item_id) < qty:
         return {"success": False, "error": "INSUFFICIENT_ITEMS"}
     old = float(pet.get("speedLevel") or 0)
-    inc = round(_r.uniform(1, 8) * qty, 1)          # incremento aleatorio (faixa nao medida, flag)
-    new = round(old + inc, 1)
+    cfg = _es_cfg(); s = cfg["speed"]
+    new = old
+    for _ in range(max(1, qty)):                     # cada unidade = 1 random walk MEDIDO (parte5)
+        new = _ladder_walk(new, s["base"], s["step"], cfg.get("weights", {}))
     bag_take(u, item_id, qty)
     pet["speedLevel"] = new
     save(db)

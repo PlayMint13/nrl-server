@@ -1,0 +1,6 @@
+{
+  "_source": "MEDIDO capturas parte5 montaria_pets (10 amostras enchant + 10 speed-upgrade). Ambos sao random walk de +/-1 degrau numa escada. enchant: valores {4.8,10,15.2,20.4,25.6,30.8} base 4.8 passo 5.2 (observado max 30.8). speed: base 3.2 passo 7.9 (observado ate 58.5). delta por upgrade em {+passo,0,-passo}. Distribuicao combinada (20 amostras): sobe ~60%, mantem ~30%, cai ~10% (APROXIMADO, amostra pequena). speed consome 1x item por unidade.",
+  "enchant": {"base": 4.8, "step": 5.2},
+  "speed":   {"base": 3.2, "step": 7.9},
+  "weights": {"up": 0.6, "same": 0.3, "down": 0.1}
+}
