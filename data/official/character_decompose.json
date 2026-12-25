@@ -1,5 +1,11 @@
 {
-  "_source": "MEDIDO de capturas oficiais A3 (decompose-batch 064/090/128/129/130, ninja-api.nrlegends.com 3.3.2). Item de recompensa = 50 (clone/fragmento). Quantidade por estrela inteira (EstrelaValor via CloneRewardUtils.GetCloneReward @0x268b9b0 = CloneRewardsByStarIndex[GetDecomposeStarIndex(estrela)]). MEDIDO: 2->0, 3->1, 4->2, 5->15, 6->160 (confirmado parte4: 3 chars somam 164 = 160+2+2). Reward e POR PERSONAGEM (EstrelaValor); varia por sub-estrela/investimento (4.0->2 mas 4.x->33 em alguns chars) - essa variacao fina nao foi isolada. NAO CAPTURADO: 1 estrela (array de 12 ints esta no binario atras de MetadataUsage, nao extraido). Para estrelas fora do medido o servidor faz clamp para o vizinho medido mais proximo (aproximado, marcado em codigo); substituir por captura de decompose dessas estrelas.",
-  "rewardItemId": "50",
-  "byStar": {"2": 0, "3": 1, "4": 2, "5": 15, "6": 160}
+ "_source": "MEDIDO capturas A3+parte3+parte5. clone = base(estrela) + sub-estrela. Bases: 2->0,3->1,4->2,5->15,6->160 (6 confirmado parte4; 5 zip1). Sub-estrela: +1 por 0.1 (parte5: 4.0->2,4.1->3,4.2->4). Item 50. 1 estrela nao capturado.",
+ "rewardItemId": "50",
+ "byStar": {
+  "2": 0,
+  "3": 1,
+  "4": 2,
+  "5": 15,
+  "6": 160
+ }
 }

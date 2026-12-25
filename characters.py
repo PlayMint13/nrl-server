@@ -638,20 +638,23 @@ def _decompose_cfg():
 
 
 def _clone_amount(star, by_star):
-    """CloneRewardUtils.GetCloneReward: lookup por faixa de estrela inteira.
-    Fora do medido -> clamp para o vizinho medido mais proximo (aproximado)."""
+    """CloneRewardUtils.GetCloneReward MEDIDO: clone = base(estrela inteira) + sub-estrela.
+    Medido parte5: 4.0->2, 4.1->3, 4.2->4 (+1 por sub-estrela); bases 2->0,3->1,4->2,5->15,6->160.
+    Aceita "4", "4.2" e "4+2". Fora do medido -> clamp da base p/ vizinho + sub-estrela."""
+    ss = str(star).replace("+", ".")
     try:
-        s = int(float(star))
+        full = int(float(ss))
+        sub = int(round((float(ss) - full) * 10))
     except (TypeError, ValueError):
         return 0, False
-    if str(s) in by_star:
-        return int(by_star[str(s)]), True
+    if str(full) in by_star:
+        return int(by_star[str(full)]) + sub, True
     known = sorted(int(k) for k in by_star)
     if not known:
         return 0, False
-    lo = [k for k in known if k <= s]
-    use = lo[-1] if lo else known[0]        # clamp p/ baixo; abaixo do minimo usa o menor
-    return int(by_star[str(use)]), False
+    lo = [k for k in known if k <= full]
+    use = lo[-1] if lo else known[0]        # clamp da base p/ baixo + sub-estrela
+    return int(by_star[str(use)]) + sub, False
 
 
 @router.post("/decompose-batch")      # DecompositionApi.DecomposeCharactersAsync(ids) -> DecomposeBatchResponse
