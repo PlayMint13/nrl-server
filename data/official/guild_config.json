@@ -1,0 +1,2978 @@
+{
+ "_source": "MEDIDO verbatim captura parte5 guilds/config (levels/emblems/facilities/contributionLevels/labBuffs/altars)",
+ "config": {
+  "levels": [
+   {
+    "level": 1,
+    "elevateCost": 10000,
+    "maxMembers": 10
+   },
+   {
+    "level": 2,
+    "elevateCost": 25000,
+    "maxMembers": 12
+   },
+   {
+    "level": 3,
+    "elevateCost": 37500,
+    "maxMembers": 14
+   },
+   {
+    "level": 4,
+    "elevateCost": 50000,
+    "maxMembers": 16
+   },
+   {
+    "level": 5,
+    "elevateCost": 75000,
+    "maxMembers": 18
+   },
+   {
+    "level": 6,
+    "elevateCost": 100000,
+    "maxMembers": 20
+   },
+   {
+    "level": 7,
+    "elevateCost": 200000,
+    "maxMembers": 22
+   },
+   {
+    "level": 8,
+    "elevateCost": 400000,
+    "maxMembers": 24
+   },
+   {
+    "level": 9,
+    "elevateCost": 1000000,
+    "maxMembers": 26
+   },
+   {
+    "level": 10,
+    "elevateCost": 2500000,
+    "maxMembers": 28
+   },
+   {
+    "level": 11,
+    "elevateCost": 7500000,
+    "maxMembers": 30
+   },
+   {
+    "level": 12,
+    "elevateCost": 20000000,
+    "maxMembers": 32
+   },
+   {
+    "level": 13,
+    "elevateCost": 50000000,
+    "maxMembers": 34
+   },
+   {
+    "level": 14,
+    "elevateCost": 125000000,
+    "maxMembers": 36
+   },
+   {
+    "level": 15,
+    "elevateCost": 0,
+    "maxMembers": 38
+   }
+  ],
+  "emblems": [
+   {
+    "id": "guild_icon1",
+    "name": "Sunagakure",
+    "unlockLevel": 1,
+    "buff": {
+     "type": "max_members",
+     "value": 1
+    }
+   },
+   {
+    "id": "guild_icon5",
+    "name": "Kumogakure",
+    "unlockLevel": 2,
+    "buff": {
+     "type": "max_members",
+     "value": 2
+    }
+   },
+   {
+    "id": "guild_icon6",
+    "name": "Kirigakure",
+    "unlockLevel": 3,
+    "buff": {
+     "type": "max_members",
+     "value": 4
+    }
+   },
+   {
+    "id": "guild_icon7",
+    "name": "guild_icon7",
+    "unlockLevel": 4,
+    "buff": {
+     "type": "max_members",
+     "value": 6
+    }
+   },
+   {
+    "id": "guild_icon8",
+    "name": "guild_icon8",
+    "unlockLevel": 5,
+    "buff": {
+     "type": "max_members",
+     "value": 8
+    }
+   },
+   {
+    "id": "guild_icon9",
+    "name": "guild_icon9",
+    "unlockLevel": 6,
+    "buff": {
+     "type": "max_members",
+     "value": 10
+    }
+   },
+   {
+    "id": "guild_icon10",
+    "name": "guild_icon10",
+    "unlockLevel": 7,
+    "buff": {
+     "type": "max_members",
+     "value": 12
+    }
+   },
+   {
+    "id": "guild_icon20",
+    "name": "guild_icon20",
+    "unlockLevel": 8,
+    "buff": {
+     "type": "max_members",
+     "value": 14
+    }
+   },
+   {
+    "id": "guild_icon21",
+    "name": "guild_icon21",
+    "unlockLevel": 9,
+    "buff": {
+     "type": "max_members",
+     "value": 16
+    }
+   },
+   {
+    "id": "guild_icon22",
+    "name": "guild_icon22",
+    "unlockLevel": 10,
+    "buff": {
+     "type": "max_members",
+     "value": 18
+    }
+   }
+  ],
+  "facilities": [
+   {
+    "facility": "santuario",
+    "levels": [
+     {
+      "level": 1,
+      "elevateCost": 500
+     },
+     {
+      "level": 2,
+      "elevateCost": 1500
+     },
+     {
+      "level": 3,
+      "elevateCost": 4000
+     },
+     {
+      "level": 4,
+      "elevateCost": 10000
+     },
+     {
+      "level": 5,
+      "elevateCost": 25000
+     },
+     {
+      "level": 6,
+      "elevateCost": 60000
+     },
+     {
+      "level": 7,
+      "elevateCost": 150000
+     },
+     {
+      "level": 8,
+      "elevateCost": 400000
+     },
+     {
+      "level": 9,
+      "elevateCost": 1000000
+     },
+     {
+      "level": 10,
+      "elevateCost": 2500000
+     },
+     {
+      "level": 11,
+      "elevateCost": 7500000
+     },
+     {
+      "level": 12,
+      "elevateCost": 0
+     }
+    ]
+   },
+   {
+    "facility": "laboratorio",
+    "levels": [
+     {
+      "level": 1,
+      "elevateCost": 500
+     },
+     {
+      "level": 2,
+      "elevateCost": 1500
+     },
+     {
+      "level": 3,
+      "elevateCost": 4000
+     },
+     {
+      "level": 4,
+      "elevateCost": 10000
+     },
+     {
+      "level": 5,
+      "elevateCost": 25000
+     },
+     {
+      "level": 6,
+      "elevateCost": 60000
+     },
+     {
+      "level": 7,
+      "elevateCost": 150000
+     },
+     {
+      "level": 8,
+      "elevateCost": 400000
+     },
+     {
+      "level": 9,
+      "elevateCost": 1000000
+     },
+     {
+      "level": 10,
+      "elevateCost": 2500000
+     },
+     {
+      "level": 11,
+      "elevateCost": 7500000
+     },
+     {
+      "level": 12,
+      "elevateCost": 20000000
+     },
+     {
+      "level": 13,
+      "elevateCost": 50000000
+     },
+     {
+      "level": 14,
+      "elevateCost": 125000000
+     },
+     {
+      "level": 15,
+      "elevateCost": 0
+     }
+    ]
+   },
+   {
+    "facility": "loja",
+    "levels": [
+     {
+      "level": 1,
+      "elevateCost": 500
+     },
+     {
+      "level": 2,
+      "elevateCost": 1500
+     },
+     {
+      "level": 3,
+      "elevateCost": 4000
+     },
+     {
+      "level": 4,
+      "elevateCost": 10000
+     },
+     {
+      "level": 5,
+      "elevateCost": 25000
+     },
+     {
+      "level": 6,
+      "elevateCost": 60000
+     },
+     {
+      "level": 7,
+      "elevateCost": 0
+     }
+    ]
+   },
+   {
+    "facility": "batalha",
+    "levels": [
+     {
+      "level": 1,
+      "elevateCost": 500
+     },
+     {
+      "level": 2,
+      "elevateCost": 1500
+     },
+     {
+      "level": 3,
+      "elevateCost": 4000
+     },
+     {
+      "level": 4,
+      "elevateCost": 10000
+     },
+     {
+      "level": 5,
+      "elevateCost": 25000
+     },
+     {
+      "level": 6,
+      "elevateCost": 60000
+     },
+     {
+      "level": 7,
+      "elevateCost": 150000
+     },
+     {
+      "level": 8,
+      "elevateCost": 400000
+     },
+     {
+      "level": 9,
+      "elevateCost": 1000000
+     },
+     {
+      "level": 10,
+      "elevateCost": 2500000
+     },
+     {
+      "level": 11,
+      "elevateCost": 7500000
+     },
+     {
+      "level": 12,
+      "elevateCost": 0
+     }
+    ]
+   }
+  ],
+  "contributionLevels": [
+   {
+    "level": 1,
+    "minContribution": 0
+   },
+   {
+    "level": 2,
+    "minContribution": 2000
+   },
+   {
+    "level": 3,
+    "minContribution": 6000
+   },
+   {
+    "level": 4,
+    "minContribution": 12000
+   },
+   {
+    "level": 5,
+    "minContribution": 20000
+   },
+   {
+    "level": 6,
+    "minContribution": 36000
+   },
+   {
+    "level": 7,
+    "minContribution": 64000
+   },
+   {
+    "level": 8,
+    "minContribution": 125000
+   },
+   {
+    "level": 9,
+    "minContribution": 270000
+   },
+   {
+    "level": 10,
+    "minContribution": 790000
+   },
+   {
+    "level": 11,
+    "minContribution": 2500000
+   },
+   {
+    "level": 12,
+    "minContribution": 9150000
+   }
+  ],
+  "labBuffs": [
+   {
+    "id": "lab_shop_discount",
+    "name": "Negociação",
+    "description": "Reduz o preço de todos os itens da Loja da aldeia.",
+    "iconId": "icon_guild_tech_shop_discount",
+    "type": "shop_discount",
+    "levels": [
+     {
+      "level": 1,
+      "cost": 50,
+      "value": 3,
+      "requiresLabLevel": 1,
+      "renownCost": 2500
+     },
+     {
+      "level": 2,
+      "cost": 100,
+      "value": 6,
+      "requiresLabLevel": 2,
+      "renownCost": 7500
+     },
+     {
+      "level": 3,
+      "cost": 200,
+      "value": 9,
+      "requiresLabLevel": 3,
+      "renownCost": 15000
+     },
+     {
+      "level": 4,
+      "cost": 400,
+      "value": 12,
+      "requiresLabLevel": 4,
+      "renownCost": 22500
+     },
+     {
+      "level": 5,
+      "cost": 600,
+      "value": 15,
+      "requiresLabLevel": 5,
+      "renownCost": 30000
+     },
+     {
+      "level": 6,
+      "cost": 850,
+      "value": 18,
+      "requiresLabLevel": 6,
+      "renownCost": 40000
+     },
+     {
+      "level": 7,
+      "cost": 1150,
+      "renownCost": 50000,
+      "requiresLabLevel": 7,
+      "value": 21
+     },
+     {
+      "level": 8,
+      "cost": 1500,
+      "renownCost": 60000,
+      "requiresLabLevel": 8,
+      "value": 24
+     },
+     {
+      "level": 9,
+      "cost": 1850,
+      "renownCost": 70000,
+      "requiresLabLevel": 9,
+      "value": 27
+     },
+     {
+      "level": 10,
+      "cost": 2200,
+      "renownCost": 80000,
+      "requiresLabLevel": 10,
+      "value": 30
+     },
+     {
+      "level": 11,
+      "cost": 2550,
+      "renownCost": 97500,
+      "requiresLabLevel": 11,
+      "value": 33
+     },
+     {
+      "level": 12,
+      "cost": 2900,
+      "renownCost": 115000,
+      "requiresLabLevel": 12,
+      "value": 36
+     },
+     {
+      "level": 13,
+      "cost": 3250,
+      "renownCost": 132500,
+      "requiresLabLevel": 13,
+      "value": 39
+     },
+     {
+      "level": 14,
+      "cost": 3600,
+      "renownCost": 150000,
+      "requiresLabLevel": 14,
+      "value": 42
+     },
+     {
+      "level": 15,
+      "cost": 3950,
+      "renownCost": 167500,
+      "requiresLabLevel": 15,
+      "value": 45
+     }
+    ]
+   },
+   {
+    "id": "lab_attack_ninjas",
+    "name": "Ninjas de ataque fortalecidos",
+    "description": "Aumenta ataque e vida dos seus ninjas deste tipo.",
+    "iconId": "icon_guild_tech_prof_atk_strth",
+    "type": "character_stats",
+    "element": "Element_Attack",
+    "levels": [
+     {
+      "level": 1,
+      "cost": 50,
+      "value": 0,
+      "requiresLabLevel": 1,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 90
+       },
+       {
+        "stat": "hp",
+        "amount": 180
+       }
+      ],
+      "renownCost": 2500
+     },
+     {
+      "level": 2,
+      "cost": 100,
+      "value": 0,
+      "requiresLabLevel": 2,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 180
+       },
+       {
+        "stat": "hp",
+        "amount": 360
+       }
+      ],
+      "renownCost": 7500
+     },
+     {
+      "level": 3,
+      "cost": 200,
+      "value": 0,
+      "requiresLabLevel": 3,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 270
+       },
+       {
+        "stat": "hp",
+        "amount": 540
+       }
+      ],
+      "renownCost": 15000
+     },
+     {
+      "level": 4,
+      "cost": 400,
+      "value": 0,
+      "requiresLabLevel": 4,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 360
+       },
+       {
+        "stat": "hp",
+        "amount": 720
+       }
+      ],
+      "renownCost": 22500
+     },
+     {
+      "level": 5,
+      "cost": 600,
+      "value": 0,
+      "requiresLabLevel": 5,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 450
+       },
+       {
+        "stat": "hp",
+        "amount": 900
+       }
+      ],
+      "renownCost": 30000
+     },
+     {
+      "level": 6,
+      "cost": 850,
+      "value": 0,
+      "requiresLabLevel": 6,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 540
+       },
+       {
+        "stat": "hp",
+        "amount": 1080
+       }
+      ],
+      "renownCost": 40000
+     },
+     {
+      "level": 7,
+      "cost": 1150,
+      "renownCost": 50000,
+      "requiresLabLevel": 7,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 630
+       },
+       {
+        "stat": "hp",
+        "amount": 1260
+       }
+      ]
+     },
+     {
+      "level": 8,
+      "cost": 1500,
+      "renownCost": 60000,
+      "requiresLabLevel": 8,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 720
+       },
+       {
+        "stat": "hp",
+        "amount": 1440
+       }
+      ]
+     },
+     {
+      "level": 9,
+      "cost": 1850,
+      "renownCost": 70000,
+      "requiresLabLevel": 9,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 810
+       },
+       {
+        "stat": "hp",
+        "amount": 1620
+       }
+      ]
+     },
+     {
+      "level": 10,
+      "cost": 2200,
+      "renownCost": 80000,
+      "requiresLabLevel": 10,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 900
+       },
+       {
+        "stat": "hp",
+        "amount": 1800
+       }
+      ]
+     },
+     {
+      "level": 11,
+      "cost": 2550,
+      "renownCost": 97500,
+      "requiresLabLevel": 11,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 990
+       },
+       {
+        "stat": "hp",
+        "amount": 1980
+       }
+      ]
+     },
+     {
+      "level": 12,
+      "cost": 2900,
+      "renownCost": 115000,
+      "requiresLabLevel": 12,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 1080
+       },
+       {
+        "stat": "hp",
+        "amount": 2160
+       }
+      ]
+     },
+     {
+      "level": 13,
+      "cost": 3250,
+      "renownCost": 132500,
+      "requiresLabLevel": 13,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 1170
+       },
+       {
+        "stat": "hp",
+        "amount": 2340
+       }
+      ]
+     },
+     {
+      "level": 14,
+      "cost": 3600,
+      "renownCost": 150000,
+      "requiresLabLevel": 14,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 1260
+       },
+       {
+        "stat": "hp",
+        "amount": 2520
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "cost": 3950,
+      "renownCost": 167500,
+      "requiresLabLevel": 15,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 1350
+       },
+       {
+        "stat": "hp",
+        "amount": 2700
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lab_defense_ninjas",
+    "name": "Ninjas defensivos fortalecidos",
+    "description": "Aumenta defesa e vida dos seus ninjas deste tipo.",
+    "iconId": "icon_guild_tech_prof_def_strth",
+    "type": "character_stats",
+    "element": "Element_Defense",
+    "levels": [
+     {
+      "level": 1,
+      "cost": 50,
+      "value": 0,
+      "requiresLabLevel": 1,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 60
+       },
+       {
+        "stat": "hp",
+        "amount": 300
+       }
+      ],
+      "renownCost": 2500
+     },
+     {
+      "level": 2,
+      "cost": 100,
+      "value": 0,
+      "requiresLabLevel": 2,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 120
+       },
+       {
+        "stat": "hp",
+        "amount": 600
+       }
+      ],
+      "renownCost": 7500
+     },
+     {
+      "level": 3,
+      "cost": 200,
+      "value": 0,
+      "requiresLabLevel": 3,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 180
+       },
+       {
+        "stat": "hp",
+        "amount": 900
+       }
+      ],
+      "renownCost": 15000
+     },
+     {
+      "level": 4,
+      "cost": 400,
+      "value": 0,
+      "requiresLabLevel": 4,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 240
+       },
+       {
+        "stat": "hp",
+        "amount": 1200
+       }
+      ],
+      "renownCost": 22500
+     },
+     {
+      "level": 5,
+      "cost": 600,
+      "value": 0,
+      "requiresLabLevel": 5,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 300
+       },
+       {
+        "stat": "hp",
+        "amount": 1500
+       }
+      ],
+      "renownCost": 30000
+     },
+     {
+      "level": 6,
+      "cost": 850,
+      "value": 0,
+      "requiresLabLevel": 6,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 360
+       },
+       {
+        "stat": "hp",
+        "amount": 1800
+       }
+      ],
+      "renownCost": 40000
+     },
+     {
+      "level": 7,
+      "cost": 1150,
+      "renownCost": 50000,
+      "requiresLabLevel": 7,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 420
+       },
+       {
+        "stat": "hp",
+        "amount": 2100
+       }
+      ]
+     },
+     {
+      "level": 8,
+      "cost": 1500,
+      "renownCost": 60000,
+      "requiresLabLevel": 8,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 480
+       },
+       {
+        "stat": "hp",
+        "amount": 2400
+       }
+      ]
+     },
+     {
+      "level": 9,
+      "cost": 1850,
+      "renownCost": 70000,
+      "requiresLabLevel": 9,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 540
+       },
+       {
+        "stat": "hp",
+        "amount": 2700
+       }
+      ]
+     },
+     {
+      "level": 10,
+      "cost": 2200,
+      "renownCost": 80000,
+      "requiresLabLevel": 10,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 600
+       },
+       {
+        "stat": "hp",
+        "amount": 3000
+       }
+      ]
+     },
+     {
+      "level": 11,
+      "cost": 2550,
+      "renownCost": 97500,
+      "requiresLabLevel": 11,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 660
+       },
+       {
+        "stat": "hp",
+        "amount": 3300
+       }
+      ]
+     },
+     {
+      "level": 12,
+      "cost": 2900,
+      "renownCost": 115000,
+      "requiresLabLevel": 12,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 720
+       },
+       {
+        "stat": "hp",
+        "amount": 3600
+       }
+      ]
+     },
+     {
+      "level": 13,
+      "cost": 3250,
+      "renownCost": 132500,
+      "requiresLabLevel": 13,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 780
+       },
+       {
+        "stat": "hp",
+        "amount": 3900
+       }
+      ]
+     },
+     {
+      "level": 14,
+      "cost": 3600,
+      "renownCost": 150000,
+      "requiresLabLevel": 14,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 840
+       },
+       {
+        "stat": "hp",
+        "amount": 4200
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "cost": 3950,
+      "renownCost": 167500,
+      "requiresLabLevel": 15,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "defense",
+        "amount": 900
+       },
+       {
+        "stat": "hp",
+        "amount": 4500
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lab_balance_ninjas",
+    "name": "Ninjas balanceados fortalecidos",
+    "description": "Aumenta ataque e defesa dos seus ninjas deste tipo.",
+    "iconId": "icon_guild_tech_prof_blc_strth",
+    "type": "character_stats",
+    "element": "Element_Balance",
+    "levels": [
+     {
+      "level": 1,
+      "cost": 50,
+      "value": 0,
+      "requiresLabLevel": 1,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 75
+       },
+       {
+        "stat": "defense",
+        "amount": 75
+       }
+      ],
+      "renownCost": 2500
+     },
+     {
+      "level": 2,
+      "cost": 100,
+      "value": 0,
+      "requiresLabLevel": 2,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 150
+       },
+       {
+        "stat": "defense",
+        "amount": 150
+       }
+      ],
+      "renownCost": 7500
+     },
+     {
+      "level": 3,
+      "cost": 200,
+      "value": 0,
+      "requiresLabLevel": 3,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 225
+       },
+       {
+        "stat": "defense",
+        "amount": 225
+       }
+      ],
+      "renownCost": 15000
+     },
+     {
+      "level": 4,
+      "cost": 400,
+      "value": 0,
+      "requiresLabLevel": 4,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 300
+       },
+       {
+        "stat": "defense",
+        "amount": 300
+       }
+      ],
+      "renownCost": 22500
+     },
+     {
+      "level": 5,
+      "cost": 600,
+      "value": 0,
+      "requiresLabLevel": 5,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 375
+       },
+       {
+        "stat": "defense",
+        "amount": 375
+       }
+      ],
+      "renownCost": 30000
+     },
+     {
+      "level": 6,
+      "cost": 850,
+      "value": 0,
+      "requiresLabLevel": 6,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 450
+       },
+       {
+        "stat": "defense",
+        "amount": 450
+       }
+      ],
+      "renownCost": 40000
+     },
+     {
+      "level": 7,
+      "cost": 1150,
+      "renownCost": 50000,
+      "requiresLabLevel": 7,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 525
+       },
+       {
+        "stat": "defense",
+        "amount": 525
+       }
+      ]
+     },
+     {
+      "level": 8,
+      "cost": 1500,
+      "renownCost": 60000,
+      "requiresLabLevel": 8,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 600
+       },
+       {
+        "stat": "defense",
+        "amount": 600
+       }
+      ]
+     },
+     {
+      "level": 9,
+      "cost": 1850,
+      "renownCost": 70000,
+      "requiresLabLevel": 9,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 675
+       },
+       {
+        "stat": "defense",
+        "amount": 675
+       }
+      ]
+     },
+     {
+      "level": 10,
+      "cost": 2200,
+      "renownCost": 80000,
+      "requiresLabLevel": 10,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 750
+       },
+       {
+        "stat": "defense",
+        "amount": 750
+       }
+      ]
+     },
+     {
+      "level": 11,
+      "cost": 2550,
+      "renownCost": 97500,
+      "requiresLabLevel": 11,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 825
+       },
+       {
+        "stat": "defense",
+        "amount": 825
+       }
+      ]
+     },
+     {
+      "level": 12,
+      "cost": 2900,
+      "renownCost": 115000,
+      "requiresLabLevel": 12,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 900
+       },
+       {
+        "stat": "defense",
+        "amount": 900
+       }
+      ]
+     },
+     {
+      "level": 13,
+      "cost": 3250,
+      "renownCost": 132500,
+      "requiresLabLevel": 13,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 975
+       },
+       {
+        "stat": "defense",
+        "amount": 975
+       }
+      ]
+     },
+     {
+      "level": 14,
+      "cost": 3600,
+      "renownCost": 150000,
+      "requiresLabLevel": 14,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 1050
+       },
+       {
+        "stat": "defense",
+        "amount": 1050
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "cost": 3950,
+      "renownCost": 167500,
+      "requiresLabLevel": 15,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 1125
+       },
+       {
+        "stat": "defense",
+        "amount": 1125
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lab_cure_ninjas",
+    "name": "Ninjas de cura fortalecidos",
+    "description": "Aumenta ataque e defesa dos seus ninjas deste tipo.",
+    "iconId": "icon_guild_tech_prof_trt_strth",
+    "type": "character_stats",
+    "element": "Element_Cure",
+    "levels": [
+     {
+      "level": 1,
+      "cost": 50,
+      "value": 0,
+      "requiresLabLevel": 1,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 90
+       },
+       {
+        "stat": "defense",
+        "amount": 60
+       }
+      ],
+      "renownCost": 2500
+     },
+     {
+      "level": 2,
+      "cost": 100,
+      "value": 0,
+      "requiresLabLevel": 2,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 180
+       },
+       {
+        "stat": "defense",
+        "amount": 120
+       }
+      ],
+      "renownCost": 7500
+     },
+     {
+      "level": 3,
+      "cost": 200,
+      "value": 0,
+      "requiresLabLevel": 3,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 270
+       },
+       {
+        "stat": "defense",
+        "amount": 180
+       }
+      ],
+      "renownCost": 15000
+     },
+     {
+      "level": 4,
+      "cost": 400,
+      "value": 0,
+      "requiresLabLevel": 4,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 360
+       },
+       {
+        "stat": "defense",
+        "amount": 240
+       }
+      ],
+      "renownCost": 22500
+     },
+     {
+      "level": 5,
+      "cost": 600,
+      "value": 0,
+      "requiresLabLevel": 5,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 450
+       },
+       {
+        "stat": "defense",
+        "amount": 300
+       }
+      ],
+      "renownCost": 30000
+     },
+     {
+      "level": 6,
+      "cost": 850,
+      "value": 0,
+      "requiresLabLevel": 6,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 540
+       },
+       {
+        "stat": "defense",
+        "amount": 360
+       }
+      ],
+      "renownCost": 40000
+     },
+     {
+      "level": 7,
+      "cost": 1150,
+      "renownCost": 50000,
+      "requiresLabLevel": 7,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 630
+       },
+       {
+        "stat": "defense",
+        "amount": 420
+       }
+      ]
+     },
+     {
+      "level": 8,
+      "cost": 1500,
+      "renownCost": 60000,
+      "requiresLabLevel": 8,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 720
+       },
+       {
+        "stat": "defense",
+        "amount": 480
+       }
+      ]
+     },
+     {
+      "level": 9,
+      "cost": 1850,
+      "renownCost": 70000,
+      "requiresLabLevel": 9,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 810
+       },
+       {
+        "stat": "defense",
+        "amount": 540
+       }
+      ]
+     },
+     {
+      "level": 10,
+      "cost": 2200,
+      "renownCost": 80000,
+      "requiresLabLevel": 10,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 900
+       },
+       {
+        "stat": "defense",
+        "amount": 600
+       }
+      ]
+     },
+     {
+      "level": 11,
+      "cost": 2550,
+      "renownCost": 97500,
+      "requiresLabLevel": 11,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 990
+       },
+       {
+        "stat": "defense",
+        "amount": 660
+       }
+      ]
+     },
+     {
+      "level": 12,
+      "cost": 2900,
+      "renownCost": 115000,
+      "requiresLabLevel": 12,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 1080
+       },
+       {
+        "stat": "defense",
+        "amount": 720
+       }
+      ]
+     },
+     {
+      "level": 13,
+      "cost": 3250,
+      "renownCost": 132500,
+      "requiresLabLevel": 13,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 1170
+       },
+       {
+        "stat": "defense",
+        "amount": 780
+       }
+      ]
+     },
+     {
+      "level": 14,
+      "cost": 3600,
+      "renownCost": 150000,
+      "requiresLabLevel": 14,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 1260
+       },
+       {
+        "stat": "defense",
+        "amount": 840
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "cost": 3950,
+      "renownCost": 167500,
+      "requiresLabLevel": 15,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 1350
+       },
+       {
+        "stat": "defense",
+        "amount": 900
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lab_hybrid_ninjas",
+    "name": "Ninjas híbridos fortalecidos",
+    "description": "Aumenta ataque e vida dos seus ninjas deste tipo.",
+    "iconId": "icon_guild_tech_prof_hyb_strth",
+    "type": "character_stats",
+    "element": "Element_Hibrido",
+    "levels": [
+     {
+      "level": 1,
+      "cost": 50,
+      "value": 0,
+      "requiresLabLevel": 1,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 75
+       },
+       {
+        "stat": "hp",
+        "amount": 225
+       }
+      ],
+      "renownCost": 2500
+     },
+     {
+      "level": 2,
+      "cost": 100,
+      "value": 0,
+      "requiresLabLevel": 2,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 150
+       },
+       {
+        "stat": "hp",
+        "amount": 450
+       }
+      ],
+      "renownCost": 7500
+     },
+     {
+      "level": 3,
+      "cost": 200,
+      "value": 0,
+      "requiresLabLevel": 3,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 225
+       },
+       {
+        "stat": "hp",
+        "amount": 675
+       }
+      ],
+      "renownCost": 15000
+     },
+     {
+      "level": 4,
+      "cost": 400,
+      "value": 0,
+      "requiresLabLevel": 4,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 300
+       },
+       {
+        "stat": "hp",
+        "amount": 900
+       }
+      ],
+      "renownCost": 22500
+     },
+     {
+      "level": 5,
+      "cost": 600,
+      "value": 0,
+      "requiresLabLevel": 5,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 375
+       },
+       {
+        "stat": "hp",
+        "amount": 1125
+       }
+      ],
+      "renownCost": 30000
+     },
+     {
+      "level": 6,
+      "cost": 850,
+      "value": 0,
+      "requiresLabLevel": 6,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 450
+       },
+       {
+        "stat": "hp",
+        "amount": 1350
+       }
+      ],
+      "renownCost": 40000
+     },
+     {
+      "level": 7,
+      "cost": 1150,
+      "renownCost": 50000,
+      "requiresLabLevel": 7,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 525
+       },
+       {
+        "stat": "hp",
+        "amount": 1575
+       }
+      ]
+     },
+     {
+      "level": 8,
+      "cost": 1500,
+      "renownCost": 60000,
+      "requiresLabLevel": 8,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 600
+       },
+       {
+        "stat": "hp",
+        "amount": 1800
+       }
+      ]
+     },
+     {
+      "level": 9,
+      "cost": 1850,
+      "renownCost": 70000,
+      "requiresLabLevel": 9,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 675
+       },
+       {
+        "stat": "hp",
+        "amount": 2025
+       }
+      ]
+     },
+     {
+      "level": 10,
+      "cost": 2200,
+      "renownCost": 80000,
+      "requiresLabLevel": 10,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 750
+       },
+       {
+        "stat": "hp",
+        "amount": 2250
+       }
+      ]
+     },
+     {
+      "level": 11,
+      "cost": 2550,
+      "renownCost": 97500,
+      "requiresLabLevel": 11,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 825
+       },
+       {
+        "stat": "hp",
+        "amount": 2475
+       }
+      ]
+     },
+     {
+      "level": 12,
+      "cost": 2900,
+      "renownCost": 115000,
+      "requiresLabLevel": 12,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 900
+       },
+       {
+        "stat": "hp",
+        "amount": 2700
+       }
+      ]
+     },
+     {
+      "level": 13,
+      "cost": 3250,
+      "renownCost": 132500,
+      "requiresLabLevel": 13,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 975
+       },
+       {
+        "stat": "hp",
+        "amount": 2925
+       }
+      ]
+     },
+     {
+      "level": 14,
+      "cost": 3600,
+      "renownCost": 150000,
+      "requiresLabLevel": 14,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 1050
+       },
+       {
+        "stat": "hp",
+        "amount": 3150
+       }
+      ]
+     },
+     {
+      "level": 15,
+      "cost": 3950,
+      "renownCost": 167500,
+      "requiresLabLevel": 15,
+      "value": 0,
+      "bonuses": [
+       {
+        "stat": "attack",
+        "amount": 1125
+       },
+       {
+        "stat": "hp",
+        "amount": 3375
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lab_treatment_suppress",
+    "name": "Supressão de Cura",
+    "description": "Reduz a cura que os inimigos recebem em batalha.",
+    "type": "treatment_suppress",
+    "iconId": "icon_guild_tech_treatment_suppress",
+    "levels": [
+     {
+      "level": 1,
+      "cost": 50,
+      "value": 3,
+      "requiresLabLevel": 1,
+      "bonuses": [],
+      "renownCost": 2500
+     },
+     {
+      "level": 2,
+      "cost": 100,
+      "value": 6,
+      "requiresLabLevel": 2,
+      "bonuses": [],
+      "renownCost": 7500
+     },
+     {
+      "level": 3,
+      "cost": 200,
+      "value": 9,
+      "requiresLabLevel": 3,
+      "bonuses": [],
+      "renownCost": 15000
+     },
+     {
+      "level": 4,
+      "cost": 400,
+      "value": 12,
+      "requiresLabLevel": 4,
+      "bonuses": [],
+      "renownCost": 22500
+     },
+     {
+      "level": 5,
+      "cost": 600,
+      "value": 15,
+      "requiresLabLevel": 5,
+      "bonuses": [],
+      "renownCost": 30000
+     },
+     {
+      "level": 6,
+      "cost": 850,
+      "value": 18,
+      "requiresLabLevel": 6,
+      "bonuses": [],
+      "renownCost": 40000
+     },
+     {
+      "level": 7,
+      "cost": 1150,
+      "renownCost": 50000,
+      "requiresLabLevel": 7,
+      "value": 21
+     },
+     {
+      "level": 8,
+      "cost": 1500,
+      "renownCost": 60000,
+      "requiresLabLevel": 8,
+      "value": 24
+     },
+     {
+      "level": 9,
+      "cost": 1850,
+      "renownCost": 70000,
+      "requiresLabLevel": 9,
+      "value": 27
+     },
+     {
+      "level": 10,
+      "cost": 2200,
+      "renownCost": 80000,
+      "requiresLabLevel": 10,
+      "value": 30
+     },
+     {
+      "level": 11,
+      "cost": 2550,
+      "renownCost": 97500,
+      "requiresLabLevel": 11,
+      "value": 33
+     },
+     {
+      "level": 12,
+      "cost": 2900,
+      "renownCost": 115000,
+      "requiresLabLevel": 12,
+      "value": 36
+     },
+     {
+      "level": 13,
+      "cost": 3250,
+      "renownCost": 132500,
+      "requiresLabLevel": 13,
+      "value": 39
+     },
+     {
+      "level": 14,
+      "cost": 3600,
+      "renownCost": 150000,
+      "requiresLabLevel": 14,
+      "value": 42
+     },
+     {
+      "level": 15,
+      "cost": 3950,
+      "renownCost": 167500,
+      "requiresLabLevel": 15,
+      "value": 45
+     }
+    ]
+   },
+   {
+    "id": "lab_mission_time_reduce",
+    "name": "Missões Aceleradas",
+    "description": "Reduz o tempo de espera das missões da aldeia.",
+    "type": "mission_time_reduce",
+    "iconId": "icon_guild_tech_mission_time_reduce",
+    "levels": [
+     {
+      "level": 1,
+      "cost": 50,
+      "value": 2,
+      "requiresLabLevel": 1,
+      "bonuses": [],
+      "renownCost": 2500
+     },
+     {
+      "level": 2,
+      "cost": 100,
+      "value": 4,
+      "requiresLabLevel": 2,
+      "bonuses": [],
+      "renownCost": 7500
+     },
+     {
+      "level": 3,
+      "cost": 200,
+      "value": 6,
+      "requiresLabLevel": 3,
+      "bonuses": [],
+      "renownCost": 15000
+     },
+     {
+      "level": 4,
+      "cost": 400,
+      "value": 8,
+      "requiresLabLevel": 4,
+      "bonuses": [],
+      "renownCost": 22500
+     },
+     {
+      "level": 5,
+      "cost": 600,
+      "value": 10,
+      "requiresLabLevel": 5,
+      "bonuses": [],
+      "renownCost": 30000
+     },
+     {
+      "level": 6,
+      "cost": 850,
+      "value": 12,
+      "requiresLabLevel": 6,
+      "bonuses": [],
+      "renownCost": 40000
+     },
+     {
+      "level": 7,
+      "cost": 1150,
+      "renownCost": 50000,
+      "requiresLabLevel": 7,
+      "value": 14
+     },
+     {
+      "level": 8,
+      "cost": 1500,
+      "renownCost": 60000,
+      "requiresLabLevel": 8,
+      "value": 16
+     },
+     {
+      "level": 9,
+      "cost": 1850,
+      "renownCost": 70000,
+      "requiresLabLevel": 9,
+      "value": 18
+     },
+     {
+      "level": 10,
+      "cost": 2200,
+      "renownCost": 80000,
+      "requiresLabLevel": 10,
+      "value": 20
+     },
+     {
+      "level": 11,
+      "cost": 2550,
+      "renownCost": 97500,
+      "requiresLabLevel": 11,
+      "value": 22
+     },
+     {
+      "level": 12,
+      "cost": 2900,
+      "renownCost": 115000,
+      "requiresLabLevel": 12,
+      "value": 24
+     },
+     {
+      "level": 13,
+      "cost": 3250,
+      "renownCost": 132500,
+      "requiresLabLevel": 13,
+      "value": 26
+     },
+     {
+      "level": 14,
+      "cost": 3600,
+      "renownCost": 150000,
+      "requiresLabLevel": 14,
+      "value": 28
+     },
+     {
+      "level": 15,
+      "cost": 3950,
+      "renownCost": 167500,
+      "requiresLabLevel": 15,
+      "value": 30
+     }
+    ]
+   },
+   {
+    "id": "lab_levy_ext_reward_coin",
+    "name": "Árvore Generosa",
+    "description": "Aumenta a prata recebida na Árvore do Dinheiro.",
+    "type": "levy_ext_reward_coin",
+    "iconId": "icon_guild_tech_levy_ext_reward_coin",
+    "levels": [
+     {
+      "level": 1,
+      "cost": 50,
+      "value": 4,
+      "requiresLabLevel": 1,
+      "bonuses": [],
+      "renownCost": 2500
+     },
+     {
+      "level": 2,
+      "cost": 100,
+      "value": 8,
+      "requiresLabLevel": 2,
+      "bonuses": [],
+      "renownCost": 7500
+     },
+     {
+      "level": 3,
+      "cost": 200,
+      "value": 12,
+      "requiresLabLevel": 3,
+      "bonuses": [],
+      "renownCost": 15000
+     },
+     {
+      "level": 4,
+      "cost": 400,
+      "value": 16,
+      "requiresLabLevel": 4,
+      "bonuses": [],
+      "renownCost": 22500
+     },
+     {
+      "level": 5,
+      "cost": 600,
+      "value": 20,
+      "requiresLabLevel": 5,
+      "bonuses": [],
+      "renownCost": 30000
+     },
+     {
+      "level": 6,
+      "cost": 850,
+      "value": 24,
+      "requiresLabLevel": 6,
+      "bonuses": [],
+      "renownCost": 40000
+     },
+     {
+      "level": 7,
+      "cost": 1150,
+      "renownCost": 50000,
+      "requiresLabLevel": 7,
+      "value": 28
+     },
+     {
+      "level": 8,
+      "cost": 1500,
+      "renownCost": 60000,
+      "requiresLabLevel": 8,
+      "value": 32
+     },
+     {
+      "level": 9,
+      "cost": 1850,
+      "renownCost": 70000,
+      "requiresLabLevel": 9,
+      "value": 36
+     },
+     {
+      "level": 10,
+      "cost": 2200,
+      "renownCost": 80000,
+      "requiresLabLevel": 10,
+      "value": 40
+     },
+     {
+      "level": 11,
+      "cost": 2550,
+      "renownCost": 97500,
+      "requiresLabLevel": 11,
+      "value": 44
+     },
+     {
+      "level": 12,
+      "cost": 2900,
+      "renownCost": 115000,
+      "requiresLabLevel": 12,
+      "value": 48
+     },
+     {
+      "level": 13,
+      "cost": 3250,
+      "renownCost": 132500,
+      "requiresLabLevel": 13,
+      "value": 52
+     },
+     {
+      "level": 14,
+      "cost": 3600,
+      "renownCost": 150000,
+      "requiresLabLevel": 14,
+      "value": 56
+     },
+     {
+      "level": 15,
+      "cost": 3950,
+      "renownCost": 167500,
+      "requiresLabLevel": 15,
+      "value": 60
+     }
+    ]
+   },
+   {
+    "id": "lab_energy_max_limit",
+    "name": "Reserva de Chakra",
+    "description": "Aumenta o limite máximo de energia.",
+    "type": "energy_max_limit",
+    "iconId": "icon_guild_tech_energy_max_limit",
+    "levels": [
+     {
+      "level": 1,
+      "cost": 50,
+      "value": 6,
+      "requiresLabLevel": 1,
+      "bonuses": [],
+      "renownCost": 2500
+     },
+     {
+      "level": 2,
+      "cost": 100,
+      "value": 12,
+      "requiresLabLevel": 2,
+      "bonuses": [],
+      "renownCost": 7500
+     },
+     {
+      "level": 3,
+      "cost": 200,
+      "value": 18,
+      "requiresLabLevel": 3,
+      "bonuses": [],
+      "renownCost": 15000
+     },
+     {
+      "level": 4,
+      "cost": 400,
+      "value": 24,
+      "requiresLabLevel": 4,
+      "bonuses": [],
+      "renownCost": 22500
+     },
+     {
+      "level": 5,
+      "cost": 600,
+      "value": 30,
+      "requiresLabLevel": 5,
+      "bonuses": [],
+      "renownCost": 30000
+     },
+     {
+      "level": 6,
+      "cost": 850,
+      "value": 36,
+      "requiresLabLevel": 6,
+      "bonuses": [],
+      "renownCost": 40000
+     },
+     {
+      "level": 7,
+      "cost": 1150,
+      "renownCost": 50000,
+      "requiresLabLevel": 7,
+      "value": 42
+     },
+     {
+      "level": 8,
+      "cost": 1500,
+      "renownCost": 60000,
+      "requiresLabLevel": 8,
+      "value": 48
+     },
+     {
+      "level": 9,
+      "cost": 1850,
+      "renownCost": 70000,
+      "requiresLabLevel": 9,
+      "value": 54
+     },
+     {
+      "level": 10,
+      "cost": 2200,
+      "renownCost": 80000,
+      "requiresLabLevel": 10,
+      "value": 60
+     },
+     {
+      "level": 11,
+      "cost": 2550,
+      "renownCost": 97500,
+      "requiresLabLevel": 11,
+      "value": 66
+     },
+     {
+      "level": 12,
+      "cost": 2900,
+      "renownCost": 115000,
+      "requiresLabLevel": 12,
+      "value": 72
+     },
+     {
+      "level": 13,
+      "cost": 3250,
+      "renownCost": 132500,
+      "requiresLabLevel": 13,
+      "value": 78
+     },
+     {
+      "level": 14,
+      "cost": 3600,
+      "renownCost": 150000,
+      "requiresLabLevel": 14,
+      "value": 84
+     },
+     {
+      "level": 15,
+      "cost": 3950,
+      "renownCost": 167500,
+      "requiresLabLevel": 15,
+      "value": 90
+     }
+    ]
+   },
+   {
+    "id": "lab_energy_recover_time",
+    "name": "Recuperação Acelerada",
+    "description": "Reduz o tempo de recarga de cada ponto de energia.",
+    "type": "energy_recover_time",
+    "iconId": "icon_guild_tech_energy_recover_time",
+    "levels": [
+     {
+      "level": 1,
+      "cost": 50,
+      "value": 6,
+      "requiresLabLevel": 1,
+      "bonuses": [],
+      "renownCost": 2500
+     },
+     {
+      "level": 2,
+      "cost": 100,
+      "value": 12,
+      "requiresLabLevel": 2,
+      "bonuses": [],
+      "renownCost": 7500
+     },
+     {
+      "level": 3,
+      "cost": 200,
+      "value": 18,
+      "requiresLabLevel": 3,
+      "bonuses": [],
+      "renownCost": 15000
+     },
+     {
+      "level": 4,
+      "cost": 400,
+      "value": 24,
+      "requiresLabLevel": 4,
+      "bonuses": [],
+      "renownCost": 22500
+     },
+     {
+      "level": 5,
+      "cost": 600,
+      "value": 30,
+      "requiresLabLevel": 5,
+      "bonuses": [],
+      "renownCost": 30000
+     },
+     {
+      "level": 6,
+      "cost": 850,
+      "value": 36,
+      "requiresLabLevel": 6,
+      "bonuses": [],
+      "renownCost": 40000
+     },
+     {
+      "level": 7,
+      "cost": 1150,
+      "renownCost": 50000,
+      "requiresLabLevel": 7,
+      "value": 42
+     },
+     {
+      "level": 8,
+      "cost": 1500,
+      "renownCost": 60000,
+      "requiresLabLevel": 8,
+      "value": 48
+     },
+     {
+      "level": 9,
+      "cost": 1850,
+      "renownCost": 70000,
+      "requiresLabLevel": 9,
+      "value": 54
+     },
+     {
+      "level": 10,
+      "cost": 2200,
+      "renownCost": 80000,
+      "requiresLabLevel": 10,
+      "value": 60
+     },
+     {
+      "level": 11,
+      "cost": 2550,
+      "renownCost": 97500,
+      "requiresLabLevel": 11,
+      "value": 66
+     },
+     {
+      "level": 12,
+      "cost": 2900,
+      "renownCost": 115000,
+      "requiresLabLevel": 12,
+      "value": 72
+     },
+     {
+      "level": 13,
+      "cost": 3250,
+      "renownCost": 132500,
+      "requiresLabLevel": 13,
+      "value": 78
+     },
+     {
+      "level": 14,
+      "cost": 3600,
+      "renownCost": 150000,
+      "requiresLabLevel": 14,
+      "value": 84
+     },
+     {
+      "level": 15,
+      "cost": 3950,
+      "renownCost": 167500,
+      "requiresLabLevel": 15,
+      "value": 90
+     }
+    ]
+   }
+  ],
+  "altars": [
+   {
+    "altarId": "1",
+    "spiritId": "8503",
+    "spiritName": "Son Goku",
+    "requiresSantuarioLevel": 1,
+    "maxLevel": 15,
+    "summonDurationMinutes": 120,
+    "baseHp": 1000000,
+    "hpByLevel": [
+     1000000,
+     1440000,
+     2060000,
+     2970000,
+     4260000,
+     6130000,
+     8800000,
+     12650000,
+     18180000,
+     26120000,
+     37530000,
+     53930000,
+     77490000,
+     111350000,
+     160000000
+    ],
+    "parts": [
+     "3052",
+     "3053",
+     "3054",
+     "3055",
+     "3056"
+    ],
+    "raidRewardTiers": [
+     {
+      "minPos": 1,
+      "maxPos": 1,
+      "collectiveReputation": 500,
+      "rewards": [
+       {
+        "itemId": "3049",
+        "amount": 10
+       }
+      ]
+     },
+     {
+      "minPos": 2,
+      "maxPos": 3,
+      "collectiveReputation": 350,
+      "rewards": [
+       {
+        "itemId": "3049",
+        "amount": 7
+       }
+      ]
+     },
+     {
+      "minPos": 4,
+      "maxPos": 5,
+      "collectiveReputation": 250,
+      "rewards": [
+       {
+        "itemId": "3049",
+        "amount": 5
+       }
+      ]
+     },
+     {
+      "minPos": 6,
+      "maxPos": 10,
+      "collectiveReputation": 150,
+      "rewards": [
+       {
+        "itemId": "3049",
+        "amount": 3
+       }
+      ]
+     },
+     {
+      "minPos": 11,
+      "maxPos": 20,
+      "collectiveReputation": 80,
+      "rewards": [
+       {
+        "itemId": "3049",
+        "amount": 2
+       }
+      ]
+     },
+     {
+      "minPos": 21,
+      "maxPos": null,
+      "collectiveReputation": 40,
+      "rewards": [
+       {
+        "itemId": "3049",
+        "amount": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "altarId": "2",
+    "spiritId": "8501",
+    "spiritName": "Matatabi",
+    "requiresSantuarioLevel": 1,
+    "maxLevel": 15,
+    "summonDurationMinutes": 120,
+    "baseHp": 1000000,
+    "hpByLevel": [
+     1000000,
+     1440000,
+     2060000,
+     2970000,
+     4260000,
+     6130000,
+     8800000,
+     12650000,
+     18180000,
+     26120000,
+     37530000,
+     53930000,
+     77490000,
+     111350000,
+     160000000
+    ],
+    "parts": [
+     "3057",
+     "3058",
+     "3059",
+     "3060",
+     "3061"
+    ],
+    "raidRewardTiers": [
+     {
+      "minPos": 1,
+      "maxPos": 1,
+      "collectiveReputation": 500,
+      "rewards": [
+       {
+        "itemId": "3047",
+        "amount": 10
+       }
+      ]
+     },
+     {
+      "minPos": 2,
+      "maxPos": 3,
+      "collectiveReputation": 350,
+      "rewards": [
+       {
+        "itemId": "3047",
+        "amount": 7
+       }
+      ]
+     },
+     {
+      "minPos": 4,
+      "maxPos": 5,
+      "collectiveReputation": 250,
+      "rewards": [
+       {
+        "itemId": "3047",
+        "amount": 5
+       }
+      ]
+     },
+     {
+      "minPos": 6,
+      "maxPos": 10,
+      "collectiveReputation": 150,
+      "rewards": [
+       {
+        "itemId": "3047",
+        "amount": 3
+       }
+      ]
+     },
+     {
+      "minPos": 11,
+      "maxPos": 20,
+      "collectiveReputation": 80,
+      "rewards": [
+       {
+        "itemId": "3047",
+        "amount": 2
+       }
+      ]
+     },
+     {
+      "minPos": 21,
+      "maxPos": null,
+      "collectiveReputation": 40,
+      "rewards": [
+       {
+        "itemId": "3047",
+        "amount": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "altarId": "3",
+    "spiritId": "8502",
+    "spiritName": "Isobu",
+    "requiresSantuarioLevel": 1,
+    "maxLevel": 15,
+    "summonDurationMinutes": 120,
+    "baseHp": 1000000,
+    "hpByLevel": [
+     1000000,
+     1440000,
+     2060000,
+     2970000,
+     4260000,
+     6130000,
+     8800000,
+     12650000,
+     18180000,
+     26120000,
+     37530000,
+     53930000,
+     77490000,
+     111350000,
+     160000000
+    ],
+    "parts": [
+     "3062",
+     "3063",
+     "3064",
+     "3065",
+     "3066"
+    ],
+    "raidRewardTiers": [
+     {
+      "minPos": 1,
+      "maxPos": 1,
+      "collectiveReputation": 500,
+      "rewards": [
+       {
+        "itemId": "3048",
+        "amount": 10
+       }
+      ]
+     },
+     {
+      "minPos": 2,
+      "maxPos": 3,
+      "collectiveReputation": 350,
+      "rewards": [
+       {
+        "itemId": "3048",
+        "amount": 7
+       }
+      ]
+     },
+     {
+      "minPos": 4,
+      "maxPos": 5,
+      "collectiveReputation": 250,
+      "rewards": [
+       {
+        "itemId": "3048",
+        "amount": 5
+       }
+      ]
+     },
+     {
+      "minPos": 6,
+      "maxPos": 10,
+      "collectiveReputation": 150,
+      "rewards": [
+       {
+        "itemId": "3048",
+        "amount": 3
+       }
+      ]
+     },
+     {
+      "minPos": 11,
+      "maxPos": 20,
+      "collectiveReputation": 80,
+      "rewards": [
+       {
+        "itemId": "3048",
+        "amount": 2
+       }
+      ]
+     },
+     {
+      "minPos": 21,
+      "maxPos": null,
+      "collectiveReputation": 40,
+      "rewards": [
+       {
+        "itemId": "3048",
+        "amount": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "altarId": "4",
+    "spiritId": "8506",
+    "spiritName": "Chomei",
+    "requiresSantuarioLevel": 1,
+    "maxLevel": 15,
+    "summonDurationMinutes": 120,
+    "baseHp": 1000000,
+    "hpByLevel": [
+     1000000,
+     1440000,
+     2060000,
+     2970000,
+     4260000,
+     6130000,
+     8800000,
+     12650000,
+     18180000,
+     26120000,
+     37530000,
+     53930000,
+     77490000,
+     111350000,
+     160000000
+    ],
+    "parts": [
+     "3067",
+     "3068",
+     "3069",
+     "3070",
+     "3071"
+    ],
+    "raidRewardTiers": [
+     {
+      "minPos": 1,
+      "maxPos": 1,
+      "collectiveReputation": 500,
+      "rewards": [
+       {
+        "itemId": "3051",
+        "amount": 10
+       }
+      ]
+     },
+     {
+      "minPos": 2,
+      "maxPos": 3,
+      "collectiveReputation": 350,
+      "rewards": [
+       {
+        "itemId": "3051",
+        "amount": 7
+       }
+      ]
+     },
+     {
+      "minPos": 4,
+      "maxPos": 5,
+      "collectiveReputation": 250,
+      "rewards": [
+       {
+        "itemId": "3051",
+        "amount": 5
+       }
+      ]
+     },
+     {
+      "minPos": 6,
+      "maxPos": 10,
+      "collectiveReputation": 150,
+      "rewards": [
+       {
+        "itemId": "3051",
+        "amount": 3
+       }
+      ]
+     },
+     {
+      "minPos": 11,
+      "maxPos": 20,
+      "collectiveReputation": 80,
+      "rewards": [
+       {
+        "itemId": "3051",
+        "amount": 2
+       }
+      ]
+     },
+     {
+      "minPos": 21,
+      "maxPos": null,
+      "collectiveReputation": 40,
+      "rewards": [
+       {
+        "itemId": "3051",
+        "amount": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "altarId": "5",
+    "spiritId": "8504",
+    "spiritName": "Kokuo",
+    "requiresSantuarioLevel": 1,
+    "maxLevel": 15,
+    "summonDurationMinutes": 120,
+    "baseHp": 1000000,
+    "hpByLevel": [
+     1000000,
+     1440000,
+     2060000,
+     2970000,
+     4260000,
+     6130000,
+     8800000,
+     12650000,
+     18180000,
+     26120000,
+     37530000,
+     53930000,
+     77490000,
+     111350000,
+     160000000
+    ],
+    "parts": [
+     "3072",
+     "3073",
+     "3074",
+     "3075",
+     "3076"
+    ],
+    "raidRewardTiers": [
+     {
+      "minPos": 1,
+      "maxPos": 1,
+      "collectiveReputation": 500,
+      "rewards": [
+       {
+        "itemId": "3050",
+        "amount": 10
+       }
+      ]
+     },
+     {
+      "minPos": 2,
+      "maxPos": 3,
+      "collectiveReputation": 350,
+      "rewards": [
+       {
+        "itemId": "3050",
+        "amount": 7
+       }
+      ]
+     },
+     {
+      "minPos": 4,
+      "maxPos": 5,
+      "collectiveReputation": 250,
+      "rewards": [
+       {
+        "itemId": "3050",
+        "amount": 5
+       }
+      ]
+     },
+     {
+      "minPos": 6,
+      "maxPos": 10,
+      "collectiveReputation": 150,
+      "rewards": [
+       {
+        "itemId": "3050",
+        "amount": 3
+       }
+      ]
+     },
+     {
+      "minPos": 11,
+      "maxPos": 20,
+      "collectiveReputation": 80,
+      "rewards": [
+       {
+        "itemId": "3050",
+        "amount": 2
+       }
+      ]
+     },
+     {
+      "minPos": 21,
+      "maxPos": null,
+      "collectiveReputation": 40,
+      "rewards": [
+       {
+        "itemId": "3050",
+        "amount": 1
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

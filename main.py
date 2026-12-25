@@ -547,6 +547,8 @@ import tower
 app.include_router(tower.router)      # /api/tower/*
 import weekend_ranked
 app.include_router(weekend_ranked.router)  # /api/weekend-ranked/* (parte5)
+import guild
+app.include_router(guild.router)      # /api/guilds/* (parte5)
 import vip
 app.include_router(vip.router)        # /api/vip, /api/user/vip*
 import profile

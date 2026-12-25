@@ -1,0 +1,726 @@
+"""GuildApi (Aldeia/Guilda) MEDIDO das capturas parte5 (bloco guilda, 90 capturas).
+
+Config MEDIDO verbatim em data/official/guild_config.json (levels/emblems/facilities/
+contributionLevels/labBuffs/altars). Custos MEDIDOS:
+  - criar guilda: silver 1.000.000 ou gold 1.000
+  - elevar guilda: elevateCost (fortuna) por nivel (config.levels)
+  - doar: silver/100 -> fortuna (MEDIDO: 1000 silver -> 10 fortuna). gold NAO medido.
+  - elevar facility: config.facilities[f].levels[].elevateCost (fortuna)
+  - sair: cooldown 24h
+
+Guilda e multiplayer. Num servidor privado solo implementamos o ciclo completo
+(criar/entrar/sair/doar/elevar/facilities/emblems/lab/eventos/ranking/membros/requests).
+Os ALTARES (raid de Bijuu coletiva) e a GUERRA DE GUILDA sao coletivos/server-side:
+servimos as shapes e os estados MEDIDOS, mas o combate coletivo de altar nao e
+reproduzivel solo (summon/attack/deposit retornam estado honesto).
+"""
+import json as _json
+import secrets
+from datetime import datetime, timezone, timedelta
+from pathlib import Path as _P
+from fastapi import APIRouter, Request
+
+from common import find_user_loose
+
+router = APIRouter(prefix="/api/guilds")
+_DATA = _P(__file__).parent / "data" / "official"
+
+try:
+    _CFG = _json.loads((_DATA / "guild_config.json").read_text(encoding="utf-8")).get("config", {})
+except Exception:
+    _CFG = {}
+
+_LEVELS = {int(l["level"]): l for l in _CFG.get("levels", [])}
+_EMBLEMS = _CFG.get("emblems", [])
+_FACILITIES = {f["facility"]: f for f in _CFG.get("facilities", [])}
+_CONTRIB = _CFG.get("contributionLevels", [])
+_LABBUFFS = _CFG.get("labBuffs", [])
+_ALTARS = {a["altarId"]: a for a in _CFG.get("altars", [])}
+
+CREATE_COST_SILVER = 1_000_000
+CREATE_COST_GOLD = 1_000
+DONATE_SILVER_PER_FORTUNA = 100          # MEDIDO: 1000 silver -> 10 fortuna
+LEAVE_COOLDOWN_HOURS = 24
+
+
+def _now():
+    return datetime.now(timezone.utc)
+
+
+def _iso(dt):
+    return dt.strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
+
+def _gid():
+    return secrets.token_urlsafe(15)[:20]
+
+
+def _guilds(db):
+    return db.setdefault("guilds", {})
+
+
+def _uid(u):
+    return str(u.get("uid") or u.get("accountUserId") or "")
+
+
+def _find_guild(db, gid):
+    return _guilds(db).get(str(gid))
+
+
+def _user_guild(db, u):
+    gid = u.get("guildId")
+    return _find_guild(db, gid) if gid else None
+
+
+def _max_members(g):
+    base = int(_LEVELS.get(int(g.get("level") or 1), {}).get("maxMembers") or 10)
+    bonus = 0
+    emb = g.get("activeEmblem")
+    if emb:
+        e = next((x for x in _EMBLEMS if x["id"] == emb), None)
+        if e and e.get("buff", {}).get("type") == "max_members":
+            bonus = int(e["buff"].get("value") or 0)
+    return base + bonus
+
+
+def _contrib_level(total):
+    total = int(total or 0)
+    lvl = 1
+    for c in _CONTRIB:
+        if total >= int(c.get("minContribution") or 0):
+            lvl = int(c["level"])
+    cur = next((c for c in _CONTRIB if int(c["level"]) == lvl), {"minContribution": 0})
+    nxt = next((c for c in _CONTRIB if int(c["level"]) == lvl + 1), None)
+    max_lvl = max((int(c["level"]) for c in _CONTRIB), default=12)
+    return {
+        "total": total, "level": lvl, "maxLevel": max_lvl, "isMaxLevel": lvl >= max_lvl,
+        "levelAt": int(cur.get("minContribution") or 0),
+        "nextLevel": (lvl + 1) if nxt else None,
+        "nextLevelAt": int(nxt["minContribution"]) if nxt else 0,
+        "contributionToNextLevel": (int(nxt["minContribution"]) - total) if nxt else 0,
+    }
+
+
+def _event(g, etype, message, actor=None, actor_name=None, target=None, target_name=None):
+    now = _now()
+    ev = {"id": _gid(), "type": etype, "message": message,
+          "actorId": actor, "actorName": actor_name, "targetId": target, "targetName": target_name,
+          "data": None, "createdAt": _iso(now),
+          "createdAtFormatted": now.strftime("%d/%m/%Y %H:%M:%S")}
+    g.setdefault("events", []).insert(0, ev)
+    g["events"] = g["events"][:100]
+    return ev
+
+
+def _summary(g):
+    return {
+        "id": g["id"], "name": g["name"], "description": g.get("description", ""),
+        "iconUrl": None, "activeEmblem": g.get("activeEmblem"),
+        "level": int(g.get("level") or 1), "fortuna": int(g.get("fortuna") or 0),
+        "memberCount": len(g.get("members", [])), "maxMembers": _max_members(g),
+        "leaderName": g.get("leaderName", ""), "leaderId": g.get("leaderId", ""),
+        "leaderNickColor": "",
+    }
+
+
+# ---------------------------------------------------------------- GETs de catalogo/estado
+@router.get("/config")                     # GetConfigAsync (MEDIDO verbatim)
+def guild_config():
+    return {"success": True, "config": _CFG}
+
+
+@router.get("/me")                         # GetMyGuildAsync (MEDIDO)
+async def guild_me(request: Request):
+    from main import load
+    db = load()
+    u = find_user_loose(db, request)
+    g = _user_guild(db, u) if u else None
+    cd = (u or {}).get("guildLeaveCooldown")
+    active = bool(cd and cd > _iso(_now()))
+    return {"success": True, "guild": _summary(g) if g else None,
+            "cooldown": {"active": active, "until": cd if active else None, "remainingMs": 0}}
+
+
+@router.get("")                            # ListGuildsAsync (MEDIDO)
+@router.get("/")
+async def guild_list(request: Request):
+    from main import load
+    db = load()
+    gs = sorted(_guilds(db).values(), key=lambda g: int(g.get("fortuna") or 0), reverse=True)
+    return {"success": True, "guilds": [_summary(g) for g in gs]}
+
+
+@router.get("/ranking")                    # GetRankingAsync (MEDIDO)
+async def guild_ranking(request: Request):
+    from main import load
+    db = load()
+    gs = sorted(_guilds(db).values(), key=lambda g: int(g.get("fortuna") or 0), reverse=True)
+    out = []
+    for i, g in enumerate(gs, 1):
+        out.append({"rank": i, "name": g["name"], "description": g.get("description", ""),
+                    "level": int(g.get("level") or 1), "leaderName": g.get("leaderName", ""),
+                    "leaderNickColor": "", "memberCount": len(g.get("members", [])),
+                    "maxMembers": _max_members(g), "activeEmblem": g.get("activeEmblem"),
+                    "guildWarRank": {"rank": "rookie", "tier": 0}})
+    return {"success": True, "ranking": out}
+
+
+@router.get("/{gid}/members")              # GetMembersAsync (MEDIDO)
+async def guild_members(gid: str, request: Request):
+    from main import load
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    return {"success": True, "members": g.get("members", [])}
+
+
+@router.get("/{gid}/requests")             # GetRequestsAsync (MEDIDO)
+async def guild_requests(gid: str, request: Request):
+    from main import load
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    return {"success": True, "requests": g.get("requests", [])}
+
+
+@router.get("/{gid}/events")               # GetEventsAsync (MEDIDO)
+async def guild_events(gid: str, request: Request):
+    from main import load
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    return {"success": True, "events": g.get("events", [])}
+
+
+@router.get("/{gid}/facilities")           # GetFacilitiesAsync (MEDIDO)
+async def guild_facilities(gid: str, request: Request):
+    from main import load
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    centro = int(g.get("level") or 1)
+    facs = []
+    for name, fcfg in _FACILITIES.items():
+        lv = int(g.get("facilities", {}).get(name, 1))
+        levels = fcfg.get("levels", [])
+        abs_max = max((int(x["level"]) for x in levels), default=12)
+        nxt = next((x for x in levels if int(x["level"]) == lv + 1), None)
+        facs.append({
+            "facility": name, "level": lv, "centroLevel": centro,
+            "maxLevel": min(centro, abs_max), "isMaxLevel": lv >= min(centro, abs_max),
+            "absoluteMaxLevel": abs_max, "isAbsoluteMaxLevel": lv >= abs_max,
+            "fortuna": int(g.get("fortuna") or 0),
+            "elevateCost": int(nxt["elevateCost"]) if nxt else 0,
+            "canElevate": bool(nxt) and lv < centro and int(g.get("fortuna") or 0) >= int(nxt["elevateCost"]),
+            "cappedByCentro": lv >= centro, "nextLevel": (lv + 1) if nxt else None,
+            "playerLevel": lv, "cappedByContribution": False, "unlocksNext": [], "stats": [],
+        })
+    return {"success": True, "centroLevel": centro, "fortuna": int(g.get("fortuna") or 0),
+            "contribution": _contrib_level(g.get("contribution", 0)),
+            "weeklyContribution": int(g.get("weeklyContribution") or 0),
+            "contributionBalance": int(g.get("contributionBalance") or 0), "facilities": facs}
+
+
+@router.get("/{gid}/emblems")              # GetEmblemsAsync (MEDIDO)
+async def guild_emblems(gid: str, request: Request):
+    from main import load
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    lv = int(g.get("level") or 1)
+    out = []
+    for e in _EMBLEMS:
+        out.append({**e, "unlocked": lv >= int(e.get("unlockLevel") or 1),
+                    "active": g.get("activeEmblem") == e["id"]})
+    return {"success": True, "emblems": out}
+
+
+@router.get("/{gid}/lab")                  # GetLabAsync (MEDIDO)
+async def guild_lab(gid: str, request: Request):
+    from main import load
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    lab_lv = int(g.get("facilities", {}).get("laboratorio", 1))
+    buffs = []
+    owned = g.get("labBuffLevels", {})
+    for b in _LABBUFFS:
+        cur = int(owned.get(b["id"], 0))
+        levels = b.get("levels", [])
+        nxt = next((x for x in levels if int(x["level"]) == cur + 1), None)
+        max_lvl = max((int(x["level"]) for x in levels), default=15)
+        buffs.append({
+            "id": b["id"], "name": f"{b['name']} Nv.{cur}", "displayName": f"{b['name']} Nv.{cur}",
+            "description": b.get("description", ""), "iconId": b.get("iconId"), "type": b.get("type"),
+            "level": cur, "activeLevel": cur, "maxLevel": max_lvl,
+            "value": int(next((x["value"] for x in levels if int(x["level"]) == cur), 0)) if cur else 0,
+            "bonuses": [], "nextLevel": nxt,
+            "canPurchase": bool(nxt) and lab_lv >= int(nxt.get("requiresLabLevel") or 1),
+            "locked": bool(nxt) and lab_lv < int(nxt.get("requiresLabLevel") or 1),
+        })
+    return {"success": True, "labGuildLevel": lab_lv, "labPlayerLevel": lab_lv,
+            "contribution": _contrib_level(g.get("contribution", 0)),
+            "contributionBalance": int(g.get("contributionBalance") or 0),
+            "renownBalance": int(g.get("renownBalance") or 0), "buffs": buffs}
+
+
+@router.get("/{gid}/lab/buffs")            # GetLabBuffsAsync
+async def guild_lab_buffs(gid: str, request: Request):
+    return await guild_lab(gid, request)
+
+
+def _altar_rules():
+    return {"attackCooldownSeconds": 300, "attackSkipsPerDay": 0, "maxDamagePerAttackPercent": 25,
+            "contributionPerAttack": 10, "renownPerDeposit": 1000, "renownPerHitMin": 6,
+            "renownPerHitMax": 10, "requiredPerPart": 1, "summonDurationMinutes": 120}
+
+
+def _selection_block(g):
+    date_key = _now().strftime("%Y-%m-%d")
+    sel = g.get("altarSelection", {})
+    if sel.get("dateKey") != date_key:
+        sel = {"dateKey": date_key, "chosen": False, "complete": False, "altarIds": [None, None, None]}
+    slots = [{"slot": i + 1, "altarId": sel["altarIds"][i], "lockedByProgress": False, "canChange": True}
+             for i in range(3)]
+    return sel, date_key, slots
+
+
+@router.get("/{gid}/altars")               # GetAltarsAsync (MEDIDO shape)
+async def guild_altars(gid: str, request: Request):
+    from main import load
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    u = find_user_loose(db, request)
+    role = "leader" if u and _uid(u) == g.get("leaderId") else "member"
+    sel, date_key, slots = _selection_block(g)
+    san = int(g.get("facilities", {}).get("santuario", 1))
+    return {"success": True, "santuarioLevel": san, "myRole": role,
+            "attackCooldown": {"altarId": None, "nextAttackAt": None, "remainingMs": 0,
+                               "ready": True, "skipGoldCost": 20, "skipsToday": 0, "skipsMax": 0},
+            "rules": _altar_rules(),
+            "selection": {"dateKey": date_key, "slots": 3, "chosen": sel.get("chosen", False),
+                          "complete": sel.get("complete", False),
+                          "altarIds": sel.get("altarIds", [None, None, None]), "slotStates": slots}}
+
+
+@router.get("/{gid}/altars/options")       # GetAltarOptionsAsync (MEDIDO shape)
+async def guild_altar_options(gid: str, request: Request):
+    from main import load
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    sel, date_key, slots = _selection_block(g)
+    san = int(g.get("facilities", {}).get("santuario", 1))
+    opts = []
+    for a in _CFG.get("altars", []):
+        opts.append({"altarId": a["altarId"], "spiritId": a.get("spiritId"),
+                     "catalogId": a.get("spiritId"), "spriteKey": None,
+                     "spiritName": a.get("spiritName"), "star": None,
+                     "requiresSantuarioLevel": int(a.get("requiresSantuarioLevel") or 1),
+                     "selected": a["altarId"] in (sel.get("altarIds") or []), "slot": None,
+                     "locked": san < int(a.get("requiresSantuarioLevel") or 1),
+                     "status": "assembling", "hasProgress": False,
+                     "essenceItemId": None})
+    return {"success": True, "dateKey": date_key, "slots": 3, "chosen": sel.get("chosen", False),
+            "complete": sel.get("complete", False), "canChoose": True, "canChange": True,
+            "selectedIds": sel.get("altarIds", [None, None, None]), "slotStates": slots, "options": opts}
+
+
+@router.get("/{gid}/altars/{aid}")         # GetAltarAsync (MEDIDO shape)
+async def guild_altar_detail(gid: str, aid: str, request: Request):
+    from main import load
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    a = _ALTARS.get(str(aid))
+    if not a:
+        return {"success": False, "error": "ALTAR_NOT_FOUND"}
+    return {"success": True, "altar": a, "rules": _altar_rules(),
+            "state": {"summoned": False, "currentHp": int(a.get("baseHp") or 0),
+                      "maxHp": int(a.get("baseHp") or 0), "level": 1,
+                      "ranking": [], "deposits": {}},
+            "_note": "raid de altar e coletiva/server-side; estado base servido (nao reproduzivel solo)"}
+
+
+# ---------------------------------------------------------------- acoes
+@router.post("")                           # CreateGuildAsync (MEDIDO)
+@router.post("/")
+async def guild_create(request: Request):
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    name = body.get("name")
+    currency = body.get("currency")
+    details = []
+    if not isinstance(name, str) or not name.strip():
+        details.append({"code": "invalid_type", "expected": "string", "received": "undefined",
+                        "path": ["name"], "message": "Required"})
+    if currency not in ("gold", "silver"):
+        details.append({"expected": "'gold' | 'silver'", "received": "undefined",
+                        "code": "invalid_type", "path": ["currency"], "message": "Required"})
+    if details:
+        return {"success": False, "error": "VALIDATION_ERROR", "details": details}
+    if u.get("guildId"):
+        return {"success": False, "error": "ALREADY_IN_GUILD"}
+    if currency == "silver":
+        if int(u.get("silver") or 0) < CREATE_COST_SILVER:
+            return {"success": False, "error": "INSUFFICIENT_SILVER",
+                    "message": f"Prata insuficiente para criar guilda. Custo: {CREATE_COST_SILVER}."}
+        u["silver"] = int(u.get("silver") or 0) - CREATE_COST_SILVER
+    else:
+        if int(u.get("gold") or 0) < CREATE_COST_GOLD:
+            return {"success": False, "error": "INSUFFICIENT_GOLD",
+                    "message": f"Gold insuficiente para criar guilda. Custo: {CREATE_COST_GOLD}."}
+        u["gold"] = int(u.get("gold") or 0) - CREATE_COST_GOLD
+    now = _now()
+    gid = _gid()
+    leader = _member_card(u, role="leader", joined=now)
+    g = {"id": gid, "name": name.strip(), "description": (body.get("description") or "").strip(),
+         "activeEmblem": None, "level": 1, "fortuna": 0, "contribution": 0,
+         "weeklyContribution": 0, "contributionBalance": 0, "renownBalance": 0,
+         "leaderName": u.get("nickname") or "", "leaderId": _uid(u),
+         "iconId": body.get("iconId") or "guild_icon1", "serverId": "S5",
+         "createdAt": _iso(now), "members": [leader], "requests": [], "events": [],
+         "facilities": {k: 1 for k in _FACILITIES}, "labBuffLevels": {}, "altarSelection": {}}
+    _event(g, "guild_created", f"{u.get('nickname','')} criou uma aldeia nova de Ninjas.",
+           actor=_uid(u), actor_name=u.get("nickname"))
+    _guilds(db)[gid] = g
+    u["guildId"] = gid
+    save(db)
+    return {"success": True, "guild": {**_summary(g), "serverId": "S5", "createdAt": _iso(now),
+                                       "facilities": {k: 1 for k in _FACILITIES}}}
+
+
+def _member_card(u, role="member", joined=None):
+    joined = joined or _now()
+    return {"userId": _uid(u), "role": role, "displayName": u.get("nickname") or "",
+            "nivel": int(u.get("nivel") or 1), "contribution": 0, "weeklyContribution": 0,
+            "contributionBalance": 0, "collectiveReputation": 0, "joinedAt": _iso(joined),
+            "vip": int(u.get("vipLevel") or 0), "vipLevel": int(u.get("vipLevel") or 0),
+            "vipHidden": False, "vipAura": None, "power": 0, "powerMax": 0,
+            "leaderCharacterId": None, "leaderCharacterLevel": 0, "leaderCharacterStar": None,
+            "isLegendWin": False, "isAdm": False, "nickColor": "",
+            "equippedFrameId": "frame_default_01", "equippedAvatarId": "avatar_default_01",
+            "lastPlayedAt": _iso(_now()), "online": True, "minutesInactive": 0,
+            "guildWarAvailable": True}
+
+
+@router.post("/{gid}/join")                # JoinGuildAsync (MEDIDO: status requested)
+async def guild_join(gid: str, request: Request):
+    from main import load, save
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    if u.get("guildId"):
+        return {"success": False, "error": "ALREADY_IN_GUILD"}
+    uid = _uid(u)
+    if not any(r.get("userId") == uid for r in g.get("requests", [])):
+        g.setdefault("requests", []).append({
+            "userId": uid, "displayName": u.get("nickname") or "", "nivel": int(u.get("nivel") or 1),
+            "requestedAt": _iso(_now()), "power": 0, "leaderCharacterId": None,
+            "leaderCharacterLevel": 0, "leaderCharacterStar": None, "isLegendWin": False,
+            "isAdm": False, "nickColor": ""})
+    save(db)
+    return {"success": True, "status": "requested", "guildId": gid}
+
+
+@router.post("/{gid}/requests/{uid}/approve")   # ApproveRequestAsync (MEDIDO)
+async def guild_approve(gid: str, uid: str, request: Request):
+    from main import load, save
+    db = load()
+    actor = find_user_loose(db, request)
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    if not actor or _uid(actor) != g.get("leaderId"):
+        return {"success": False, "error": "NOT_LEADER"}
+    req = next((r for r in g.get("requests", []) if r.get("userId") == str(uid)), None)
+    if not req:
+        return {"success": False, "error": "REQUEST_NOT_FOUND"}
+    if len(g.get("members", [])) >= _max_members(g):
+        return {"success": False, "error": "GUILD_FULL"}
+    g["requests"] = [r for r in g["requests"] if r.get("userId") != str(uid)]
+    joined = {"userId": str(uid), "role": "member", "displayName": req.get("displayName", ""),
+              "nivel": req.get("nivel", 1), "contribution": 0, "weeklyContribution": 0,
+              "contributionBalance": 0, "collectiveReputation": 0, "joinedAt": _iso(_now()),
+              "vip": 0, "vipLevel": 0, "vipHidden": False, "vipAura": None, "power": 0, "powerMax": 0,
+              "leaderCharacterId": None, "leaderCharacterLevel": 0, "leaderCharacterStar": None,
+              "isLegendWin": False, "isAdm": False, "nickColor": "",
+              "equippedFrameId": "frame_default_01", "equippedAvatarId": "avatar_default_01",
+              "lastPlayedAt": _iso(_now()), "online": False, "minutesInactive": 0,
+              "guildWarAvailable": True}
+    g.setdefault("members", []).append(joined)
+    _event(g, "member_joined", f"{req.get('displayName','')} entrou na aldeia.",
+           actor=g.get("leaderId"), actor_name=g.get("leaderName"),
+           target=str(uid), target_name=req.get("displayName"))
+    # vincula no usuario alvo se existir
+    target_u = db["users"].get(str(uid)) or next(
+        (x for x in db["users"].values() if _uid(x) == str(uid)), None)
+    if target_u is not None:
+        target_u["guildId"] = gid
+    save(db)
+    return {"success": True}
+
+
+@router.post("/{gid}/leave")               # LeaveGuildAsync (MEDIDO: cooldown 24h)
+async def guild_leave(gid: str, request: Request):
+    from main import load, save
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    uid = _uid(u)
+    g["members"] = [m for m in g.get("members", []) if m.get("userId") != uid]
+    disbanded = False
+    if g.get("leaderId") == uid:
+        if g["members"]:
+            g["members"][0]["role"] = "leader"
+            g["leaderId"] = g["members"][0]["userId"]
+            g["leaderName"] = g["members"][0]["displayName"]
+        else:
+            _guilds(db).pop(gid, None)
+            disbanded = True
+    cd = _iso(_now() + timedelta(hours=LEAVE_COOLDOWN_HOURS))
+    u["guildId"] = None
+    u["guildLeaveCooldown"] = cd
+    if not disbanded:
+        _event(g, "member_left", f"{u.get('nickname','')} saiu da aldeia.",
+               actor=uid, actor_name=u.get("nickname"))
+    save(db)
+    return {"success": True, "disbanded": disbanded, "cooldownUntil": cd}
+
+
+@router.post("/{gid}/donate")              # DonateAsync (MEDIDO: silver/100 -> fortuna)
+async def guild_donate(gid: str, request: Request):
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    currency = body.get("currency", "silver")
+    try:
+        amount = int(body.get("amount") or 0)
+    except (TypeError, ValueError):
+        amount = 0
+    if amount <= 0:
+        return {"success": False, "error": "INVALID_AMOUNT"}
+    if currency == "silver":
+        if int(u.get("silver") or 0) < amount:
+            return {"success": False, "error": "INSUFFICIENT_SILVER"}
+        u["silver"] = int(u.get("silver") or 0) - amount
+        fortuna_gained = amount // DONATE_SILVER_PER_FORTUNA   # MEDIDO 100:1
+    else:
+        if int(u.get("gold") or 0) < amount:
+            return {"success": False, "error": "INSUFFICIENT_GOLD"}
+        u["gold"] = int(u.get("gold") or 0) - amount
+        fortuna_gained = amount                                 # gold:fortuna NAO medido (1:1 provisorio)
+    g["fortuna"] = int(g.get("fortuna") or 0) + fortuna_gained
+    g["contribution"] = int(g.get("contribution") or 0) + fortuna_gained
+    g["weeklyContribution"] = int(g.get("weeklyContribution") or 0) + fortuna_gained
+    uid = _uid(u)
+    for m in g.get("members", []):
+        if m.get("userId") == uid:
+            m["contribution"] = int(m.get("contribution") or 0) + fortuna_gained
+            m["weeklyContribution"] = int(m.get("weeklyContribution") or 0) + fortuna_gained
+            m["contributionBalance"] = int(m.get("contributionBalance") or 0) + fortuna_gained
+    save(db)
+    return {"success": True, "currency": currency, "amountSpent": amount,
+            "fortunaGained": fortuna_gained, "guildFortuna": int(g["fortuna"])}
+
+
+@router.post("/{gid}/elevate")             # ElevateGuildAsync (MEDIDO: fortuna, config.levels)
+async def guild_elevate(gid: str, request: Request):
+    from main import load, save
+    db = load()
+    u = find_user_loose(db, request)
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    if not u or _uid(u) != g.get("leaderId"):
+        return {"success": False, "error": "NOT_LEADER"}
+    lv = int(g.get("level") or 1)
+    cur = _LEVELS.get(lv, {})
+    cost = int(cur.get("elevateCost") or 0)
+    max_lvl = max(_LEVELS) if _LEVELS else 15
+    if lv >= max_lvl or cost == 0:
+        return {"success": False, "error": "MAX_LEVEL"}
+    if int(g.get("fortuna") or 0) < cost:
+        return {"success": False, "error": "INSUFFICIENT_FORTUNA",
+                "message": f"Fortuna insuficiente. Custo: {cost}."}
+    g["fortuna"] = int(g["fortuna"]) - cost
+    g["level"] = lv + 1
+    _event(g, "guild_elevated", f"A aldeia evoluiu para o nivel {lv + 1}.",
+           actor=g.get("leaderId"), actor_name=g.get("leaderName"))
+    nxt = _LEVELS.get(lv + 1, {})
+    nxt2 = _LEVELS.get(lv + 2, {})
+    save(db)
+    return {"success": True, "level": lv + 1, "maxLevel": max_lvl, "isMaxLevel": (lv + 1) >= max_lvl,
+            "fortuna": int(g["fortuna"]), "elevateCost": int(nxt.get("elevateCost") or 0),
+            "canElevate": int(g["fortuna"]) >= int(nxt.get("elevateCost") or 0),
+            "nextLevel": (lv + 2) if nxt2 else None, "maxMembers": _max_members(g),
+            "nextMaxMembers": int(nxt.get("maxMembers") or _max_members(g))}
+
+
+@router.post("/{gid}/facilities/{fac}/elevate")   # ElevateFacilityAsync (MEDIDO: fortuna)
+async def guild_facility_elevate(gid: str, fac: str, request: Request):
+    from main import load, save
+    db = load()
+    u = find_user_loose(db, request)
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    if not u or _uid(u) != g.get("leaderId"):
+        return {"success": False, "error": "NOT_LEADER"}
+    fcfg = _FACILITIES.get(fac)
+    if not fcfg:
+        return {"success": False, "error": "FACILITY_NOT_FOUND"}
+    lv = int(g.get("facilities", {}).get(fac, 1))
+    centro = int(g.get("level") or 1)
+    if lv >= centro:
+        return {"success": False, "error": "CAPPED_BY_CENTRO"}
+    nxt = next((x for x in fcfg.get("levels", []) if int(x["level"]) == lv + 1), None)
+    if not nxt:
+        return {"success": False, "error": "MAX_LEVEL"}
+    cost = int(nxt.get("elevateCost") or 0)
+    if int(g.get("fortuna") or 0) < cost:
+        return {"success": False, "error": "INSUFFICIENT_FORTUNA", "message": f"Fortuna insuficiente. Custo: {cost}."}
+    g["fortuna"] = int(g["fortuna"]) - cost
+    g.setdefault("facilities", {})[fac] = lv + 1
+    save(db)
+    return {"success": True, "facility": fac, "level": lv + 1, "fortuna": int(g["fortuna"])}
+
+
+@router.get("/{gid}/emblems/active")       # GetActiveEmblem (MEDIDO: {success:true})
+async def guild_emblem_active(gid: str, request: Request):
+    return {"success": True}
+
+
+@router.post("/{gid}/emblems/{emb}/equip")   # EquipEmblemAsync (MEDIDO)
+async def guild_emblem_equip(gid: str, emb: str, request: Request):
+    from main import load, save
+    db = load()
+    u = find_user_loose(db, request)
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    if not u or _uid(u) != g.get("leaderId"):
+        return {"success": False, "error": "NOT_LEADER"}
+    e = next((x for x in _EMBLEMS if x["id"] == emb), None)
+    if not e:
+        return {"success": False, "error": "EMBLEM_NOT_FOUND"}
+    if int(g.get("level") or 1) < int(e.get("unlockLevel") or 1):
+        return {"success": False, "error": "EMBLEM_LOCKED"}
+    g["activeEmblem"] = emb
+    save(db)
+    return {"success": True, "activeEmblem": emb}
+
+
+@router.post("/{gid}/altars/selection")    # SetAltarSelectionAsync (MEDIDO shape)
+async def guild_altar_selection(gid: str, request: Request):
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    ids = body.get("altarIds") or body.get("selectedIds") or [None, None, None]
+    date_key = _now().strftime("%Y-%m-%d")
+    g["altarSelection"] = {"dateKey": date_key, "chosen": any(ids),
+                           "complete": all(ids), "altarIds": (list(ids) + [None, None, None])[:3]}
+    save(db)
+    sel, dk, slots = _selection_block(g)
+    return {"success": True, "dateKey": dk, "slots": 3, "chosen": sel.get("chosen"),
+            "complete": sel.get("complete"), "altarIds": sel.get("altarIds"), "slotStates": slots}
+
+
+# ---- raid de altar: coletiva/server-side, nao reproduzivel solo (estado honesto) ----
+def _altar_raid_unsupported(action):
+    return {"success": False, "code": "RAID_SERVER_SIDE",
+            "error": "Raid de altar (Bijuu da guilda) e coletiva e processada no servidor oficial.",
+            "_note": f"'{action}' nao reproduzivel num servidor privado solo (nao capturado com sucesso)"}
+
+
+@router.post("/{gid}/altars/{aid}/summon")
+async def guild_altar_summon(gid: str, aid: str, request: Request):
+    return _altar_raid_unsupported("summon")
+
+
+@router.post("/{gid}/altars/{aid}/attack")
+async def guild_altar_attack(gid: str, aid: str, request: Request):
+    return _altar_raid_unsupported("attack")
+
+
+@router.post("/{gid}/altars/{aid}/deposit")
+async def guild_altar_deposit(gid: str, aid: str, request: Request):
+    return _altar_raid_unsupported("deposit")
+
+
+@router.post("/{gid}/lab/buffs/{bid}/purchase")   # PurchaseLabBuffAsync (gated por renown)
+async def guild_lab_purchase(gid: str, bid: str, request: Request):
+    from main import load, save
+    db = load()
+    u = find_user_loose(db, request)
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    if not u or _uid(u) != g.get("leaderId"):
+        return {"success": False, "error": "NOT_LEADER"}
+    b = next((x for x in _LABBUFFS if x["id"] == bid), None)
+    if not b:
+        return {"success": False, "error": "BUFF_NOT_FOUND"}
+    cur = int(g.get("labBuffLevels", {}).get(bid, 0))
+    nxt = next((x for x in b.get("levels", []) if int(x["level"]) == cur + 1), None)
+    if not nxt:
+        return {"success": False, "error": "MAX_LEVEL"}
+    lab_lv = int(g.get("facilities", {}).get("laboratorio", 1))
+    if lab_lv < int(nxt.get("requiresLabLevel") or 1):
+        return {"success": False, "error": "LAB_LEVEL_TOO_LOW",
+                "message": f"Requer Laboratorio Nv.{nxt.get('requiresLabLevel')}."}
+    renown_cost = int(nxt.get("renownCost") or 0)
+    contrib_cost = int(nxt.get("cost") or 0)
+    if int(g.get("renownBalance") or 0) < renown_cost:
+        return {"success": False, "error": "INSUFFICIENT_RENOWN", "message": f"Renome insuficiente. Custo: {renown_cost}."}
+    if int(g.get("contributionBalance") or 0) < contrib_cost:
+        return {"success": False, "error": "INSUFFICIENT_CONTRIBUTION", "message": f"Contribuicao insuficiente. Custo: {contrib_cost}."}
+    g["renownBalance"] = int(g["renownBalance"]) - renown_cost
+    g["contributionBalance"] = int(g["contributionBalance"]) - contrib_cost
+    g.setdefault("labBuffLevels", {})[bid] = cur + 1
+    save(db)
+    return {"success": True, "buffId": bid, "level": cur + 1, "value": int(nxt.get("value") or 0),
+            "renownBalance": int(g["renownBalance"]), "contributionBalance": int(g["contributionBalance"])}
