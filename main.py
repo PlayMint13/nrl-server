@@ -562,7 +562,8 @@ app.include_router(events.router)     # event-calendar + energy/purchase
 import dojo
 app.include_router(dojo.router)       # /api/dojo/* (formacoes + NOT_MEASURED)
 import duel5
-app.include_router(duel5.router)      # /api/duel5/* (NOT_MEASURED)
+app.include_router(duel5.router)      # /api/duel5/* (match 5v5 real, parte5)
+app.include_router(duel5.chat_router) # /api/chat/challenge/* (convite PvP, parte5)
 
 import home
 app.include_router(home.router)       # carga da home/formacao (3.3.2): team, pets/user, bag, energy, configs
