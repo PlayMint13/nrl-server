@@ -1,0 +1,33 @@
+{
+  "_source": "MEDIDO capturas parte5 ranqueada_fim_de_semana (status/pool/defense/ranking/match). Janela Sex 03:00 UTC -> Dom 03:00 UTC. match fora da janela = CLOSED (oficial). Combate do match em si nao capturado com sucesso (sempre CLOSED) -> bot simplificado SINALIZADO. tierRules/weeklyRewards/attempts/requirement medidos.",
+  "requirement": {"kind": "level", "level": 10},
+  "lockedMessage": "Quando o jogador atinge o nível 10 a funcionalidade Rankeado de Fim de Semana é ativada.",
+  "startingPoints": 0,
+  "closedMessage": "O Rankeado de Fim de Semana abre na sexta e fecha no sábado às 23:59.",
+  "season": {"number": 2, "weeks": 4},
+  "tierRules": {
+    "tiers": [
+      {"id": "rookie",  "divisions": [0, 33, 67]},
+      {"id": "genin",   "divisions": [100, 150, 200]},
+      {"id": "chunin",  "divisions": [250, 317, 383]},
+      {"id": "jonin",   "divisions": [450, 533, 617]},
+      {"id": "anbu",    "divisions": [700, 800, 900]},
+      {"id": "sannin",  "divisions": [1000, 1117, 1233]},
+      {"id": "hokage",  "divisions": [1350, 1483, 1617]}
+    ],
+    "topTier": {"id": "shinobi_god", "minPoints": 1750, "maxPosition": 10},
+    "winPoints": 25, "attackLossPoints": 10,
+    "defenderLossMin": 15, "defenderLossMax": 17, "seasonCarryFactor": 0.5
+  },
+  "weeklyRewards": {
+    "tiers": [
+      {"minPos": 1,  "maxPos": 1,   "rewards": [{"itemId": 310, "amount": 225}]},
+      {"minPos": 2,  "maxPos": 2,   "rewards": [{"itemId": 310, "amount": 150}]},
+      {"minPos": 3,  "maxPos": 3,   "rewards": [{"itemId": 310, "amount": 75}]},
+      {"minPos": 4,  "maxPos": 10,  "rewards": [{"itemId": 311, "amount": 25000}]},
+      {"minPos": 11, "maxPos": 100, "rewards": [{"itemId": 311, "amount": 15000}]}
+    ],
+    "minAttacks": 1
+  },
+  "attempts": {"freeLimit": 30, "paidPurchaseLimit": 10, "purchaseCosts": [20, 30, 50, 70, 90, 120]}
+}
