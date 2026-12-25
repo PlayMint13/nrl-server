@@ -552,6 +552,7 @@ app.include_router(guild.router)      # /api/guilds/* (parte5)
 import extras
 app.include_router(extras.ranking_router)   # /api/ranking/rank-rewards (parte5)
 app.include_router(extras.players_router)    # /api/players/{id}/battle-profile (parte5)
+app.include_router(extras.daily_router)      # daily-limits/panel|raid generico (parte5), apos bag_expansion
 import vip
 app.include_router(vip.router)        # /api/vip, /api/user/vip*
 import profile

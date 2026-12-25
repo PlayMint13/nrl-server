@@ -243,6 +243,12 @@ async def spirits_absorb(request: Request):
     donor = _find_spirit(u, body.get("donorUid"))
     if recv is None or donor is None or recv is donor:
         return {"success": False, "absorbed": None, "receiverAbsorbed": [], "error": "VALIDATION_ERROR"}
+    # MEDIDO parte5: o receiver precisa estar no nivel maximo antes de absorver -> RECEIVER_NOT_MAX
+    recv_cat = _catalog_by_id().get(str(recv["id"])) or {}
+    recv_max = int(recv_cat.get("levelMax") or 0)
+    if recv_max and int(recv.get("nivel") or 0) < recv_max:
+        return {"success": False, "absorbed": None,
+                "receiverAbsorbed": recv.get("absorbedSpirits", []), "error": "RECEIVER_NOT_MAX"}
     if donor.get("isLocked") or donor.get("isEquiped"):
         return {"success": False, "absorbed": None,
                 "receiverAbsorbed": recv.get("absorbedSpirits", []), "error": "SPIRIT_LOCKED"}

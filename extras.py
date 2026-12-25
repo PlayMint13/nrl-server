@@ -8,6 +8,60 @@ from common import find_user_loose
 
 ranking_router = APIRouter(prefix="/api/ranking")
 players_router = APIRouter(prefix="/api/players")
+daily_router = APIRouter(prefix="/api/daily-limits")
+
+# MEDIDO parte5: painel generico de limite diario (bijuu/elite/reino/etc.) — OBJETO PURO (sem success).
+# Reset 03:00 UTC. bag_expansion tem handler proprio (bag.py, registrado antes).
+_PANEL_FREE_LIMIT = 10
+_PANEL_PAID_LIMIT = 10
+_PANEL_COSTS = [20, 30, 50, 70, 90, 120]
+_RAID_LIMIT = 30                            # MEDIDO: raid phase totalLimit 30
+
+
+def _next_reset_iso():
+    from datetime import datetime, timezone, timedelta
+    now = datetime.now(timezone.utc)
+    nxt = now.replace(hour=3, minute=0, second=0, microsecond=0)
+    if now >= nxt:
+        nxt = nxt + timedelta(days=1)
+    return nxt.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
+@daily_router.get("/panel/{panel_id}/summary")   # PanelSummary generico (MEDIDO, objeto puro)
+async def daily_panel_summary(panel_id: str, request: Request):
+    from main import load, save
+    db = load()
+    u = find_user_loose(db, request)
+    free_used = paid_purch = paid_used = 0
+    if u is not None:
+        st = u.setdefault("dailyPanels", {}).get(panel_id, {})
+        free_used = int(st.get("freeUsed") or 0)
+        paid_purch = int(st.get("paidPurchased") or 0)
+        paid_used = int(st.get("paidUsed") or 0)
+        save(db)
+    total = max(_PANEL_FREE_LIMIT - free_used, 0) + max(paid_purch - paid_used, 0)
+    can_purchase = paid_purch < _PANEL_PAID_LIMIT
+    next_cost = _PANEL_COSTS[min(paid_purch, len(_PANEL_COSTS) - 1)] if can_purchase else 0
+    return {"freeLimit": _PANEL_FREE_LIMIT, "freeUsed": free_used,
+            "paidPurchased": paid_purch, "paidPurchaseLimit": _PANEL_PAID_LIMIT, "paidUsed": paid_used,
+            "totalAvailable": total, "canConsume": total > 0, "canPurchase": can_purchase,
+            "nextResetAt": _next_reset_iso(), "nextPurchaseCost": next_cost,
+            "purchaseCosts": _PANEL_COSTS}
+
+
+@daily_router.get("/raid/{raid_id}/phase/{phase}/summary")   # RaidPhaseSummary (MEDIDO, objeto puro)
+async def daily_raid_summary(raid_id: str, phase: str, request: Request):
+    from main import load, save
+    db = load()
+    u = find_user_loose(db, request)
+    used = 0
+    if u is not None:
+        st = u.setdefault("raidPanels", {}).get(f"{raid_id}:{phase}", {})
+        used = int(st.get("used") or 0)
+        save(db)
+    return {"totalLimit": _RAID_LIMIT, "used": used, "available": max(_RAID_LIMIT - used, 0),
+            "canConsume": used < _RAID_LIMIT, "nextResetAt": _next_reset_iso(),
+            "baseLimit": _RAID_LIMIT, "purchased": 0, "canPurchase": False, "nextPurchaseCost": 0}
 
 # MEDIDO parte5 (arena ranking/rank-rewards): alcance a posicao <= threshold -> item 310 x rewardValue
 _RANK_REWARDS = [
