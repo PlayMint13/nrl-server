@@ -750,8 +750,22 @@ def _battle_obj(bid, body, status, phase, final, total_waves, cur_wave_index, ne
             "battleStats": phase["phaseStats"]}
 
 
+def _battle_err(error, code=None):
+    return {"success": False, "error": error, "code": code, "battle": None, "phase": None,
+            "rankedReward": None, "journeyRewardWave": None, "journeyCompletion": None,
+            "journeyStageRank": None, "journeyRewardsAccumulated": None, "energyBalance": None,
+            "eliteAttemptsUsed": None, "towerOutcome": None}
+
+
 def run_battle(body, user=None):
     btype = (body.get("battleType") or "JOURNEY")
+    # Reino Fantasma (GHOST_KINGDOM_MISSION): modo sem NENHUMA batalha medida com sucesso.
+    # A jornada "Reino Fantasma" nao esta no catalogo oficial -> retorna o erro OFICIAL
+    # MEDIDO (parte5) em vez de fabricar uma batalha com dados inventados.
+    if str(btype).upper() == "GHOST_KINGDOM_MISSION":
+        jn = body.get("journeyName") or ""
+        if jn not in _JO_BY_NAME:
+            return _battle_err("Jornada não encontrada no catálogo.")
     is_journey = str(btype).upper() == "JOURNEY"
     target_id = body.get("targetId") or ""
     is_tutorial = str(target_id) == "Mission0"
