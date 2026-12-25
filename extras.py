@@ -98,6 +98,36 @@ async def rank_rewards(request: Request):
     return out
 
 
+# MEDIDO parte6 (ranking/position-rewards): recompensa semanal por posicao (ranqueada dia de semana).
+# Reset sexta (weekday 5) 23:59 BRT. Diferente do rank-rewards (marcos por melhor posicao).
+_POSITION_REWARDS = {
+    "weeklyWeekday": 5, "weeklyHourBrt": 23, "weeklyMinuteBrt": 59,
+    "tiers": [
+        {"minPos": 1, "maxPos": 1, "rewards": [{"itemId": 310, "amount": 450}]},
+        {"minPos": 2, "maxPos": 2, "rewards": [{"itemId": 310, "amount": 300}]},
+        {"minPos": 3, "maxPos": 3, "rewards": [{"itemId": 310, "amount": 150}]},
+        {"minPos": 4, "maxPos": 10, "rewards": [{"itemId": 311, "amount": 50000}]},
+        {"minPos": 11, "maxPos": 100, "rewards": [{"itemId": 311, "amount": 30000}]},
+    ],
+}
+
+
+@ranking_router.get("/position-rewards")   # GetPositionRewardsAsync (MEDIDO parte6)
+async def position_rewards(request: Request):
+    """Recompensa semanal por posicao de ranking. myPos nao computado (sem ranking global real)."""
+    from main import load, save
+    db = load()
+    u = find_user_loose(db, request)
+    pos = None
+    if u is not None:
+        pos = u.setdefault("rankRewards", {}).get("currentRankPos")
+        save(db)
+    out = {"success": True, **_POSITION_REWARDS, "myPos": pos, "myTierIndex": -1}
+    if pos is None:
+        out["_note"] = "myPos nao computado (sem ranking global real neste servidor)"
+    return out
+
+
 @players_router.get("/{pid}/battle-profile")   # GetBattleProfileAsync (MEDIDO)
 async def battle_profile(pid: str, request: Request):
     """Perfil de batalha de um jogador (alvo de duelo/guerra). MEDIDO parte5."""

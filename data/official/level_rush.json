@@ -1,0 +1,12 @@
+{
+  "_source": "MEDIDO parte6 (rewards/level-rush/status). Evento de subida de nivel: tiers por dias/nivel com deadline. Na captura enabled=false (evento encerrado). enabled controla se claim funciona.",
+  "enabled": false,
+  "durationDays": 8,
+  "tiers": [
+    { "days": 1, "level": 20, "rewards": [ { "itemId": "311", "amount": 20000 }, { "itemId": "301", "amount": 2 } ] },
+    { "days": 2, "level": 30, "rewards": [ { "itemId": "311", "amount": 30000 }, { "itemId": "301", "amount": 2 } ] },
+    { "days": 3, "level": 40, "rewards": [ { "itemId": "311", "amount": 40000 }, { "itemId": "301", "amount": 2 } ] },
+    { "days": 5, "level": 50, "rewards": [ { "itemId": "311", "amount": 50000 }, { "itemId": "301", "amount": 2 } ] },
+    { "days": 7, "level": 60, "rewards": [ { "itemId": "311", "amount": 60000 }, { "itemId": "301", "amount": 2 } ] }
+  ]
+}

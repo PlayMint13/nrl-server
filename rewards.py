@@ -455,3 +455,104 @@ async def friends_gift_send_all(request: Request):
     st["friendsGiftDate"] = today_utc()
     save(db)
     return {"success": True, "error": None}
+
+
+# ============================ parte6: promo codes + level-rush ============================
+def _promo_cfg():
+    return _cfg("promo_codes.json", {"codes": {}}).get("codes", {})
+
+
+@router.post("/api/rewards/promo/claim")      # RedeemPromoAsync(code) MEDIDO parte6
+async def rewards_promo_claim(request: Request):
+    """Resgata codigo promocional. MEDIDO: FELIZNATAL -> item13 x2. 1x por codigo por conta."""
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "rewards": [], "error": "USER_NOT_FOUND"}
+    code = str(body.get("code") or "").strip()
+    codes = _promo_cfg()
+    reward = codes.get(code) or codes.get(code.upper())
+    if not reward:
+        return {"success": False, "rewards": [], "error": "Código inválido ou expirado."}
+    used = u.setdefault("promoClaimed", [])
+    if code in used or code.upper() in used:
+        return {"success": False, "rewards": [], "error": "Código já utilizado."}
+    out = []
+    for r in reward:
+        bag_add(u, str(r["itemId"]), int(r["amount"]))
+        out.append({"itemId": str(r["itemId"]), "amount": int(r["amount"])})
+    used.append(code.upper())
+    save(db)
+    return {"success": True, "rewards": out}
+
+
+def _level_rush_cfg():
+    return _cfg("level_rush.json", {"enabled": False, "tiers": []})
+
+
+@router.get("/api/rewards/level-rush/status")   # GetLevelRushAsync MEDIDO parte6
+async def level_rush_status(request: Request):
+    """Evento de subida de nivel. enabled do config (captura: false = encerrado).
+    state por tier: claimed / claimable (nivel atingido) / in_progress."""
+    from main import load, save
+    db = load(); u = find_user_loose(db, request)
+    cfg = _level_rush_cfg()
+    level = int((u or {}).get("nivel") or (u or {}).get("level") or 1)
+    claimed = set((u or {}).get("levelRushClaimed", [])) if u else set()
+    enabled = bool(cfg.get("enabled"))
+    tiers = []
+    for t in cfg.get("tiers", []):
+        if t["level"] in claimed:
+            state = "claimed"
+        elif level >= t["level"]:
+            state = "claimable"
+        else:
+            state = "in_progress"
+        tiers.append({"days": t.get("days"), "level": t["level"], "state": state,
+                      "rewards": t["rewards"]})
+    if u is not None:
+        save(db)
+    return {"success": True, "enabled": enabled, "active": enabled,
+            "startedAt": cfg.get("startedAt"), "endsAt": cfg.get("endsAt"),
+            "currentLevel": level, "tiers": tiers}
+
+
+@router.post("/api/rewards/level-rush/claim")   # ClaimLevelRushAsync(level) MEDIDO parte6
+async def level_rush_claim(request: Request):
+    """Reivindica um tier. Inativo -> erro oficial MEDIDO. Ativo -> exige nivel atingido."""
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load(); u = find_user_loose(db, request)
+    if u is None:
+        return {"success": False, "rewards": [], "error": "USER_NOT_FOUND"}
+    cfg = _level_rush_cfg()
+    if not cfg.get("enabled"):
+        return {"success": False, "rewards": [], "error": "O evento de subida de nível não está ativo."}
+    try:
+        lv = int(body.get("level"))
+    except (TypeError, ValueError):
+        return {"success": False, "rewards": [], "error": "VALIDATION_ERROR"}
+    tier = next((t for t in cfg.get("tiers", []) if int(t["level"]) == lv), None)
+    if not tier:
+        return {"success": False, "rewards": [], "error": "Tier inválido."}
+    claimed = u.setdefault("levelRushClaimed", [])
+    if lv in claimed:
+        return {"success": False, "rewards": [], "error": "Já reivindicado."}
+    if int(u.get("nivel") or u.get("level") or 1) < lv:
+        return {"success": False, "rewards": [], "error": "Nível insuficiente."}
+    out = []
+    for r in tier["rewards"]:
+        bag_add(u, str(r["itemId"]), int(r["amount"]))
+        out.append({"itemId": str(r["itemId"]), "amount": int(r["amount"])})
+    claimed.append(lv)
+    save(db)
+    return {"success": True, "rewards": out}
