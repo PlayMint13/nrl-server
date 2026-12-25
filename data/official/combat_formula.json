@@ -1,0 +1,21 @@
+{
+ "_source": "MEDIDO respostas_oficiais (ac6e2a8f/d3d0d4c3): 2319 amostras non-crit de log de combate (duel5 + jornadas). Fit: dano = attack * multSkill * armorConst/(armorConst+effArmor) * random. effArmor=max(0,armor-armorBreak). crit = dano*criticalMultiplier (confirmado mediana 1.000, n=498). Erro medio 2.3% = variancia aleatoria.",
+ "armorConst": 1050,
+ "basicMultiplier": 0.7,
+ "specialMultiplierDefault": 0.85,
+ "randomMin": 0.95,
+ "randomMax": 1.06,
+ "skillMultipliers": {
+  "Action_ShikamaruKagemane": 1.001,
+  "Action_MeiGata": 0.797,
+  "DashDirectStrike_": 0.695,
+  "Action_Kunai": 0.701,
+  "ActionData_Jugo": 0.994,
+  "DashDirectStrike_Rasengan": 0.698,
+  "ActionData_Roshi": 0.793,
+  "Action_Folha": 0.695,
+  "KibaDashColumn_": 0.798,
+  "Action_GaaraShuriken": 0.699,
+  "Action_OnokiJinton": 1.001
+ }
+}

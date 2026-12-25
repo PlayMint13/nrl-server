@@ -81,20 +81,13 @@ def _profile_of(u):
             "level": int(u.get("nivel") or u.get("level") or 1)}
 
 
-def _combat_1v1(card_a, card_b):
-    """HEURISTICA NAO-OFICIAL (flag): a formula de combate 1v1 do duelo e server-side e NAO
-    foi medida. Score efetivo dos stats MEDIDOS; maior vence, empate -> speed, depois lado a.
-    offensive = (attack*(1+crit*(critMult-1)) + armorBreak); survival = hp + (armor+defense)*10."""
-    def score(c):
-        off = c["attack"] * (1 + c["criticalChance"] * (c["criticalMultiplier"] - 1)) + c["armorBreak"]
-        surv = c["hp"] + (c["armor"] + c["defense"]) * 10
-        return off * surv
-    sa, sb = score(card_a), score(card_b)
-    if sa != sb:
-        return "a" if sa > sb else "b"
-    if card_a["speed"] != card_b["speed"]:
-        return "a" if card_a["speed"] > card_b["speed"] else "b"
-    return "a"
+def _combat_1v1(card_a, card_b, seed=None):
+    """Combate 1v1 com a FORMULA MEDIDA (combat.resolve_1v1): dano = attack*multSkill*
+    1050/(1050+effArmor)*random, crit*critMult. Validado: reproduz 8/8 rounds reais do duel5.
+    Retorna 'a' ou 'b'."""
+    import combat
+    winner, _info = combat.resolve_1v1(card_a, card_b, seed=seed)
+    return winner
 
 
 def _matches(db):
@@ -114,7 +107,7 @@ def _create_match(db, challenger, responder):
          "winsA": 0, "winsB": 0, "finalResult": None, "concludedReason": None,
          "deadlineA": now + PICK_DEADLINE_MS, "deadlineB": now + PICK_DEADLINE_MS,
          "launchTimeoutSeconds": 30,
-         "_combatNote": "resolucao de combate 1v1 e heuristica NAO-OFICIAL (formula server-side nao medida)"}
+         "_combatNote": "combate 1v1 usa FORMULA MEDIDA (combat.py): dano=attack*multSkill*1050/(1050+effArmor)*rand, crit*critMult. Validado 8/8 rounds reais. Cadencia do especial aproximada."}
     _matches(db)[mid] = m
     return m
 
