@@ -999,3 +999,10 @@ async def resolve_remaining(battle_id: str, request: Request):
 def active():
     return {"success": True, "error": None, "battle": None, "phase": None,
             "journeyRewardWave": None, "journeyRewardsAccumulated": None}
+
+
+@router.get("/history")                    # GetBattleHistoryAsync (MEDIDO parte9: lista)
+def battles_history(request: Request):
+    from main import load, find_user
+    u = find_user(load(), request)
+    return {"success": True, "history": (u or {}).get("battleHistory", []) if u else []}

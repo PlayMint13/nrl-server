@@ -722,6 +722,25 @@ async def guild_altar_deposit(gid: str, aid: str, request: Request):
             "renownBalance": int(g["renownBalance"])}
 
 
+@router.get("/{gid}/altars/{aid}/damage-ranking")   # GetAltarDamageRankingAsync (MEDIDO parte9)
+async def guild_altar_damage_ranking(gid: str, aid: str, request: Request):
+    from main import load
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    if str(aid) not in _ALTARS:
+        return {"success": False, "error": "ALTAR_NOT_FOUND", "message": "Altar não encontrado."}
+    stt = g.get("altarStates", {}).get(str(aid), {})
+    dmg = stt.get("damageByUser", {})
+    members = {m.get("userId"): m for m in g.get("members", [])}
+    rows = sorted(dmg.items(), key=lambda kv: kv[1], reverse=True)
+    ranking = [{"rank": i + 1, "userId": uid,
+                "displayName": (members.get(uid) or {}).get("displayName", ""),
+                "damage": int(d)} for i, (uid, d) in enumerate(rows)]
+    return {"success": True, "altarId": str(aid), "ranking": ranking}
+
+
 @router.post("/{gid}/altars/{aid}/summon")    # SummonBijuuAsync {} (MEDIDO)
 async def guild_altar_summon(gid: str, aid: str, request: Request):
     from main import load, save
