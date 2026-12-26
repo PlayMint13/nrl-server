@@ -189,18 +189,52 @@ def banner_showcase(request: Request):
 
 @router.post("/purchase/banner")         # banner separado (shape NAO capturado)
 async def purchase_banner(request: Request):
+    """Banner 10-pull MEDIDO (parte6): 1x 5 estrelas garantido + 9x 4 estrelas.
+    bannerFlags marca o featured; newPity zera quando sai featured, senao +1.
+    payWith 'token' (consome 1 token) ou 'gold' (_COST_BANNER). Taxa de featured ~0.35 APROXIMADA."""
     from main import load, save, find_user
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
     db = load(); u = find_user(db, request)
     if u is None:
         return _fail("USER_NOT_FOUND")
-    # pull aleatorio do pool; banner favorece featured. Shape reaproveita o do pack4
-    # (o shape real do banner NAO foi capturado).
-    cid = _BANNER_FEATURED if random.random() < 0.5 else random.choice(_POOL.get(5) or [_BANNER_FEATURED])
-    star = int(_CAT.get(str(cid), {}).get("baseStar") or 5)
-    ch = _grant_pulled(u, cid, star)
-    u["gold"] = max(0, int(u.get("gold") or 0) - _COST_BANNER)
-    u["summonPity"] = 0
+    pay = body.get("payWith") or "token"
+    slot = body.get("slot") or "banner"
+    tokens = int(u.get("summonTokens") or 0)
+    if pay == "token":
+        if tokens < 1:
+            return _fail("INSUFFICIENT_TOKEN")
+        u["summonTokens"] = tokens - 1
+    else:
+        if int(u.get("gold") or 0) < _COST_BANNER:
+            return _fail("Ouro insuficiente.")
+        u["gold"] = int(u.get("gold") or 0) - _COST_BANNER
+    pool4 = _POOL.get(4) or [_BANNER_FEATURED]
+    pool5 = _POOL.get(5) or [_BANNER_FEATURED]
+    five_idx = random.randrange(10)                 # posicao do 5 estrelas no 10-pull
+    is_featured = random.random() < 0.35            # APROXIMADO (3/10 dos 5* medidos)
+    chars, flags, stars = [], [], []
+    for i in range(10):
+        if i == five_idx:
+            cid = _BANNER_FEATURED if is_featured else random.choice(pool5)
+            star = 5
+            flag = is_featured and str(cid) == str(_BANNER_FEATURED)
+        else:
+            cid = random.choice(pool4)
+            star = int(_CAT.get(str(cid), {}).get("baseStar") or 4)
+            flag = False
+        ch = _grant_pulled(u, cid, star)
+        chars.append(charlib.official_char_entry(u, ch))   # {character, equipments} (mesma shape do pack4)
+        flags.append(flag)
+        stars.append(star)
+    if any(flags):
+        u["summonPity"] = 0
+    else:
+        u["summonPity"] = int(u.get("summonPity") or 0) + 1
     save(db)
-    res = _purchase_result(u, ch, cid, star)
-    res.pop("packDrawnIds", None); res.pop("packRemainingIds", None)   # banner nao e pack4
-    return res
+    return {"success": True, "characters": chars, "bannerFlags": flags, "packStars": stars,
+            "newPity": int(u.get("summonPity") or 0), "usageTotal": int(u.get("summonUsage") or 0),
+            "tokenRemaining": int(u.get("summonTokens") or 0), "paidWith": pay, "slot": slot}
