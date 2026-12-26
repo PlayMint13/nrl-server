@@ -1,21 +1,119 @@
 {
- "_source": "MEDIDO respostas_oficiais (ac6e2a8f/d3d0d4c3): 2319 amostras non-crit de log de combate (duel5 + jornadas). Fit: dano = attack * multSkill * armorConst/(armorConst+effArmor) * random. effArmor=max(0,armor-armorBreak). crit = dano*criticalMultiplier (confirmado mediana 1.000, n=498). Erro medio 2.3% = variancia aleatoria.",
- "armorConst": 1050,
+ "_source": "MEDIDO combate (ro+p6/9/10, 7293 amostras) + CONSTANTES DO BINARIO (DefaultBattleBonusConfig, libil2cpp.so sha256 485551bf...). armorScale=5820, maxReduction=0.90, crit baseCap0.20/bonusCap0.70/scale5820, evasion 0.05-0.70/scale5820 (parte evidencias APK 2026-12-26). Dano exato do servidor NAO esta no cliente (confirmado no binario) -> multSkill empirico dos logs, aproximado.",
  "basicMultiplier": 0.7,
  "specialMultiplierDefault": 0.85,
  "randomMin": 0.95,
  "randomMax": 1.06,
  "skillMultipliers": {
-  "Action_ShikamaruKagemane": 1.001,
-  "Action_MeiGata": 0.797,
-  "DashDirectStrike_": 0.695,
-  "Action_Kunai": 0.701,
-  "ActionData_Jugo": 0.994,
-  "DashDirectStrike_Rasengan": 0.698,
-  "ActionData_Roshi": 0.793,
-  "Action_Folha": 0.695,
-  "KibaDashColumn_": 0.798,
-  "Action_GaaraShuriken": 0.699,
-  "Action_OnokiJinton": 1.001
- }
+  "Action_ShikamaruKagemane": 1.611,
+  "Action_MeiGata": 0.792,
+  "DashDirectStrike_": 0.822,
+  "Action_Kunai": 0.744,
+  "ActionData_Jugo": 1.688,
+  "DashDirectStrike_Rasengan": 2.087,
+  "ActionData_Roshi": 1.536,
+  "Action_Folha": 0.747,
+  "KibaDashColumn_": 1.229,
+  "Action_GaaraShuriken": 0.727,
+  "Action_OnokiJinton": 0.904,
+  "Action_TemariSpecial": 0.881,
+  "Action_Sasuke": 1.746,
+  "Action_Hot": 0.748,
+  "Action_Tigre": 2.719,
+  "HalfScreen_Generic": 0.325,
+  "Action_Tobirama": 1.009,
+  "Action_Water": 0.754,
+  "ActionData_Kakashi": 2.146,
+  "ActionData_ShinraTensei": 0.848,
+  "Action_Tenten": 1.78,
+  "Action_Orochimaru": 2.283,
+  "Action_Neji8Tr": 0.958,
+  "Action_SuigetsuSpecial": 1.261,
+  "Action_BasicKimimaro": 0.764,
+  "Action_Shino": 2.102,
+  "Action_KillerRaikage": 1.258
+ },
+ "_skillN": {
+  "Action_ShikamaruKagemane": 781,
+  "Action_MeiGata": 803,
+  "DashDirectStrike_": 1297,
+  "Action_Kunai": 543,
+  "ActionData_Jugo": 584,
+  "DashDirectStrike_Rasengan": 261,
+  "ActionData_Roshi": 422,
+  "Action_Folha": 1856,
+  "KibaDashColumn_": 137,
+  "Action_GaaraShuriken": 238,
+  "Action_OnokiJinton": 34,
+  "Action_TemariSpecial": 11,
+  "Action_Sasuke": 26,
+  "Action_Hot": 26,
+  "Action_Tigre": 6,
+  "HalfScreen_Generic": 13,
+  "Action_Tobirama": 24,
+  "Action_Water": 42,
+  "ActionData_Kakashi": 27,
+  "ActionData_ShinraTensei": 16,
+  "Action_Tenten": 85,
+  "Action_Orochimaru": 5,
+  "Action_Neji8Tr": 6,
+  "Action_SuigetsuSpecial": 11,
+  "Action_BasicKimimaro": 5,
+  "Action_Shino": 6,
+  "Action_KillerRaikage": 6
+ },
+ "_lowConfidence": {
+  "Action_TemariSpecial": {
+   "mult": 0.834,
+   "n": 2
+  },
+  "Action_Sasuke": {
+   "mult": 0.994,
+   "n": 1
+  },
+  "Action_Hot": {
+   "mult": 0.68,
+   "n": 1
+  },
+  "Action_Tigre": {
+   "mult": 1.82,
+   "n": 1
+  },
+  "HalfScreen_Generic": {
+   "mult": 0.865,
+   "n": 1
+  },
+  "Action_Water": {
+   "mult": 0.742,
+   "n": 2
+  },
+  "ActionData_Kakashi": {
+   "mult": 0.971,
+   "n": 1
+  },
+  "Action_Kimimaro": {
+   "mult": 0.599,
+   "n": 1
+  },
+  "ActionData_ShinraTensei": {
+   "mult": 0.842,
+   "n": 1
+  },
+  "Action_Tenten": {
+   "mult": 1.035,
+   "n": 1
+  },
+  "ActionData_ChojiGiantHands": {
+   "mult": 1.011,
+   "n": 1
+  }
+ },
+ "armorScale": 5820,
+ "maxReduction": 0.9,
+ "critBaseCap": 0.2,
+ "critBonusCap": 0.7,
+ "critMultiplierField": true,
+ "evasionMin": 0.05,
+ "evasionMax": 0.7,
+ "hitScale": 5820
 }

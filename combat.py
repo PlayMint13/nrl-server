@@ -25,9 +25,18 @@ def _cfg():
         try:
             _CFG = _json.loads((_P(__file__).parent / "data" / "official" / "combat_formula.json").read_text(encoding="utf-8"))
         except Exception:
-            _CFG = {"armorConst": 1050, "basicMultiplier": 0.70, "specialMultiplierDefault": 0.85,
-                    "randomMin": 0.95, "randomMax": 1.06, "skillMultipliers": {}}
+            _CFG = {"armorScale": 5820, "maxReduction": 0.90, "basicMultiplier": 0.70,
+                    "specialMultiplierDefault": 0.85, "randomMin": 0.95, "randomMax": 1.06,
+                    "skillMultipliers": {}}
     return _CFG
+
+
+def _armor_mult(eff_armor, c):
+    """Mitigacao de armadura CONFIRMADA no binario (DefaultBattleBonusConfig):
+    1 - min(maxReduction, effArmor/(effArmor+armorScale)). scale=5820, maxReduction=0.90."""
+    scale = float(c.get("armorScale", 5820))
+    ef = max(0.0, float(eff_armor))
+    return 1.0 - min(float(c.get("maxReduction", 0.90)), ef / (ef + scale))
 
 
 def _skill_mult(card, skill, is_special):
@@ -43,7 +52,7 @@ def hit_damage(attacker, defender, skill, is_special, rng):
     c = _cfg()
     mult = _skill_mult(attacker, skill, is_special)
     eff = max(0, int(defender.get("armor") or 0) - int(attacker.get("armorBreak") or 0))
-    base = float(attacker.get("attack") or 0) * mult * c["armorConst"] / (c["armorConst"] + eff)
+    base = float(attacker.get("attack") or 0) * mult * _armor_mult(eff, c)
     dmg = base * rng.uniform(c["randomMin"], c["randomMax"])
     crit = rng.random() < float(attacker.get("criticalChance") or 0)
     if crit:
