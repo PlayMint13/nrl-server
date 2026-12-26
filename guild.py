@@ -951,17 +951,142 @@ async def guild_war_members(gid: str, request: Request):
 def _war_not_matched():
     return {"success": False, "error": "GUILD_WAR_NOT_MATCHED",
             "message": "Esta guilda ainda não foi pareada nesta rodada.",
-            "_note": "pareamento e cross-server, nao reproduzivel num servidor privado solo"}
+            "_note": "pareamento oficial e cross-server; use /war/registration e espere a rodada"}
 
 
-@router.get("/{gid}/war/map")              # GetWarMapAsync (MEDIDO: NOT_MATCHED sem pareamento)
+def _ensure_war_match(g):
+    """Cria/retorna o pareamento da guerra. O pareamento oficial e cross-server e nao foi
+    capturado (sempre NOT_MATCHED); aqui geramos um oponente (bot) pra tornar a guerra jogavel
+    no servidor privado. Rewards/regras/estrelas sao MEDIDOS (guild_war.json); a SHAPE do map e
+    best-effort (a oficial nao foi capturada)."""
+    import random as _r
+    reg = g.get("warRegistration") or {}
+    if not reg.get("participantIds"):
+        return None
+    wm = g.get("warMatch")
+    cfg = _WAR.get("config", {})
+    if wm and wm.get("roundId") == cfg.get("roundId"):
+        return wm
+    team_size = int(cfg.get("teamSize") or 5)
+    n_def = len(reg["participantIds"])
+    defenders = []
+    for i in range(n_def):
+        pw = _r.randint(80000, 160000)
+        defenders.append({"defenderId": f"war_def_{i}", "displayName": f"Defensor {i+1}",
+                          "nivel": 60, "power": pw, "teamSize": team_size,
+                          "maxStars": 3, "bestStars": 0,
+                          "attacksUsed": 0, "defeated": False,
+                          "leaderCharacterId": None})
+    wm = {"roundId": cfg.get("roundId"), "seasonId": cfg.get("seasonId"),
+          "status": "active", "bot": True,
+          "opponentGuild": {"guildId": "war_bot_guild", "guildName": "Aldeia Rival",
+                            "serverId": "S-bot", "level": 5, "stars": 0},
+          "defenders": defenders, "attacks": [], "myStars": 0,
+          "startsAt": _iso(_now()), "endsAt": _iso(_now() + timedelta(hours=24))}
+    g["warMatch"] = wm
+    return wm
+
+
+@router.get("/{gid}/war/map")              # GetWarMapAsync (pareamento gerado; shape best-effort)
 async def guild_war_map(gid: str, request: Request):
-    return _war_not_matched()
+    from main import load, save
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    wm = _ensure_war_match(g)
+    if not wm:
+        return _war_not_matched()
+    save(db)
+    return {"success": True, "war": {"roundId": wm["roundId"], "seasonId": wm["seasonId"],
+            "status": wm["status"], "startsAt": wm["startsAt"], "endsAt": wm["endsAt"],
+            "myGuild": {"guildId": g["id"], "guildName": g["name"], "stars": wm["myStars"]},
+            "opponentGuild": wm["opponentGuild"]},
+            "targets": wm["defenders"],
+            "rules": {"attacksPerMember": _WAR["config"].get("attacksPerMember", 1),
+                      "maxAttacksPerDefender": _WAR["config"].get("maxAttacksPerDefender", 3),
+                      "starRules": _WAR["config"].get("starRules", {})},
+            "_note": "pareamento gerado no servidor (bot); rewards/estrelas MEDIDOS, shape do mapa best-effort (oficial nao capturada)"}
 
 
-@router.get("/{gid}/war/attacks")          # GetWarAttacksAsync (MEDIDO: NOT_MATCHED sem pareamento)
+@router.get("/{gid}/war/attacks")          # GetWarAttacksAsync (historico de ataques)
 async def guild_war_attacks(gid: str, request: Request):
-    return _war_not_matched()
+    from main import load, save
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    wm = _ensure_war_match(g)
+    if not wm:
+        return _war_not_matched()
+    save(db)
+    return {"success": True, "attacks": wm.get("attacks", []), "myStars": wm.get("myStars", 0)}
+
+
+@router.post("/{gid}/war/attack")          # AttackWarTargetAsync {defenderId} (gerado; combate+estrelas)
+async def guild_war_attack(gid: str, request: Request):
+    import random as _r
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    u = find_user_loose(db, request)
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    if not u or not any(m.get("userId") == _uid(u) for m in g.get("members", [])):
+        return {"success": False, "error": "NOT_MEMBER"}
+    wm = _ensure_war_match(g)
+    if not wm:
+        return _war_not_matched()
+    cfg = _WAR.get("config", {})
+    rew = _WAR.get("rewards", {})
+    did = str(body.get("defenderId") or "")
+    tgt = next((d for d in wm["defenders"] if d["defenderId"] == did), None)
+    if not tgt:
+        return {"success": False, "error": "DEFENDER_NOT_FOUND"}
+    uid = _uid(u)
+    done = sum(1 for a in wm["attacks"] if a.get("attackerId") == uid)
+    if done >= int(cfg.get("attacksPerMember", 1)):
+        return {"success": False, "error": "NO_ATTACKS_LEFT",
+                "message": "Você já usou seus ataques nesta guerra."}
+    if int(tgt.get("attacksUsed", 0)) >= int(cfg.get("maxAttacksPerDefender", 3)):
+        return {"success": False, "error": "DEFENDER_MAX_ATTACKS"}
+    # combate: poder do time vs defensor (heuristica sinalizada; stars MEDIDAS por regra)
+    my_power = sum(int(c.get("combatPower") or 0) for c in (u.get("characters") or [])[:5]) or 100000
+    ratio = my_power / max(1, int(tgt["power"]))
+    roll = ratio * _r.uniform(0.85, 1.15)
+    stars = 3 if roll >= 1.15 else (2 if roll >= 0.95 else (1 if roll >= 0.75 else 0))
+    win = stars >= 2
+    gained = max(0, stars - int(tgt.get("bestStars", 0)))        # so conta estrela nova
+    tgt["bestStars"] = max(int(tgt.get("bestStars", 0)), stars)
+    tgt["attacksUsed"] = int(tgt.get("attacksUsed", 0)) + 1
+    tgt["defeated"] = tgt["bestStars"] >= 3
+    wm["myStars"] = int(wm.get("myStars", 0)) + gained
+    # recompensa individual MEDIDA
+    out = []
+    base = rew.get("individual", {}).get("win" if win else "loss", [])
+    per_star = rew.get("individual", {}).get("perStar", [])
+    bag = u.setdefault("bag", {})
+    for r in base:
+        bag[str(r["itemId"])] = int(bag.get(str(r["itemId"]), 0)) + int(r["amount"]); out.append(dict(r))
+    for r in per_star:
+        amt = int(r["amount"]) * stars
+        if amt:
+            bag[str(r["itemId"])] = int(bag.get(str(r["itemId"]), 0)) + amt
+            out.append({"itemId": r["itemId"], "amount": amt})
+    wm["attacks"].append({"attackerId": uid, "attackerName": u.get("nickname", ""),
+                          "defenderId": did, "stars": stars, "win": win,
+                          "createdAt": _iso(_now())})
+    save(db)
+    return {"success": True, "defenderId": did, "stars": stars, "win": win,
+            "result": "PLAYER_WIN" if win else "ENEMY_WIN",
+            "starsGained": gained, "myGuildStars": wm["myStars"], "rewards": out,
+            "attacksRemaining": int(cfg.get("attacksPerMember", 1)) - done - 1,
+            "_note": "pareamento/combate gerados no servidor (bot, heuristica por poder); estrelas e recompensas MEDIDAS (guild_war.json)"}
 
 
 @guild_war_router.get("/ranking")          # GetWarRankingAsync (MEDIDO shape; solo -> vazio)
