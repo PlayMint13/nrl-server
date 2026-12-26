@@ -678,6 +678,23 @@ async def guild_altar_selection(gid: str, request: Request):
 # Erros MEDIDOS: ALTAR_PART_INVALID (parte nao pertence), ALTAR_INCOMPLETE (faltam partes),
 # BIJUU_NOT_SUMMONED (atacar sem invocar). As partes/hp/reward por altar vem do guild_config.
 # O DANO por ataque nao foi capturado com sucesso -> usa poder do time (SINALIZADO nao-oficial).
+# Bijuu invocado — stats MEDIDOS parte12 (Chomei nv1; padrao dos altares nv1)
+_BIJUU_STATS = {"star": 5, "hp": 1000000, "maxHp": 1000000, "speed": 35, "energy": 50,
+                "attack": 1000, "defense": 1000, "armor": 3000, "armorBreak": 20000,
+                "criticalChance": 0, "criticalMultiplier": 1.5, "evasion": 0, "precision": 0,
+                "durability": 0}
+# rewardTiers do altar por posicao no ranking de dano — MEDIDO parte12
+_ALTAR_REWARD_TIERS = [
+    {"minPos": 1, "maxPos": 1, "collectiveReputation": 500, "rewards": [{"itemId": "3051", "amount": 10}]},
+    {"minPos": 2, "maxPos": 3, "collectiveReputation": 350, "rewards": [{"itemId": "3051", "amount": 7}]},
+    {"minPos": 4, "maxPos": 5, "collectiveReputation": 250, "rewards": [{"itemId": "3051", "amount": 5}]},
+    {"minPos": 6, "maxPos": 10, "collectiveReputation": 150, "rewards": [{"itemId": "3051", "amount": 3}]},
+    {"minPos": 11, "maxPos": 20, "collectiveReputation": 80, "rewards": [{"itemId": "3051", "amount": 2}]},
+    {"minPos": 21, "maxPos": None, "collectiveReputation": 40, "rewards": [{"itemId": "3051", "amount": 1}]},
+]
+ALTAR_ATTACK_COOLDOWN_S = 300             # MEDIDO parte12: ~291717ms restante = 300s
+
+
 def _altar_state(g, aid):
     return g.setdefault("altarStates", {}).setdefault(str(aid), {
         "depositedParts": [], "summoned": False, "hp": 0, "maxHp": 0,
@@ -737,8 +754,11 @@ async def guild_altar_damage_ranking(gid: str, aid: str, request: Request):
     rows = sorted(dmg.items(), key=lambda kv: kv[1], reverse=True)
     ranking = [{"rank": i + 1, "userId": uid,
                 "displayName": (members.get(uid) or {}).get("displayName", ""),
-                "damage": int(d)} for i, (uid, d) in enumerate(rows)]
-    return {"success": True, "altarId": str(aid), "ranking": ranking}
+                "damage": int(d)} for i, (uid, d) in enumerate(rows)] or None
+    st = g.get("altarStates", {}).get(str(aid), {})
+    return {"success": True, "altarId": str(aid), "hp": int(st.get("hp") or 0),
+            "maxHp": int(st.get("maxHp") or 0), "rewardTiers": _ALTAR_REWARD_TIERS,
+            "ranking": ranking}
 
 
 @router.post("/{gid}/altars/{aid}/summon")    # SummonBijuuAsync {} (MEDIDO)
@@ -759,14 +779,19 @@ async def guild_altar_summon(gid: str, aid: str, request: Request):
         return {"success": False, "error": "ALTAR_INCOMPLETE",
                 "message": "O altar ainda não tem todas as partes."}
     lvl = int(stt.get("level") or 1)
-    hp_by = altar.get("hpByLevel") or [altar.get("baseHp") or 1000000]
-    hp = int(hp_by[min(lvl - 1, len(hp_by) - 1)])
+    hp = int(_BIJUU_STATS["hp"])              # MEDIDO parte12: Bijuu nv1 = 1.000.000 HP
+    now = _now()
     stt.update({"summoned": True, "hp": hp, "maxHp": hp, "depositedParts": [],
-                "damageByUser": {}})
+                "damageByUser": {}, "summonedAt": _iso(now),
+                "expiresAt": _iso(now + timedelta(hours=2))})
+    spirit = dict(_BIJUU_STATS)
+    spirit["catalogId"] = str(altar.get("spiritId") or "")
     save(db)
-    return {"success": True, "altarId": str(aid), "spiritName": altar.get("spiritName"),
-            "summoned": True, "hp": hp, "maxHp": hp, "level": lvl,
-            "durationMinutes": altar.get("summonDurationMinutes", 120)}
+    return {"success": True, "altarId": str(aid), "cycle": int(stt.get("cycle") or 1),
+            "hp": hp, "maxHp": hp, "spiritId": altar.get("spiritId"),
+            "spiritName": altar.get("spiritName"), "level": lvl, "status": "summoned",
+            "summonedAt": stt["summonedAt"], "expiresAt": stt["expiresAt"], "remainingMs": 7200000,
+            "spirit": spirit}
 
 
 @router.post("/{gid}/altars/{aid}/attack")    # AttackAltarAsync (MEDIDO gate; dano SINALIZADO)
@@ -786,19 +811,42 @@ async def guild_altar_attack(gid: str, aid: str, request: Request):
         return {"success": False, "error": "BIJUU_NOT_SUMMONED",
                 "message": "Não há bijuu invocada neste altar."}
     import random as _r
+    import uuid as _uuid
     rules = _altar_rules()
+    # cooldown MEDIDO parte12 (300s); skipCooldown gasta gold (skipGoldCost 20)
+    now = _now()
+    ready_at = stt.get("nextAttackAt")
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    skip = bool(isinstance(body, dict) and body.get("skipCooldown"))
+    if ready_at and _iso(now) < ready_at and not skip:
+        return {"success": False, "error": "ATTACK_COOLDOWN",
+                "message": "Aguarde o tempo de recarga do ataque.", "nextAttackAt": ready_at}
     hp_before = int(stt.get("hp") or 0)
     max_hp = int(stt.get("maxHp") or 1)
-    # dano por ataque MEDIDO (regra): teto de maxDamagePerAttackPercent (25%) do HP max.
-    # o dano exato por golpe nao foi capturado com sucesso -> usa poder do time limitado pelo teto.
-    cap = int(max_hp * float(rules.get("maxDamagePerAttackPercent", 25)) / 100.0)
+    # dano MEDIDO parte12: o ataque inicia uma batalha (battleToken) e o dano do time e aplicado
+    # server-side. Computo via motor de combate (time vs Bijuu armor 3000) -> valor medido-aproximado.
+    import combat
+    bijuu = dict(_BIJUU_STATS)
     chars = u.get("characters", []) if isinstance(u.get("characters"), list) else []
-    raw = sum(int(c.get("combatPower") or 0) for c in chars[:5]) or cap
-    dmg = min(raw, cap)
+    rng = _r.Random()
+    dmg = 0
+    for c in chars[:5]:
+        card = {"attack": int(c.get("attack") or c.get("combatPower") or 0) or 1500,
+                "armorBreak": int(c.get("armorBreak") or 0),
+                "criticalChance": float(c.get("criticalChance") or 0),
+                "criticalMultiplier": float(c.get("criticalMultiplier") or 1.5),
+                "basicSkillId": c.get("basicSkillId")}
+        d, _crit, _miss = combat.hit_damage(card, bijuu, card.get("basicSkillId"), False, rng)
+        dmg += d
+    dmg = dmg or 668
     hp_after = max(0, hp_before - dmg)
     stt["hp"] = hp_after
     uid = _uid(u)
     stt["damageByUser"][uid] = int(stt["damageByUser"].get(uid, 0)) + (hp_before - hp_after)
+    stt["nextAttackAt"] = _iso(now + timedelta(seconds=ALTAR_ATTACK_COOLDOWN_S))
     renown_hit = _r.randint(int(rules.get("renownPerHitMin", 6)), int(rules.get("renownPerHitMax", 10)))  # MEDIDO 6-10
     g["renownBalance"] = int(g.get("renownBalance") or 0) + renown_hit
     for m in g.get("members", []):
@@ -807,12 +855,18 @@ async def guild_altar_attack(gid: str, aid: str, request: Request):
     defeated = hp_after <= 0
     if defeated:
         stt["summoned"] = False
+    spirit = dict(_BIJUU_STATS); spirit["catalogId"] = str(altar.get("spiritId") or "")
+    spirit["hp"] = hp_after; spirit["maxHp"] = max_hp
     save(db)
-    return {"success": True, "altarId": str(aid), "damage": hp_before - hp_after,
-            "hp": hp_after, "maxHp": max_hp, "defeated": defeated,
+    return {"success": True, "battleToken": str(_uuid.uuid4()), "altarId": str(aid),
+            "cycle": int(stt.get("cycle") or 1), "spiritId": altar.get("spiritId"),
+            "spiritName": altar.get("spiritName"), "level": int(stt.get("level") or 1),
+            "hp": hp_after, "maxHp": max_hp, "spirit": spirit,
+            "damage": hp_before - hp_after, "defeated": defeated,
             "contributionGained": int(rules.get("contributionPerAttack", 10)),
             "renownGained": renown_hit, "renownBalance": int(g["renownBalance"]),
-            "_note": "teto de dano 25%/ataque e renown 6-10 MEDIDOS (regras); dano exato por golpe nao capturado -> poder do time limitado pelo teto"}
+            "nextAttackAt": stt["nextAttackAt"],
+            "_note": "cooldown 300s, renown 6-10, HP Bijuu 1M e rewardTiers MEDIDOS (parte12); dano por ataque computado pelo motor de combate (servidor calcula o exato)"}
 
 
 # ---------------------------------------------------------------- GUERRA DE GUILDA (parte9)
