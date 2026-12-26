@@ -37,6 +37,11 @@ _CONTRIB = _CFG.get("contributionLevels", [])
 _LABBUFFS = _CFG.get("labBuffs", [])
 _ALTARS = {a["altarId"]: a for a in _CFG.get("altars", [])}
 
+try:
+    _WAR = _json.loads((_DATA / "guild_war.json").read_text(encoding="utf-8"))
+except Exception:
+    _WAR = {"config": {}, "rewards": {}}
+
 CREATE_COST_SILVER = 1_000_000
 CREATE_COST_GOLD = 1_000
 DONATE_SILVER_PER_FORTUNA = 100          # MEDIDO: 1000 silver -> 10 fortuna
@@ -703,11 +708,18 @@ async def guild_altar_deposit(gid: str, aid: str, request: Request):
     stt = _altar_state(g, aid)
     if item_id not in stt["depositedParts"]:
         stt["depositedParts"].append(item_id)
-    save(db)
     need = [str(p) for p in altar.get("parts", [])]
-    return {"success": True, "altarId": str(aid),
-            "depositedParts": stt["depositedParts"],
-            "requiredParts": need, "complete": set(stt["depositedParts"]) >= set(need)}
+    total_slots = len(need)
+    filled = len(set(stt["depositedParts"]) & set(need))
+    is_complete = filled >= total_slots
+    renown_gain = int(_altar_rules().get("renownPerDeposit", 1000))     # MEDIDO parte9: 1000/parte
+    g["renownBalance"] = int(g.get("renownBalance") or 0) + renown_gain
+    save(db)
+    return {"success": True, "altarId": str(aid), "cycle": int(stt.get("cycle") or 1),
+            "itemId": item_id, "deposited": 1, "filledSlots": filled, "totalSlots": total_slots,
+            "isComplete": is_complete, "status": "summonable" if is_complete else "assembling",
+            "renownGained": renown_gain, "partRemaining": 0,
+            "renownBalance": int(g["renownBalance"])}
 
 
 @router.post("/{gid}/altars/{aid}/summon")    # SummonBijuuAsync {} (MEDIDO)
@@ -754,16 +766,22 @@ async def guild_altar_attack(gid: str, aid: str, request: Request):
     if not stt.get("summoned"):
         return {"success": False, "error": "BIJUU_NOT_SUMMONED",
                 "message": "Não há bijuu invocada neste altar."}
-    # dano por ataque NAO medido (sem captura de ataque bem-sucedido) -> poder do time, SINALIZADO
-    chars = u.get("characters", []) if isinstance(u.get("characters"), list) else []
-    dmg = sum(int(c.get("combatPower") or 0) for c in chars[:5]) or 50000
+    import random as _r
+    rules = _altar_rules()
     hp_before = int(stt.get("hp") or 0)
+    max_hp = int(stt.get("maxHp") or 1)
+    # dano por ataque MEDIDO (regra): teto de maxDamagePerAttackPercent (25%) do HP max.
+    # o dano exato por golpe nao foi capturado com sucesso -> usa poder do time limitado pelo teto.
+    cap = int(max_hp * float(rules.get("maxDamagePerAttackPercent", 25)) / 100.0)
+    chars = u.get("characters", []) if isinstance(u.get("characters"), list) else []
+    raw = sum(int(c.get("combatPower") or 0) for c in chars[:5]) or cap
+    dmg = min(raw, cap)
     hp_after = max(0, hp_before - dmg)
     stt["hp"] = hp_after
     uid = _uid(u)
     stt["damageByUser"][uid] = int(stt["damageByUser"].get(uid, 0)) + (hp_before - hp_after)
-    rules = _altar_rules()
-    # contribuicao por ataque (MEDIDO guild rules)
+    renown_hit = _r.randint(int(rules.get("renownPerHitMin", 6)), int(rules.get("renownPerHitMax", 10)))  # MEDIDO 6-10
+    g["renownBalance"] = int(g.get("renownBalance") or 0) + renown_hit
     for m in g.get("members", []):
         if m.get("userId") == uid:
             m["contribution"] = int(m.get("contribution") or 0) + int(rules.get("contributionPerAttack", 10))
@@ -772,9 +790,132 @@ async def guild_altar_attack(gid: str, aid: str, request: Request):
         stt["summoned"] = False
     save(db)
     return {"success": True, "altarId": str(aid), "damage": hp_before - hp_after,
-            "hp": hp_after, "maxHp": int(stt.get("maxHp") or 0), "defeated": defeated,
+            "hp": hp_after, "maxHp": max_hp, "defeated": defeated,
             "contributionGained": int(rules.get("contributionPerAttack", 10)),
-            "_note": "dano por ataque NAO medido (sem captura de ataque bem-sucedido) - usa poder do time, aproximado"}
+            "renownGained": renown_hit, "renownBalance": int(g["renownBalance"]),
+            "_note": "teto de dano 25%/ataque e renown 6-10 MEDIDOS (regras); dano exato por golpe nao capturado -> poder do time limitado pelo teto"}
+
+
+# ---------------------------------------------------------------- GUERRA DE GUILDA (parte9)
+guild_war_router = APIRouter(prefix="/api/guild-war")
+
+
+@router.get("/{gid}/war")                  # GetWarAsync (MEDIDO: null quando sem guerra ativa)
+async def guild_war_state(gid: str, request: Request):
+    from main import load
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    return {"success": True, "war": g.get("activeWar"), "myRewards": None}
+
+
+@router.get("/{gid}/war/registration")     # GetRegistrationAsync (MEDIDO)
+async def guild_war_registration_get(gid: str, request: Request):
+    from main import load
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    reg = g.get("warRegistration") or {}
+    return {"success": True, "registered": bool(reg.get("participantIds")),
+            "participantIds": reg.get("participantIds", []), "config": _WAR.get("config", {})}
+
+
+@router.post("/{gid}/war/registration")    # RegisterAsync {participantIds, txnId} (MEDIDO)
+async def guild_war_registration_post(gid: str, request: Request):
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    u = find_user_loose(db, request)
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    if not u or _uid(u) != g.get("leaderId"):
+        return {"success": False, "error": "NOT_LEADER"}
+    cfg = _WAR.get("config", {})
+    ids = body.get("participantIds") or []
+    lo, hi = int(cfg.get("minTeamSize") or 10), int(cfg.get("maxTeamSize") or 15)
+    if not (lo <= len(ids) <= hi):
+        return {"success": False, "error": "GUILD_WAR_INVALID_TEAM_SIZE",
+                "message": f"Escale de {lo} a {hi} ninjas para a Guerra."}
+    if int(g.get("level") or 1) < int(cfg.get("minGuildLevel") or 5):
+        return {"success": False, "error": "GUILD_WAR_GUILD_LEVEL_TOO_LOW",
+                "message": f"A guilda precisa ser nível {cfg.get('minGuildLevel')}."}
+    g["warRegistration"] = {"participantIds": list(ids), "roundId": cfg.get("roundId")}
+    save(db)
+    return {"success": True, "registered": True, "participantIds": list(ids)}
+
+
+@router.get("/{gid}/war/registration/members")   # GetEligibleMembersAsync (MEDIDO)
+async def guild_war_members(gid: str, request: Request):
+    from main import load
+    db = load()
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    cfg = _WAR.get("config", {})
+    min_lvl = int(cfg.get("minPlayerLevel") or 1)
+    elig = []
+    for m in g.get("members", []):
+        lvl = int(m.get("nivel") or 1)
+        ok = lvl >= min_lvl
+        elig.append({"userId": m.get("userId"), "displayName": m.get("displayName", ""),
+                     "nivel": lvl, "power": int(m.get("power") or 0),
+                     "leaderCharacterId": m.get("leaderCharacterId"),
+                     "leaderCharacterLevel": int(m.get("leaderCharacterLevel") or 0),
+                     "leaderCharacterStar": m.get("leaderCharacterStar"),
+                     "eligible": ok, "blockedReason": None if ok else "LEVEL_TOO_LOW",
+                     "nickColor": "", "equippedFrameId": m.get("equippedFrameId", "frame_default_01"),
+                     "equippedAvatarId": m.get("equippedAvatarId", "avatar_default_01")})
+    return {"success": True, "eligibleMembers": elig}
+
+
+def _war_not_matched():
+    return {"success": False, "error": "GUILD_WAR_NOT_MATCHED",
+            "message": "Esta guilda ainda não foi pareada nesta rodada.",
+            "_note": "pareamento e cross-server, nao reproduzivel num servidor privado solo"}
+
+
+@router.get("/{gid}/war/map")              # GetWarMapAsync (MEDIDO: NOT_MATCHED sem pareamento)
+async def guild_war_map(gid: str, request: Request):
+    return _war_not_matched()
+
+
+@router.get("/{gid}/war/attacks")          # GetWarAttacksAsync (MEDIDO: NOT_MATCHED sem pareamento)
+async def guild_war_attacks(gid: str, request: Request):
+    return _war_not_matched()
+
+
+@guild_war_router.get("/ranking")          # GetWarRankingAsync (MEDIDO shape; solo -> vazio)
+async def guild_war_ranking(request: Request):
+    from main import load
+    db = load()
+    gs = sorted(_guilds(db).values(), key=lambda g: int((g.get("warRecord") or {}).get("points") or 0), reverse=True)
+    entries = []
+    for i, g in enumerate(gs, 1):
+        rec = g.get("warRecord") or {}
+        entries.append({"rank": i, "guildId": g["id"], "guildName": g["name"], "serverId": "S5",
+                        "iconUrl": None, "activeEmblem": g.get("activeEmblem"),
+                        "points": int(rec.get("points") or 0), "wars": int(rec.get("wars") or 0),
+                        "wins": int(rec.get("wins") or 0), "draws": int(rec.get("draws") or 0),
+                        "losses": int(rec.get("losses") or 0), "byes": int(rec.get("byes") or 0),
+                        "starsFor": 0, "starsAgainst": 0, "starBalance": 0,
+                        "rating": int(rec.get("rating") or 1000), "streak": int(rec.get("streak") or 0),
+                        "guildRank": {"rank": "rookie", "tier": 0}})
+    return {"success": True, "seasonId": _WAR.get("config", {}).get("seasonId"),
+            "serverId": None, "entries": entries}
+
+
+@guild_war_router.get("/rewards")          # GetWarRewardsAsync (MEDIDO)
+async def guild_war_rewards(request: Request):
+    r = _WAR.get("rewards", {})
+    return {"success": True, "individual": r.get("individual", {}),
+            "guild": r.get("guild", {}), "season": r.get("season", [])}
 
 
 @router.post("/{gid}/lab/buffs/{bid}/purchase")   # PurchaseLabBuffAsync (gated por renown)

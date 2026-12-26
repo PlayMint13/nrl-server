@@ -552,6 +552,7 @@ import weekend_ranked
 app.include_router(weekend_ranked.router)  # /api/weekend-ranked/* (parte5)
 import guild
 app.include_router(guild.router)      # /api/guilds/* (parte5)
+app.include_router(guild.guild_war_router)   # /api/guild-war/* (parte9)
 import extras
 app.include_router(extras.ranking_router)   # /api/ranking/rank-rewards (parte5)
 app.include_router(extras.players_router)    # /api/players/{id}/battle-profile (parte5)

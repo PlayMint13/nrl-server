@@ -1,0 +1,24 @@
+{
+  "_source": "MEDIDO parte9 (guild-war/*, guilds/{id}/war/*). Registration config, rewards (individual/guild/season) e ranking medidos. Pareamento (map/attacks) e cross-server -> GUILD_WAR_NOT_MATCHED quando nao pareado (nao reproduzivel solo).",
+  "config": {
+    "enabled": true, "seasonId": "2026-T1", "roundId": "2026-12-26", "teamSize": 5,
+    "minTeamSize": 10, "maxTeamSize": 15, "minPlayerLevel": 1, "minGuildLevel": 5,
+    "attacksPerMember": 1, "maxAttacksPerDefender": 3,
+    "starRules": {"threeStarMaxLosses": 0, "twoStarMaxLosses": 2, "timeoutMaxStars": 2},
+    "teamSizeWindow": 2, "rematchCooldownRounds": 3, "openMatchAfterMinutes": 120,
+    "defenseFreezeMinutesBeforeStart": 5, "crossServer": true
+  },
+  "rewards": {
+    "individual": {
+      "win": [{"itemId": "3130", "amount": 60}], "loss": [{"itemId": "3130", "amount": 25}],
+      "draw": [{"itemId": "3130", "amount": 35}], "bye": [{"itemId": "3130", "amount": 25}],
+      "perStar": [{"itemId": "3130", "amount": 15}],
+      "supportWin": [{"itemId": "3130", "amount": 10}], "supportLoss": [{"itemId": "3130", "amount": 5}]
+    },
+    "guild": {"winFortune": 200, "lossFortune": 50, "byeFortune": 50},
+    "season": [
+      {"minPos": 1, "maxPos": 1, "rewards": [{"itemId": "gold", "amount": 500}, {"itemId": "3130", "amount": 300}]},
+      {"minPos": 2, "maxPos": 10, "rewards": [{"itemId": "gold", "amount": 100}, {"itemId": "3130", "amount": 100}]}
+    ]
+  }
+}
