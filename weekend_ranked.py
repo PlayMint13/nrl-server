@@ -29,6 +29,10 @@ _REQ = _CFG.get("requirement", {"kind": "level", "level": 10})
 _REQ_LEVEL = int(_REQ.get("level") or 10)
 
 
+def _uid(u):
+    return str((u or {}).get("uid") or (u or {}).get("accountUserId") or "")
+
+
 def _now():
     return datetime.now(timezone.utc)
 
@@ -274,11 +278,25 @@ async def wr_ranking(request: Request):
             "endsAt": _iso(end), "top": top, "me": me}
 
 
-@router.post("/match")                     # MatchAsync (MEDIDO: CLOSED fora da janela)
+def _opponent_pool(db, me_uid):
+    """Defensores reais: outros usuarios com defesa montada no rankeado."""
+    out = []
+    for uid, usr in db.get("users", {}).items():
+        if _uid(usr) == me_uid:
+            continue
+        wr = usr.get("weekendRanked") or {}
+        if wr.get("defenseTeam"):
+            out.append(usr)
+    return out
+
+
+@router.post("/match")                     # MatchAsync (MEDIDO parte10: battle + pointsDelta + tier)
 async def wr_match(request: Request):
-    """Fora da janela -> CLOSED (MEDIDO). Dentro -> sem pool de defensores reais num
-    servidor solo, retorna NO_OPPONENTS. O combate real e server-side (nao capturado)."""
-    from main import load
+    """Fora da janela -> CLOSED (MEDIDO). Dentro -> batalha contra um defensor; resultado ajusta
+    pontos (win +winPoints, loss -attackLossPoints, piso 0) MEDIDO. Sem defensor real -> bot
+    sinalizado. O resultado do combate em si usa poder dos times (heuristica sinalizada)."""
+    import random as _r
+    from main import load, save
     db = load()
     u = find_user_loose(db, request)
     _, _, active, _ = _window()
@@ -288,6 +306,48 @@ async def wr_match(request: Request):
                                   "O Rankeado de Fim de Semana abre na sexta e fecha no sábado às 23:59.")}
     if u is None:
         return {"success": False, "error": "USER_NOT_FOUND"}
-    return {"success": False, "code": "NO_OPPONENTS",
-            "error": "Sem defensores disponiveis (servidor solo). Matchmaking real e server-side.",
-            "_note": "combate do match nao medido (nenhuma captura dentro da janela)"}
+    wr = _wr_state(u)
+    tr = _TIER_RULES
+    win_pts = int(tr.get("winPoints") or 25)
+    loss_pts = int(tr.get("attackLossPoints") or 10)
+    # escolhe defensor: real se houver, senao bot sinalizado
+    pool = _opponent_pool(db, _uid(u))
+    opp = _r.choice(pool) if pool else None
+    my_power = sum(int(c.get("combatPower") or 0) for c in (u.get("characters") or [])[:5])
+    if opp is not None:
+        owr = opp.get("weekendRanked") or {}
+        opp_power = int(owr.get("defensePower") or 0)
+        opp_card = _player_card(opp, owr)
+        opp_def = {"team": owr.get("defenseTeam") or [], "spiritId": owr.get("defenseSpiritId"),
+                   "power": opp_power, "bonds": []}
+        bot = False
+    else:
+        opp_power = int(my_power * _r.uniform(0.8, 1.2)) or 10000
+        opp_def = {"team": [], "spiritId": None, "power": opp_power, "bonds": []}
+        opp_card = {"userId": "bot_wr", "nickname": "Defensor", "nivel": int(u.get("nivel") or 1),
+                    "isVip": False, "vipLevel": 0, "points": 0, "tier": _tier_for_points(0)}
+        bot = True
+    # resultado: poder + ruido (heuristica sinalizada; combate exato server-side)
+    win = (my_power * _r.uniform(0.85, 1.15)) >= (opp_power * _r.uniform(0.85, 1.15))
+    result = "PLAYER_WIN" if win else "ENEMY_WIN"
+    if win:
+        delta = win_pts
+        wr["wins"] = int(wr.get("wins") or 0) + 1
+    else:
+        delta = -min(loss_pts, int(wr.get("points") or 0))     # piso 0 (MEDIDO: 0->0)
+        wr["losses"] = int(wr.get("losses") or 0) + 1
+    wr["points"] = max(0, int(wr.get("points") or 0) + delta)
+    wr["freeUsed"] = int(wr.get("freeUsed") or 0) + 1
+    save(db)
+    now = _now()
+    return {
+        "success": True,
+        "battle": {"battleId": f"wr_{_uid(u)}_{_r.randint(10**6,10**7)}",
+                   "battleType": "WEEKEND_RANKED", "result": result, "createdAt": _iso(now)},
+        "phase": None,
+        "pointsDelta": delta, "points": int(wr["points"]),
+        "opponentPointsDelta": 0, "opponentPoints": int((opp.get("weekendRanked") or {}).get("points") or 0) if opp else 0,
+        "playerBonds": [], "enemyBonds": [],
+        "opponent": opp_card, "opponentDefense": opp_def,
+        "tier": _tier_for_points(int(wr["points"])), "revealSeconds": 20,
+        "_note": None if not bot else "sem defensor real (servidor solo) -> bot sinalizado; resultado por poder dos times, combate exato server-side nao medido"}
