@@ -556,3 +556,23 @@ async def level_rush_claim(request: Request):
     claimed.append(lv)
     save(db)
     return {"success": True, "rewards": out}
+
+
+@router.post("/api/silver/reward/{battle_id}")   # ClaimBattleSilverAsync (MEDIDO parte12)
+async def silver_reward_claim(battle_id: str, request: Request):
+    """Claim do reward em prata de uma batalha (ex. battleToken do ataque de altar).
+    MEDIDO parte12: tokens expiram rapido -> 'Batalha nao encontrada' quando nao existe.
+    Nenhum claim com sucesso foi capturado (sempre expirado), entao sem battle armazenado -> erro oficial."""
+    from main import load, find_user
+    db = load(); u = find_user(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    pending = (u.get("pendingBattleRewards") or {}).get(str(battle_id))
+    if not pending:
+        return {"success": False, "error": "Batalha nao encontrada."}
+    from main import save
+    bag = u.setdefault("bag", {})
+    bag["silver"] = int(bag.get("silver", 0)) + int(pending.get("silver", 0))
+    u["pendingBattleRewards"].pop(str(battle_id), None)
+    save(db)
+    return {"success": True, "silver": int(pending.get("silver", 0))}

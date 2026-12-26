@@ -550,7 +550,7 @@ async def guild_donate(gid: str, request: Request):
         if int(u.get("gold") or 0) < amount:
             return {"success": False, "error": "INSUFFICIENT_GOLD"}
         u["gold"] = int(u.get("gold") or 0) - amount
-        fortuna_gained = amount                                 # gold:fortuna NAO medido (1:1 provisorio)
+        fortuna_gained = amount                                 # MEDIDO parte12: gold 1:1 (3000 gold -> 3000 fortuna)
     g["fortuna"] = int(g.get("fortuna") or 0) + fortuna_gained
     g["contribution"] = int(g.get("contribution") or 0) + fortuna_gained
     g["weeklyContribution"] = int(g.get("weeklyContribution") or 0) + fortuna_gained
