@@ -918,6 +918,74 @@ async def resolve(battle_id: str, request: Request):
             "energyBalance": int(u.get("energy") or 0), "eliteAttemptsUsed": None, "towerOutcome": None}
 
 
+@router.post("/{battle_id}/phases/resolve-remaining")   # MEDIDO parte6: resolve TODAS as ondas restantes
+async def resolve_remaining(battle_id: str, request: Request):
+    """Resolve de uma vez todas as ondas que faltam da batalha (auto). MEDIDO parte6:
+    body {maxRounds} -> {success, battle, resolvedPhases[], journeyRewardWaves[], journeyCompletion, journeyStageRank}."""
+    from main import load, save, find_user
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load()
+    u = find_user(db, request)
+    st = (u or {}).get("activeBattle") if u else None
+    if not u or not st or st.get("battleId") != battle_id:
+        return {"success": False, "error": "NO_ACTIVE_BATTLE", "battle": None,
+                "resolvedPhases": None, "journeyRewardWaves": None,
+                "journeyCompletion": None, "journeyStageRank": None}
+    journey = _JO_BY_NAME.get(st.get("journeyName"))
+    total_waves = int(st.get("totalWaves") or 1)
+    resolved_phases, reward_waves = [], []
+    completion, stage_rank, final, phase = None, None, None, None
+    status, next_phase, cur_wave, result = "IN_PROGRESS", None, int(st.get("currentWave") or 1), "PLAYER_WIN"
+    for _ in range(total_waves + 1):
+        wave = int(st.get("currentWave") or 1)
+        jbody = {"battleType": "JOURNEY", "journeyName": st.get("journeyName"), "targetId": st.get("targetId"),
+                 "currentWaveIndex": wave, "friendHelper": st.get("friendHelper"),
+                 "playerTeam": st.get("playerRaw"), "serverId": st.get("serverId")}
+        players = _mk_players(st.get("playerRaw"), jbody)
+        enemies_raw = _enemies_from_journey(journey, wave) if journey else []
+        _jn = st.get("journeyName") or st.get("targetId") or "journey"
+        enemies = []
+        for i, e in enumerate(enemies_raw):
+            e = dict(e)
+            e["battleCardId"] = "journey_%s_w%d_slot_%d" % (_jn, wave, int(e.get("slot", i)))
+            enemies.append(_mk_card(e, "ENEMY", i))
+        final_wave = wave >= total_waves - 1
+        phase, result, reward_wave, sr, final = _phase_and_reward(
+            players, enemies, jbody, wave, total_waves, False, body.get("maxRounds"),
+            int(st.get("totalSilver") or 0), u,
+            wave_items=(st.get("items") or []) if final_wave else [])
+        resolved_phases.append(phase)
+        if reward_wave:
+            reward_waves.append(reward_wave)
+        if sr:
+            stage_rank = sr
+        if result != "PLAYER_WIN":
+            status, next_phase, cur_wave = "CONCLUDED", None, wave
+            u.pop("activeBattle", None)
+            break
+        if final_wave:
+            status, next_phase, cur_wave = "CONCLUDED", None, wave
+            completion = _finalize_journey(u, int(st.get("baseExp") or 0), st.get("items") or [],
+                                           st.get("chars") or [], st.get("pets") or [], reward_wave)
+            u.pop("activeBattle", None)
+            break
+        st["currentWave"] = wave + 1
+    rbank = _reward_bank(st.get("journeyName"), int(st.get("totalSilver") or 0), int(st.get("baseExp") or 0),
+                         st.get("items") or [], st.get("chars") or [], st.get("pets") or [], total_waves)
+    battle = _battle_obj(battle_id, {"battleType": "JOURNEY", "journeyName": st.get("journeyName"),
+                                     "targetId": st.get("targetId"), "playerTeam": st.get("playerRaw"),
+                                     "serverId": st.get("serverId")},
+                         status, phase, final, total_waves, cur_wave, next_phase, result, u, reward_bank=rbank)
+    save(db)
+    return {"success": True, "battle": battle, "resolvedPhases": resolved_phases,
+            "journeyRewardWaves": reward_waves, "journeyCompletion": completion,
+            "journeyStageRank": stage_rank}
+
+
 @router.get("/active")
 def active():
     return {"success": True, "error": None, "battle": None, "phase": None,
