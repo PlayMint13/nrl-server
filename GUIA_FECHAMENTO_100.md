@@ -2,7 +2,7 @@
 
 > Estado do servidor privado de **Ninja Return Legends** (3.3.2, IL2CPP) vs. o jogo oficial.
 > Legenda: ✅ MEDIDO/pronto · 🟡 funciona com parte aproximada/sinalizada · 🔴 bloqueado (falta captura) · ❓ nunca capturado
-> Atualizado após **varredura dos 28 zips**: cobertura de endpoint **100%** (todo endpoint real tem handler). Último commit: `5bbbaa3`.
+> Atualizado após **parte7**: cobertura de endpoint **100%**. Promote FECHADO via config. Último commit: `fc83cee`.
 
 ---
 
@@ -47,7 +47,7 @@
 
 | Sistema | Estado | Captura necessária |
 |---|---|---|
-| **Promote de pet (reward)** | Gate medido (talento ≥10). parte6 confirmou (0/6, só gate) | 1 promote **bem-sucedido** (pet encantado ≥10): antes/depois |
+| ~~Promote de pet~~ ✅ | **FECHADO (parte7)**: implementado via MountPromoteConfig (star≥5, talento≥10, 12 níveis, requiredSpeed, item998, bônus dmgRed/precision/durability) | — |
 | **Reino Fantasma (batalha)** | Erro oficial "Jornada não encontrada" | battle/start GHOST_KINGDOM + fases com sucesso |
 | **Altar de Bijuu — DANO** | Fluxo deposit→summon→attack MEDIDO (gates reais); **dano por ataque** sinalizado | 1 ataque **bem-sucedido** (não capturado em nenhum zip) |
 | **Guerra de Guilda** | guildWarRank vazio | uma guerra cross-guild |
