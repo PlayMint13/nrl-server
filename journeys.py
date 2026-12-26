@@ -170,3 +170,54 @@ def _rank_order(r):
 @router.get("/ranking")                # JourneyRankingResponse
 def ranking(request: Request):
     return {"success": True, "error": None, "rankings": [], "myRank": None}
+
+
+# ---- journeys/raid (sweep: Reino Fantasma e jornadas) MEDIDO parte9 ----
+# BossData_CureEasy -> item 12 x130 (MEDIDO). Exige vencer a jornada em batalha antes.
+# Outras jornadas: concede item 12 com amount sinalizado (so CureEasy foi capturado).
+_RAID_REWARDS = {"BossData_CureEasy": [{"itemId": "12", "amount": 130}]}
+
+
+@router.post("/raid")                       # RaidJourneyAsync {journeyName, panelId, txnId}
+async def journeys_raid(request: Request):
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    jn = body.get("journeyName")
+    panel = body.get("panelId")
+    details = []
+    if not isinstance(jn, str) or not jn:
+        details.append({"code": "invalid_type", "expected": "string", "received": "undefined",
+                        "path": ["journeyName"], "message": "Required"})
+    if panel in (None, ""):
+        details.append({"code": "custom", "message": "panelId inválido.", "path": ["panelId"]})
+    if details:
+        return {"success": False, "error": "Validation failed", "details": details}
+    db = load()
+    from main import find_user
+    u = find_user(db, request)
+    if u is None:
+        return {"success": False, "error": "USER_NOT_FOUND"}
+    # a jornada "Reino Fantasma" (label) nao e o nome de catalogo; o cliente manda BossData_Cure*
+    import battles
+    if jn not in battles._JO_BY_NAME:
+        return {"success": False, "error": "Jornada não encontrada no catálogo."}
+    if jn not in (u.get("beatenJourneys") or []):
+        return {"success": False, "error": "Raid bloqueado: vença esta jornada em batalha primeiro."}
+    reward = _RAID_REWARDS.get(jn)
+    flagged = reward is None
+    if flagged:
+        reward = [{"itemId": "12", "amount": 130}]       # sinalizado: so CureEasy medido
+    bag = u.setdefault("bag", {})
+    out = []
+    for r in reward:
+        bag[str(r["itemId"])] = int(bag.get(str(r["itemId"]), 0)) + int(r["amount"])
+        out.append({"type": "item", "itemId": str(r["itemId"]), "amount": int(r["amount"])})
+    save(db)
+    res = {"success": True, "rewards": out, "exp": 0, "baseExp": 0, "vipExp": 0, "energyCharged": 0}
+    if flagged:
+        res["_note"] = "reward do raid so medido p/ BossData_CureEasy (item12x130); demais jornadas usam esse valor, sinalizado"
+    return res

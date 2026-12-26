@@ -678,6 +678,13 @@ def _phase_and_reward(players, enemies, body, wave_index, total_waves, is_tutori
     return phase, result, reward_wave, stage_rank, final
 
 
+def _mark_journey_beaten(user, journey_name):
+    if user is not None and journey_name:
+        b = user.setdefault("beatenJourneys", [])
+        if journey_name not in b:
+            b.append(journey_name)
+
+
 def _finalize_journey(user, base_exp, items, drop_chars, drop_pets, reward_wave):
     """Fim da jornada: aplica EXP/level-up, credita itens+cartas, devolve journeyCompletion."""
     exp_details, energy_gain = _apply_exp(user, base_exp)
@@ -902,6 +909,7 @@ async def resolve(battle_id: str, request: Request):
         status, next_phase, cur_wave = "CONCLUDED", None, wave
         completion = _finalize_journey(u, int(st.get("baseExp") or 0), st.get("items") or [],
                                        st.get("chars") or [], st.get("pets") or [], reward_wave)
+        _mark_journey_beaten(u, st.get("journeyName"))
         u.pop("activeBattle", None)
     else:
         status, next_phase, cur_wave = "IN_PROGRESS", "phase_%03d" % (wave + 2), wave + 1
@@ -971,6 +979,7 @@ async def resolve_remaining(battle_id: str, request: Request):
             status, next_phase, cur_wave = "CONCLUDED", None, wave
             completion = _finalize_journey(u, int(st.get("baseExp") or 0), st.get("items") or [],
                                            st.get("chars") or [], st.get("pets") or [], reward_wave)
+            _mark_journey_beaten(u, st.get("journeyName"))
             u.pop("activeBattle", None)
             break
         st["currentWave"] = wave + 1
