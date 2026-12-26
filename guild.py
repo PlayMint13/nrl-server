@@ -669,26 +669,112 @@ async def guild_altar_selection(gid: str, request: Request):
             "complete": sel.get("complete"), "altarIds": sel.get("altarIds"), "slotStates": slots}
 
 
-# ---- raid de altar: coletiva/server-side, nao reproduzivel solo (estado honesto) ----
-def _altar_raid_unsupported(action):
-    return {"success": False, "code": "RAID_SERVER_SIDE",
-            "error": "Raid de altar (Bijuu da guilda) e coletiva e processada no servidor oficial.",
-            "_note": f"'{action}' nao reproduzivel num servidor privado solo (nao capturado com sucesso)"}
+# ---- raid de altar: fluxo MEDIDO (parte5/6, conta membro) deposit->summon->attack ----
+# Erros MEDIDOS: ALTAR_PART_INVALID (parte nao pertence), ALTAR_INCOMPLETE (faltam partes),
+# BIJUU_NOT_SUMMONED (atacar sem invocar). As partes/hp/reward por altar vem do guild_config.
+# O DANO por ataque nao foi capturado com sucesso -> usa poder do time (SINALIZADO nao-oficial).
+def _altar_state(g, aid):
+    return g.setdefault("altarStates", {}).setdefault(str(aid), {
+        "depositedParts": [], "summoned": False, "hp": 0, "maxHp": 0,
+        "level": 1, "damageByUser": {}})
 
 
-@router.post("/{gid}/altars/{aid}/summon")
-async def guild_altar_summon(gid: str, aid: str, request: Request):
-    return _altar_raid_unsupported("summon")
-
-
-@router.post("/{gid}/altars/{aid}/attack")
-async def guild_altar_attack(gid: str, aid: str, request: Request):
-    return _altar_raid_unsupported("attack")
-
-
-@router.post("/{gid}/altars/{aid}/deposit")
+@router.post("/{gid}/altars/{aid}/deposit")   # DepositPartAsync {itemId, txnId} (MEDIDO)
 async def guild_altar_deposit(gid: str, aid: str, request: Request):
-    return _altar_raid_unsupported("deposit")
+    from main import load, save
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    body = body if isinstance(body, dict) else {}
+    db = load(); u = find_user_loose(db, request)
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    if not u or not any(m.get("userId") == _uid(u) for m in g.get("members", [])):
+        return {"success": False, "error": "NOT_MEMBER"}
+    altar = _ALTARS.get(str(aid))
+    if not altar:
+        return {"success": False, "error": "ALTAR_NOT_FOUND"}
+    item_id = str(body.get("itemId") or "")
+    if item_id not in [str(p) for p in altar.get("parts", [])]:
+        return {"success": False, "error": "ALTAR_PART_INVALID",
+                "message": f"Esta parte não pertence ao altar de {altar.get('spiritName')}."}
+    stt = _altar_state(g, aid)
+    if item_id not in stt["depositedParts"]:
+        stt["depositedParts"].append(item_id)
+    save(db)
+    need = [str(p) for p in altar.get("parts", [])]
+    return {"success": True, "altarId": str(aid),
+            "depositedParts": stt["depositedParts"],
+            "requiredParts": need, "complete": set(stt["depositedParts"]) >= set(need)}
+
+
+@router.post("/{gid}/altars/{aid}/summon")    # SummonBijuuAsync {} (MEDIDO)
+async def guild_altar_summon(gid: str, aid: str, request: Request):
+    from main import load, save
+    db = load(); u = find_user_loose(db, request)
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    if not u or not any(m.get("userId") == _uid(u) for m in g.get("members", [])):
+        return {"success": False, "error": "NOT_MEMBER"}
+    altar = _ALTARS.get(str(aid))
+    if not altar:
+        return {"success": False, "error": "ALTAR_NOT_FOUND"}
+    stt = _altar_state(g, aid)
+    need = [str(p) for p in altar.get("parts", [])]
+    if set(stt["depositedParts"]) < set(need):
+        return {"success": False, "error": "ALTAR_INCOMPLETE",
+                "message": "O altar ainda não tem todas as partes."}
+    lvl = int(stt.get("level") or 1)
+    hp_by = altar.get("hpByLevel") or [altar.get("baseHp") or 1000000]
+    hp = int(hp_by[min(lvl - 1, len(hp_by) - 1)])
+    stt.update({"summoned": True, "hp": hp, "maxHp": hp, "depositedParts": [],
+                "damageByUser": {}})
+    save(db)
+    return {"success": True, "altarId": str(aid), "spiritName": altar.get("spiritName"),
+            "summoned": True, "hp": hp, "maxHp": hp, "level": lvl,
+            "durationMinutes": altar.get("summonDurationMinutes", 120)}
+
+
+@router.post("/{gid}/altars/{aid}/attack")    # AttackAltarAsync (MEDIDO gate; dano SINALIZADO)
+async def guild_altar_attack(gid: str, aid: str, request: Request):
+    from main import load, save
+    db = load(); u = find_user_loose(db, request)
+    g = _find_guild(db, gid)
+    if not g:
+        return {"success": False, "error": "GUILD_NOT_FOUND"}
+    if not u or not any(m.get("userId") == _uid(u) for m in g.get("members", [])):
+        return {"success": False, "error": "NOT_MEMBER"}
+    altar = _ALTARS.get(str(aid))
+    if not altar:
+        return {"success": False, "error": "ALTAR_NOT_FOUND"}
+    stt = _altar_state(g, aid)
+    if not stt.get("summoned"):
+        return {"success": False, "error": "BIJUU_NOT_SUMMONED",
+                "message": "Não há bijuu invocada neste altar."}
+    # dano por ataque NAO medido (sem captura de ataque bem-sucedido) -> poder do time, SINALIZADO
+    chars = u.get("characters", []) if isinstance(u.get("characters"), list) else []
+    dmg = sum(int(c.get("combatPower") or 0) for c in chars[:5]) or 50000
+    hp_before = int(stt.get("hp") or 0)
+    hp_after = max(0, hp_before - dmg)
+    stt["hp"] = hp_after
+    uid = _uid(u)
+    stt["damageByUser"][uid] = int(stt["damageByUser"].get(uid, 0)) + (hp_before - hp_after)
+    rules = _altar_rules()
+    # contribuicao por ataque (MEDIDO guild rules)
+    for m in g.get("members", []):
+        if m.get("userId") == uid:
+            m["contribution"] = int(m.get("contribution") or 0) + int(rules.get("contributionPerAttack", 10))
+    defeated = hp_after <= 0
+    if defeated:
+        stt["summoned"] = False
+    save(db)
+    return {"success": True, "altarId": str(aid), "damage": hp_before - hp_after,
+            "hp": hp_after, "maxHp": int(stt.get("maxHp") or 0), "defeated": defeated,
+            "contributionGained": int(rules.get("contributionPerAttack", 10)),
+            "_note": "dano por ataque NAO medido (sem captura de ataque bem-sucedido) - usa poder do time, aproximado"}
 
 
 @router.post("/{gid}/lab/buffs/{bid}/purchase")   # PurchaseLabBuffAsync (gated por renown)
