@@ -329,6 +329,12 @@ def _attributes(cat, star):
     return {resp: (stats.get(src, 0) if src.endswith("Bonus") else 0) for resp, src in _STAT_MAP}
 
 
+def _unlocked_slots(inst):
+    """Slots de runa abertos. MEDIDO (captura equipments): slot 1 vem aberto por padrao.
+    Instancias antigas nasciam com [] (tudo trancado) -> causava 'Erro ao equipar a runa'."""
+    return inst.get("unlockedRuneSlots") or [1]
+
+
 def _equip_dto(inst):
     cat = _EQCAT.get(str(inst.get("id"))) or {}
     runes = [_rune_entry(r["slot"], r["runeId"]) for r in inst.get("runes", []) or []]
@@ -336,7 +342,7 @@ def _equip_dto(inst):
             "type": cat.get("type"), "level": int(inst.get("level") or 1),
             "exp": int(inst.get("exp") or 0), "star": _tier_key(inst.get("star") or cat.get("baseStar") or 2),
             "ownerUID": inst.get("ownerUID") or "", "attributes": _attributes(cat, inst.get("star")),
-            "runes": runes, "unlockedRuneSlots": list(inst.get("unlockedRuneSlots", []) or [])}
+            "runes": runes, "unlockedRuneSlots": list(_unlocked_slots(inst))}
 
 
 def _fail(code, err):
@@ -372,7 +378,7 @@ async def equip_rune(request: Request):
         return _fail("EQUIPMENT_NOT_FOUND", "equipamento nao encontrado")
     if rune_id not in _RUNES:
         return _fail("INVALID_RUNE", "runa invalida")
-    if slot not in (inst.get("unlockedRuneSlots") or []):
+    if slot not in _unlocked_slots(inst):
         return _fail("SLOT_LOCKED", "slot nao desbloqueado")
     if not _bag_take(u, rune_id, 1):
         return _fail("RUNE_NOT_OWNED", "runa nao esta na bolsa")
@@ -426,7 +432,9 @@ async def unlock_slot(request: Request):
     inst = _find_equip(u, euid)
     if inst is None:
         return _fail("EQUIPMENT_NOT_FOUND", "equipamento nao encontrado")
-    unlocked = inst.setdefault("unlockedRuneSlots", [])
+    if "unlockedRuneSlots" not in inst:
+        inst["unlockedRuneSlots"] = [1]          # slot 1 vem aberto por padrao (MEDIDO)
+    unlocked = inst["unlockedRuneSlots"]
     if slot not in unlocked:
         # MEDIDO: desbloquear um slot consome 1x item 25 (Picareta de Diamante).
         if int(u.get("bag", {}).get(_UNLOCK_SLOT_ITEM, 0)) < _UNLOCK_SLOT_QTY:
