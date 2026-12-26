@@ -2,7 +2,7 @@
 
 > Estado do servidor privado de **Ninja Return Legends** (3.3.2, IL2CPP) vs. o jogo oficial.
 > Legenda: ✅ MEDIDO/pronto · 🟡 funciona com parte aproximada/sinalizada · 🔴 bloqueado (falta captura) · ❓ nunca capturado
-> Atualizado após **parte10**: cobertura **100%**. Match do Rankeado FDS FECHADO. Último commit: `b197898`.
+> Atualizado após **evidências do binário (APK)**: fórmula de armadura CONFIRMADA (scale 5820, maxReduction 0.90). Último commit: `3ead7a9`.
 
 ---
 
@@ -52,7 +52,7 @@
 | ~~Guerra de Guilda~~ ✅ | **FECHADO (parte9)**: registration/config/membros/ranking/rewards medidos; map/attacks = NOT_MATCHED (cross-server) | batalha pareada (cross-server, não reproduzível solo) |
 | **Altar — dano exato por golpe** 🟡 | Fluxo deposit→summon→attack + regras (renown 1000/parte, teto 25%, renown/hit 6-10) MEDIDOS; dano exato sinalizado | 1 ataque com altar completo (nunca completado nas capturas) |
 | ~~Match Rankeado FDS~~ ✅ | **FECHADO (parte10)**: battle+pontos+tier medidos (win+25/loss-10 piso0); resultado por poder (combate exato server-side) | — |
-| **Unificação combate PvE** 🟡 | precisa do nível de skill nos logs | só via binário IL2CPP |
+| ~~Unificação combate PvE~~ ✅ | **BINÁRIO**: armadura confirmada (scale 5820, maxReduction 0.90); combat.py e battles.py unificados na mesma mitigação. O binário confirma que o cliente NÃO calcula dano (servidor calcula) → multSkill empírico fica aproximado por natureza | — |
 
 ---
 
