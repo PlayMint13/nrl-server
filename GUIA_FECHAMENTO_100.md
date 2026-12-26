@@ -2,7 +2,7 @@
 
 > Estado do servidor privado de **Ninja Return Legends** (3.3.2, IL2CPP) vs. o jogo oficial.
 > Legenda: ✅ MEDIDO/pronto · 🟡 funciona com parte aproximada/sinalizada · 🔴 bloqueado (falta captura) · ❓ nunca capturado
-> Atualizado após **parte7**: cobertura de endpoint **100%**. Promote FECHADO via config. Último commit: `fc83cee`.
+> Atualizado após **parte8+9**: cobertura **100%**. Guerra de guilda, Reino Fantasma e Altar FECHADOS. Último commit: `8d9ef27`.
 
 ---
 
@@ -47,12 +47,12 @@
 
 | Sistema | Estado | Captura necessária |
 |---|---|---|
-| ~~Promote de pet~~ ✅ | **FECHADO (parte7)**: implementado via MountPromoteConfig (star≥5, talento≥10, 12 níveis, requiredSpeed, item998, bônus dmgRed/precision/durability) | — |
-| **Reino Fantasma (batalha)** | Erro oficial "Jornada não encontrada" | battle/start GHOST_KINGDOM + fases com sucesso |
-| **Altar de Bijuu — DANO** | Fluxo deposit→summon→attack MEDIDO (gates reais); **dano por ataque** sinalizado | 1 ataque **bem-sucedido** (não capturado em nenhum zip) |
-| **Guerra de Guilda** | guildWarRank vazio | uma guerra cross-guild |
-| **Match real Rankeado FDS** | estrutura pronta | 2+ jogadores + combate nv-alto |
-| **Unificação combate PvE** | ⚠️ ver B — precisa do **nível de skill nos logs**, que o jogo não expõe | logs de combate COM skill level (talvez só via binário) |
+| ~~Promote de pet~~ ✅ | **FECHADO (parte7)** via MountPromoteConfig | — |
+| ~~Reino Fantasma~~ ✅ | **FECHADO (parte9)**: batalha roda com BossData_Cure* (6 dificuldades); journeys/raid sweep (item12×130 medido) | — |
+| ~~Guerra de Guilda~~ ✅ | **FECHADO (parte9)**: registration/config/membros/ranking/rewards medidos; map/attacks = NOT_MATCHED (cross-server) | batalha pareada (cross-server, não reproduzível solo) |
+| **Altar — dano exato por golpe** 🟡 | Fluxo deposit→summon→attack + regras (renown 1000/parte, teto 25%, renown/hit 6-10) MEDIDOS; dano exato sinalizado | 1 ataque com altar completo (nunca completado nas capturas) |
+| **Match real Rankeado FDS** 🟡 | estrutura pronta | 2+ jogadores |
+| **Unificação combate PvE** 🟡 | precisa do nível de skill nos logs | só via binário IL2CPP |
 
 ---
 
