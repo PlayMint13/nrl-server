@@ -337,14 +337,39 @@ async def pets_speed_upgrade(request: Request):
             "remainingQuantity": bag_count(u, item_id), "itemId": item_id}
 
 
-PROMOTE_MIN_TALENT = 10                     # MEDIDO parte5: promote exige talento >= 10 (TALENT_TOO_LOW)
+_PROMOTE_CFG = None
+def _promote_cfg():
+    """MountPromoteConfig MEDIDO (pets_promote_config.json): requiredStar, promoteQuality,
+    starSpeed3/4/5, 12 niveis (requiredSpeed, cost item998, damageReduction/precision/durability)."""
+    global _PROMOTE_CFG
+    if _PROMOTE_CFG is None:
+        import json as _j, os
+        p = os.path.join(os.path.dirname(__file__), "data", "official", "pets_promote_config.json")
+        try:
+            _PROMOTE_CFG = _j.load(open(p)).get("config", {})
+        except Exception:
+            _PROMOTE_CFG = {"promoteQuality": 10, "requiredStar": 5, "promotionStoneItemId": "998",
+                            "starSpeed3": 120, "starSpeed4": 220, "starSpeed5": 320, "levels": [], "maxLevel": 12}
+    return _PROMOTE_CFG
 
 
-@router.post("/api/pets/promote")          # PromoteAsync(petUID)
+def _pet_speed(pet, cfg):
+    """Velocidade total do pet p/ o gate de promote: base por estrela (starSpeedN) + speedLevel.
+    Mapeamento derivado do config (nenhum promote com sucesso capturado p/ confirmar)."""
+    try:
+        star = int(float(str(pet.get("estrelas") or pet.get("estrela") or 5).replace("+", ".")))
+    except (TypeError, ValueError):
+        star = 5
+    base = float(cfg.get(f"starSpeed{min(max(star,3),5)}") or cfg.get("starSpeed5") or 320)
+    return base + float(pet.get("speedLevel") or 0), star
+
+
+@router.post("/api/pets/promote")          # PromoteAsync(petUID) — MEDIDO via MountPromoteConfig
 async def pets_promote(request: Request):
-    """GATE MEDIDO (parte5): promover exige talento >= 10, senao TALENT_TOO_LOW {atual, minimo:10}.
-    O talento e o bonus de encantamento do pet (speedBonusEncantamento). A RECOMPENSA do promote
-    (o que concede ao passar no gate) NAO foi capturada com sucesso -> flag honesto."""
+    """Promove o pet 1 nivel usando a config MEDIDA (pets_promote_config). Gates MEDIDOS:
+    estrela >= requiredStar(5), talento(speedBonusEncantamento) >= promoteQuality(10) -> TALENT_TOO_LOW.
+    Cada nivel exige velocidade >= requiredSpeed e consome cost x item 998; concede
+    damageReduction/precision/durability. (Nenhum promote com sucesso capturado; reward vem do config.)"""
     from main import load, save
     try:
         body = await request.json()
@@ -353,18 +378,45 @@ async def pets_promote(request: Request):
     body = body if isinstance(body, dict) else {}
     db = load(); u = find_user_loose(db, request)
     pet = _find_pet(u, body.get("petUID")) if u else None
+    cfg = _promote_cfg()
+    quality = int(cfg.get("promoteQuality") or 10)
+    req_star = int(cfg.get("requiredStar") or 5)
+    stone = str(cfg.get("promotionStoneItemId") or "998")
+    levels = cfg.get("levels") or []
+    max_lvl = int(cfg.get("maxLevel") or len(levels))
     if pet is None:
-        return {"success": False, "error": "PET_NOT_FOUND", "atual": None, "minimo": PROMOTE_MIN_TALENT}
+        return {"success": False, "error": "PET_NOT_FOUND", "atual": None, "minimo": quality}
+    speed, star = _pet_speed(pet, cfg)
+    if star < req_star:
+        return {"success": False, "error": "STAR_TOO_LOW", "atual": star, "minimo": req_star}
     talent = float(pet.get("speedBonusEncantamento") or 0)
-    if talent < PROMOTE_MIN_TALENT:
-        return {"success": False, "error": "TALENT_TOO_LOW",
-                "atual": round(talent, 1), "minimo": PROMOTE_MIN_TALENT}
-    # talento suficiente, mas a recompensa/efeito do promote nao foi medido (sem captura de sucesso)
-    return {"success": False, "error": "PROMOTE_REWARD_NOT_MEASURED",
-            "atual": round(talent, 1), "minimo": PROMOTE_MIN_TALENT,
-            "petUID": pet.get("petUID"), "previousLevel": int(pet.get("nivel") or 1),
-            "newLevel": None, "maxLevel": None, "star": None, "speed": None,
-            "cost": None, "buff": None, "velocidade": None, "estoque": None, "custo": None}
+    if talent < quality:
+        return {"success": False, "error": "TALENT_TOO_LOW", "atual": round(talent, 1), "minimo": quality}
+    cur = int(pet.get("promoteLevel") or 0)
+    if cur >= max_lvl:
+        return {"success": False, "error": "MAX_LEVEL", "newLevel": cur, "maxLevel": max_lvl}
+    lvl = next((x for x in levels if int(x["level"]) == cur + 1), None)
+    if not lvl:
+        return {"success": False, "error": "MAX_LEVEL", "newLevel": cur, "maxLevel": max_lvl}
+    req_speed = float(lvl.get("requiredSpeed") or 0)
+    if speed < req_speed:
+        return {"success": False, "error": "SPEED_TOO_LOW",
+                "velocidade": round(speed, 1), "requiredSpeed": req_speed}
+    cost = int(lvl.get("cost") or 0)
+    if bag_count(u, stone) < cost:
+        return {"success": False, "error": "INSUFFICIENT_ITEMS",
+                "estoque": bag_count(u, stone), "custo": cost, "itemId": stone}
+    bag_take(u, stone, cost)
+    pet["promoteLevel"] = cur + 1
+    buff = pet.setdefault("promoteBuff", {"damageReduction": 0.0, "precision": 0.0, "durability": 0.0})
+    for k in ("damageReduction", "precision", "durability"):
+        buff[k] = round(float(buff.get(k, 0)) + float(lvl.get(k, 0)), 4)
+    save(db)
+    return {"success": True, "petUID": pet.get("petUID"), "previousLevel": cur, "newLevel": cur + 1,
+            "maxLevel": max_lvl, "star": star, "speed": round(speed, 1),
+            "cost": {"itemId": stone, "amount": cost}, "buff": buff,
+            "velocidade": round(speed, 1), "estoque": bag_count(u, stone), "custo": cost,
+            "_note": "reward derivado do MountPromoteConfig medido (sem promote de sucesso capturado p/ confirmar mapeamento de velocidade)"}
 
 
 @router.post("/api/pets/decompose-batch")  # DecomposePetsAsync(ids)
