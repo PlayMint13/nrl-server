@@ -647,6 +647,8 @@ def _clone_amount(star, by_star):
         sub = int(round((float(ss) - full) * 10))
     except (TypeError, ValueError):
         return 0, False
+    if full < 4:                 # MEDIDO parte6: 2.1 -> 0 (sub-estrela so conta de 4* pra cima)
+        sub = 0
     if str(full) in by_star:
         return int(by_star[str(full)]) + sub, True
     known = sorted(int(k) for k in by_star)
